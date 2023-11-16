@@ -11,10 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
+        Schema::create('bot_admins', function (Blueprint $table) {
+            $table->foreignUlid('bot_id');
+            $table->foreignUlid('user_id');
+            $table->unique(['bot_id','user_id'],'user_admin_bot');
+            $table->boolean('is_active')->default(true);
         });
     }
 
@@ -23,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('bot_admins');
     }
 };
