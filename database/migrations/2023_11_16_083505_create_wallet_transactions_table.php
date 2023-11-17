@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('wallet_transactions', function (Blueprint $table) {
-            $table->ulid();
+            $table->ulid('id')->primary();
             $table->foreignUlid('user_wallet_id');
             $table->string('type', 20);
             $table->float('balance', 20, 2);

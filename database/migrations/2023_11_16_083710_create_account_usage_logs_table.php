@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('account_usage_logs', function (Blueprint $table) {
-            $table->ulid();
+            $table->ulid('id')->primary();
             $table->foreignUlid('account_id');
             $table->unsignedBigInteger('consumed_bandwidth');
             $table->integer('checked_timestamp')->index();

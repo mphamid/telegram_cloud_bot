@@ -2,6 +2,15 @@
 
 namespace App\Providers;
 
+use App\Base\TelegramPageManager;
+use App\Models\Bot;
+use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Admin\BotManagement\BotListPage;
+use App\Telegram\Admin\BotManagement\BotShowPage;
+use App\Telegram\Client\Pages\Buy\SelectServerPage;
+use App\Telegram\Client\Pages\MainMenuPage;
+use App\Telegram\Client\StartCommand;
+use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,22 +25,47 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * @return void
+     * @throws Exception
      */
     public function boot(): void
     {
         $this->loadBotConfiguration();
+        $this->registerTelegramPages();
     }
 
-    private function loadBotConfiguration()
+    /**
+     * @return void
+     */
+    private function loadBotConfiguration(): void
     {
-        Config::set('telegram.bots', ['mybot' => [
-            'token' => '325509743:AAFJBXUjVmOT4PRSQHSDmmT8lsmiVode9GA',
-            'certificate_path' => env('TELEGRAM_CERTIFICATE_PATH', 'YOUR-CERTIFICATE-PATH'),
-            'webhook_url' => env('TELEGRAM_WEBHOOK_URL', 'YOUR-BOT-WEBHOOK-URL'),
-            'commands' => [
-                //Acme\Project\Commands\MyTelegramBot\BotCommand::class
-            ],
-        ],]);
+        $allBots = Bot::all();
+        $botArray = [];
+        foreach ($allBots as $bot) {
+            $botArray[$bot->username] = [
+                'token' => $bot->token,
+                'certificate_path' => config('telegram.certificate_path'),
+//                'webhook_url' => route('webhook', ['token' => $bot->token]),
+                'commands' => [
+                    StartCommand::class
+                ],
+            ];
+        }
+        Config::set('telegram.bots', $botArray);
     }
+
+    /**
+     * @return void
+     * @throws Exception
+     */
+    private function registerTelegramPages(): void
+    {
+        TelegramPageManager::register(AdminMainMenuPage::class);
+        TelegramPageManager::register(MainMenuPage::class);
+        TelegramPageManager::register(SelectServerPage::class);
+        TelegramPageManager::register(BotListPage::class);
+        TelegramPageManager::register(BotShowPage::class);
+    }
+
+
 }

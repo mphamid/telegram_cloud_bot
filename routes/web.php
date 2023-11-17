@@ -13,5 +13,5 @@ use Illuminate\Support\Facades\Route;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
-Route::post('/<token>/webhook', [WebhookController::class,'telegramCall']);
+Route::post('/{bot:id}/webhook', [WebhookController::class,'webhook'])->name('webhook');
 Route::get('/', function (){return 'access denied';});

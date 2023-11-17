@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('account_charge_logs', function (Blueprint $table) {
-            $table->ulid();
+            $table->ulid('id')->primary();
             $table->foreignUlid('account_charge_id');
             $table->float('amount',20,2);
             $table->timestamps();

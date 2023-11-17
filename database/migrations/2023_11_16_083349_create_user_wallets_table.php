@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_wallets', function (Blueprint $table) {
-            $table->ulid();
+            $table->ulid('id')->primary();
             $table->foreignUlid('user_id');
             $table->foreignUlid('bot_id');
             $table->string('currency')->default('IRT');

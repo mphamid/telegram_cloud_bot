@@ -204,4 +204,11 @@ return [
         // 'stop' => Acme\Project\Commands\StopCommand::class,
         // 'status' => Acme\Project\Commands\StatusCommand::class,
     ],
+    'certificate_path' => env('TELEGRAM_CERTIFICATE_PATH', 'YOUR-CERTIFICATE-PATH'),
+    'base_url' => env('BASE_URL'),
+    'admin' => [
+        'user_ids' => explode(',', env('ADMIN_USER_ID')),
+        'bot_username' => env('ADMIN_BOT_USERNAME'),
+        'bot_token' => env('ADMIN_BOT_TOKEN')
+    ]
 ];
