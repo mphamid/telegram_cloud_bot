@@ -18,6 +18,7 @@ class TelegramUpdateListener
     private User $user;
     private Bot $bot;
     private $connectedBot;
+
     /**
      * Create the event listener.
      */
@@ -48,13 +49,8 @@ class TelegramUpdateListener
         $callbackQuery = $telegramUpdateEvent->update->callbackQuery;
         if (!is_null($callbackQuery)) {
             $messageId = $telegramUpdateEvent->update->getMessage()->get('message_id');
-            /*Telegram::bot($this->connectedBot->username)->sendChatAction([
-                'chat_id' => $this->user->account_id,
-                'action	' => Actions::TYPING
-            ]);*/
-//            $this->deleteLatestMessage($telegramUpdateEvent->botUsername, $telegramUpdateEvent);\
-            TelegramPageManager::processCallBackData($this->user, $this->connectedBot, $callbackQuery->data, $messageId);
-            Log::info('callback ', [$callbackQuery->data]);
+            TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackQuery, $messageId);
+            Log::info('callback ', [$callbackQuery->data, $messageId]);
             return;
         }
         /** @var Collection $allEntities */
@@ -62,7 +58,7 @@ class TelegramUpdateListener
         if (!is_null($allEntities)) {
             /** @var MessageEntity $messageEntity */
             $messageEntity = $allEntities->first();
-            TelegramPageManager::processCallBackData($this->user, $this->connectedBot, $mainMenuKey);
+            TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $mainMenuKey);
             Log::info('entities', [$messageEntity->type]);
 
             return;
@@ -80,16 +76,15 @@ class TelegramUpdateListener
 
                 $callbackData = explode(' ', $this->connectedBot->pivot->last_state)[1] ?? $mainMenuKey;
                 $this->user->bot()->syncWithPivotValues($this->connectedBot->id, ['last_state' => null]);
-                TelegramPageManager::processCallBackData($this->user, $this->connectedBot, $callbackData, $message->get('id'));
+                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackData, $message->get('id'));
 
                 return;
             }
             if (!empty($this->connectedBot->pivot->last_state)) {
                 $stateArray = explode(' ', $this->connectedBot->pivot->last_state);
                 $callbackData = $stateArray[1] ?? $mainMenuKey;
-//                $this->deleteLatestMessage($telegramUpdateEvent->botUsername, $telegramUpdateEvent);
                 TelegramPageManager::enterVariable($this->user, $this->connectedBot, $callbackData, $stateArray[2], $message->get('text'));
-                TelegramPageManager::processCallBackData($this->user, $this->connectedBot, $callbackData, $message->get('message_id'));
+                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackData, $message->get('message_id'));
             }
 
         }

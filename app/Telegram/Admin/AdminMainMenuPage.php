@@ -25,13 +25,14 @@ class AdminMainMenuPage extends TelegramPage
             TelegramPageManager::makeBooleanKey('وضعیت', boolval(Cache::get('booleanVariable')), AdminMainMenuPage::class, 'booleanVariable'),
             TelegramPageManager::makePromptKey('ورود اطلاعات', AdminMainMenuPage::class, 'testVariable'),
             TelegramPageManager::makePromptKey('نام ربات', AdminMainMenuPage::class, 'testVariable','مدیریت vpn'),
-            [TelegramPageManager::makePageKey('لیست ربات ها', BotListPage::class)]
+            [TelegramPageManager::makePageKey('لیست ربات ها', BotListPage::class,['testParam'])]
         ]);
     }
 
-    public function setVariable(User $user, $connectedBot, string $variableName, string $value)
+    public function setVariable(User $user, $connectedBot, string $variableName, string $value): bool
     {
         Cache::put($variableName, $value);
         Log::debug('set variable ' . $variableName . ' = ' . $value . ' in page admin main menu');
+        return true;
     }
 }

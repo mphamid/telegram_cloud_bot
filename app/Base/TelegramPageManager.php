@@ -5,13 +5,14 @@ namespace App\Base;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Telegram\Bot\Actions;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Telegram\Bot\Objects\CallbackQuery;
 
 class TelegramPageManager
 {
     private static array $pages;
+
     /**
      * @param string $classNameSpace
      * @return void
@@ -36,13 +37,14 @@ class TelegramPageManager
     /**
      * @param User $user
      * @param $connectedBot
-     * @param string $data
+     * @param string|CallbackQuery $callbackQuery
      * @param string|null $messageId
      * @return void
      * @throws TelegramSDKException
      */
-    public static function processCallBackData(User $user, $connectedBot, string $data, string $messageId = null): void
+    public static function processCallBackQuery(User $user, $connectedBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
     {
+        $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
         $dataArray = explode(' ', $data);
         if ($dataArray[0] == 'Prompt') {
             $callBackKey = $dataArray[1];
@@ -50,7 +52,6 @@ class TelegramPageManager
             $pageClass = self::getPageClass($callBackKey);
             $params = [
                 'chat_id' => $user->account_id,
-                'message_id' => $messageId,
                 'text' => $pageClass->getVariableMessage($dataArray[2]),
                 'reply_markup' => json_encode(['keyboard' => [
                     [['text' => __('telegram.cancel_button')]]
@@ -62,8 +63,26 @@ class TelegramPageManager
             Telegram::bot($connectedBot->username)->sendMessage($params);
         } else if ($dataArray[0] == 'ChangeStatus') {
             $pageClass = self::getPageClass($dataArray[1]);
-            self::enterVariable($user, $connectedBot, $dataArray[1], $dataArray[2], $dataArray[3]);
-            $pageClass->process($user, $connectedBot, [], $messageId);
+            $result = self::enterVariable(
+                user: $user,
+                connectedBot: $connectedBot,
+                callBackKey: $dataArray[1],
+                variableName: $dataArray[2],
+                value: $dataArray[3]);
+            $pageClass->process(
+                user: $user,
+                connectedBot: $connectedBot,
+                extraCallParameter: [],
+                messageId: $messageId);
+            $callbackQueryId = $callbackQuery->get('id');
+            if (!is_null($callbackQueryId)) {
+                $alertMessage = $result ? __('telegram.change_parameter_success_alert') : __('telegram.change_parameter_error_alert');
+                Telegram::bot($connectedBot->username)->answerCallbackQuery([
+                    'callback_query_id' => $callbackQueryId,
+                    'text' => $alertMessage,
+                    'show_alert' => false
+                ]);
+            }
         } else {
             $callBackKey = $dataArray[0];
             unset($dataArray[0]);
@@ -72,7 +91,7 @@ class TelegramPageManager
                 Log::info('Unknown callback key ', ['botUsername' => $connectedBot->username, 'callBackKey' => $callBackKey]);
                 return;
             }
-            $pageClass->process($user, $connectedBot, $dataArray);
+            $pageClass->process($user, $connectedBot, $dataArray, $messageId);
         }
     }
 
@@ -82,16 +101,16 @@ class TelegramPageManager
      * @param string $callBackKey
      * @param string $variableName
      * @param string $value
-     * @return void
+     * @return bool
      */
-    public static function enterVariable(User $user, $connectedBot, string $callBackKey, string $variableName, string $value): void
+    public static function enterVariable(User $user, $connectedBot, string $callBackKey, string $variableName, string $value): bool
     {
         $pageClass = self::getPageClass($callBackKey);
         if (is_null($pageClass)) {
             Log::info('Unknown callback key ', ['botUsername' => $connectedBot->username, 'callBackKey' => $callBackKey]);
-            return;
+            return false;
         }
-        $pageClass->setVariable($user, $connectedBot, $variableName, $value);
+        return $pageClass->setVariable($user, $connectedBot, $variableName, $value);
     }
 
     /**

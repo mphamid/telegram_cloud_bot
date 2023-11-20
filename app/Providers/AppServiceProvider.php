@@ -11,7 +11,9 @@ use App\Telegram\Client\Pages\Buy\SelectServerPage;
 use App\Telegram\Client\Pages\MainMenuPage;
 use App\Telegram\Client\StartCommand;
 use Exception;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -39,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
      */
     private function loadBotConfiguration(): void
     {
+        if (!Schema::hasTable('bots')) {
+            return;
+        }
         $allBots = Bot::all();
         $botArray = [];
         foreach ($allBots as $bot) {

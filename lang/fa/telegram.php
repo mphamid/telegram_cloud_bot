@@ -7,6 +7,8 @@ return [
     'user_deactivate' => 'دسترسی حساب کاربری شما به این ربات محدود شده',
     'back_to_menu' => 'در حال بازگشت به منو',
     'please_enter_value' => 'لطفا متن خود را وارد کنید',
-    'active'=> '✅ فعال',
-    'inactive'=> '❌ غیر فعال',
+    'active' => '✅ فعال',
+    'inactive' => '❌ غیر فعال',
+    'change_parameter_success_alert' => '✅ پارامتر مورد نظر با موفقیت تغییر کرد',
+    'change_parameter_error_alert' => '❌ خطایی در زمان اعمال تغییرات رخ داد',
 ];

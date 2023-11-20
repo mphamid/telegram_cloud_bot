@@ -51,7 +51,8 @@ abstract class TelegramPage
         $chatId = $this->update->getChat()->id ?? null;
         $params = [
             'chat_id' => $chatId,
-            'text' => $this->replyMessage()
+            'text' => $this->replyMessage(),
+            'parse_mode' => 'HTML'
         ];
         $keyboard = $this->keyboard();
         if (!empty($keyboard)) {
@@ -59,14 +60,16 @@ abstract class TelegramPage
         }
         if (!empty($editMessage)) {
             $params['message_id'] = $editMessage;
-            Log::info('edit message ', $params);
+            Log::debug('reply edit message ', $params);
+            try {
+                Telegram::bot($this->connectedBot->username)->editMessageText($params);
+                return;
+            } catch (\Exception $exception) {
 
-            Telegram::bot($this->connectedBot->username)->editMessageText($params);
-        } else {
-            Log::info('send message ', $params);
-
-            Telegram::bot($this->connectedBot->username)->sendMessage($params);
+            }
         }
+        Log::debug('reply send message ', $params);
+        Telegram::bot($this->connectedBot->username)->sendMessage($params);
     }
 
     abstract protected function replyMessage(): string;
@@ -92,10 +95,10 @@ abstract class TelegramPage
      * @param $connectedBot
      * @param string $variableName
      * @param string $value
-     * @return void
+     * @return bool
      */
-    public function setVariable(User $user, $connectedBot, string $variableName, string $value)
+    public function setVariable(User $user, $connectedBot, string $variableName, string $value): bool
     {
-
+        return true;
     }
 }

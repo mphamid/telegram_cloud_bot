@@ -16,13 +16,13 @@ class BotShowPage extends TelegramPage
     {
         $this->connectedBot = $connectedBot;
         $this->getWebhookUpdate($connectedBot->username);
-        $this->selectedBot = Bot::query()->where('username', $extraCallParameter[1])->first();
+//        $this->selectedBot = Bot::query()->where('username', $extraCallParameter[1])->first();
         $this->reply($messageId);
     }
 
     protected function replyMessage(): string
     {
-        return "شما ربات " . $this->selectedBot->name . ' را انتخاب کرده اید';
+        return "شما ربات " . ' را انتخاب کرده اید';
     }
 
     protected function keyboard()
