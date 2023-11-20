@@ -5,18 +5,19 @@ namespace App\Telegram\Admin\BotManagement;
 use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\Models\Bot;
+use App\Models\User;
 
 class BotShowPage extends TelegramPage
 {
     public string $callBackKey = "BotShow";
     private bot $selectedBot;
 
-    public function process(string $botUsername, array $extraCallParameter): void
+    public function process(User $user, $connectedBot, array $extraCallParameter, string $messageId = null): void
     {
-        $this->botUsername = $botUsername;
-        $this->getWebhookUpdate($botUsername);
+        $this->connectedBot = $connectedBot;
+        $this->getWebhookUpdate($connectedBot->username);
         $this->selectedBot = Bot::query()->where('username', $extraCallParameter[1])->first();
-        $this->reply();
+        $this->reply($messageId);
     }
 
     protected function replyMessage(): string
@@ -32,12 +33,12 @@ class BotShowPage extends TelegramPage
         $botButton = [];
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
-            $botButton[$arrayIndex][] = TelegramPageManager::makeKey($bot->name . '(' . $bot->username . ')', BotShowPage::class, [$bot->username]);
+            $botButton[$arrayIndex][] = TelegramPageManager::makePageKey($bot->name . '(' . $bot->username . ')', BotShowPage::class, [$bot->username]);
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
-        $botButton[++$arrayIndex][] = TelegramPageManager::makeKey('بازگشت به لیست بات ها', BotListPage::class);
+        $botButton[++$arrayIndex][] = TelegramPageManager::makePageKey('بازگشت به لیست بات ها', BotListPage::class);
         return $this->inlineKeyboard(array_values($botButton));
     }
 }

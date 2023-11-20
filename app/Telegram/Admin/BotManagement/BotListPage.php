@@ -24,12 +24,12 @@ class BotListPage extends TelegramPage
         $botButton = [];
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
-            $botButton[$arrayIndex][] = TelegramPageManager::makeKey($bot->name . '(' . $bot->username . ')', BotShowPage::class, [$bot->username]);
+            $botButton[$arrayIndex][] = TelegramPageManager::makePageKey($bot->name . '(' . $bot->username . ')', BotShowPage::class, [$bot->username]);
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
-        $botButton[++$arrayIndex][] = TelegramPageManager::makeKey('بازگشت به منوی اصلی', AdminMainMenuPage::class);
+        $botButton[++$arrayIndex][] = TelegramPageManager::makePageKey('بازگشت به منوی اصلی', AdminMainMenuPage::class);
         return $this->inlineKeyboard(array_values($botButton));
     }
 }

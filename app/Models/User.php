@@ -4,8 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
-
+/**
+ * @property string $account_id
+ * @property string $username
+ * @property string $first_name
+ * @property string $last_name
+ * @property string $mobile
+ * @property string $email
+ */
 class User extends Model
 {
     use HasUlids;
+
+    protected $fillable = [
+        'account_id',
+        'username',
+        'first_name',
+        'last_name',
+        'mobile',
+        'email'
+    ];
+
+    public function bot()
+    {
+        return $this->belongsToMany(Bot::class)->withPivot('last_state', 'is_active');
+    }
 }

@@ -18,7 +18,7 @@ class SelectServerPage extends TelegramPage
     protected function keyboard()
     {
         return $this->inlineKeyboard([
-            [TelegramPageManager::makeKey('منوی اصلی', MainMenuPage::class)]
+            [TelegramPageManager::makePageKey('منوی اصلی', MainMenuPage::class)]
         ]);
 
     }

@@ -15,9 +15,10 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('account_id',250);
             $table->string('username',250);
-            $table->string('full_name',250);
-            $table->string('mobile',15);
-            $table->string('email',255);
+            $table->string('first_name',250);
+            $table->string('last_name',250);
+            $table->string('mobile',15)->nullable();
+            $table->string('email',255)->nullable();
             $table->timestamps();
         });
     }
