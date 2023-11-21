@@ -14,4 +14,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 Route::post('/{bot:id}/webhook', [WebhookController::class,'webhook'])->name('webhook');
-Route::get('/', function (){return 'access denied';});
+Route::get('/', function (){
+    return \App\Base\TelegramPageManager::process('cp {"pk":"AdminMainMenu"}');
+//    return (new \App\DTO\Telegram\Callback\ChangePageDto(json_decode('{"t":"cp","pk":"AdminMainMenu"}',true)))->getPageKey();
+    /*return (new \App\DTO\Telegram\Callback\ChangePageDto())
+        ->setPage(\App\Telegram\Admin\AdminMainMenuPage::class)
+//        ->setId('25235')
+        ->toJson();*/
+});

@@ -2,6 +2,8 @@
 
 namespace App\Base;
 
+use App\DTO\Telegram\Callback\ChangePageDto;
+use App\Enums\Telegram\CallbackTypeEnum;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
@@ -11,7 +13,7 @@ use Telegram\Bot\Objects\CallbackQuery;
 
 class TelegramPageManager
 {
-    private static array $pages;
+    public static array $pages;
 
     /**
      * @param string $classNameSpace
@@ -34,6 +36,31 @@ class TelegramPageManager
         self::$pages[$pageClass->callBackKey] = $classNameSpace;
     }
 
+    /**
+     * @param User $user
+     * @param $connectedBot
+     * @param string $callBackData
+     * @return void
+     * @throws TelegramSDKException
+     */
+    public static function process(/*User $user, $connectedBot,*/ string $callBackData)
+    {
+        $dataArray = explode(' ', $callBackData);
+        switch ($dataArray[0]) {
+            case CallbackTypeEnum::ChangePage->value :
+                $changePageDto = new ChangePageDto(json_decode($dataArray[1],true));
+                $pageClass = self::getPageClass($changePageDto->getPageKey());
+                if (is_null($pageClass)) {
+//                    Log::info('Unknown callback key ', ['botUsername' => $connectedBot->username, 'callBackKey' => $changePageDtp->getPageKey()]);
+                    return;
+                }
+                return 'change page';
+//                $pageClass->process($user, $connectedBot, $changePageDtp->getId(), '$messageId');
+                break;
+
+        };
+
+    }
     /**
      * @param User $user
      * @param $connectedBot
