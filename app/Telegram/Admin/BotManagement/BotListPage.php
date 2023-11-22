@@ -7,8 +7,10 @@ use App\Base\TelegramPageManager;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class BotListPage extends TelegramPage
 {
@@ -44,14 +46,36 @@ class BotListPage extends TelegramPage
         return $this->inlineKeyboard(array_values($botButton));
     }
 
+    /**
+     * @param User $user
+     * @param $connectedBot
+     * @param string $variableName
+     * @param string|null $value
+     * @return bool
+     * @throws Exception
+     */
     public function setVariable(User $user, $connectedBot, string $variableName, ?string $value): bool
     {
-        if ($variableName == 'add_new_bot') {
-            throw new \Exception('مقدار وارد شده('.$value.') مجاز نیست');
-            return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'token' => '', 'is_active' => false]);
-        }
+        return match ($variableName) {
+            'add_new_bot' => $this->addNewBot($value)
+        };
         Cache::put($variableName, $value);
         Log::debug('set variable ' . $variableName . ' = ' . $value . ' in page admin main menu');
         return true;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function addNewBot(?string $value): bool
+    {
+        $validator = Validator::make(['bot_username' => $value], [
+            'bot_username' => "regex:/[\w]*bot/i"
+        ]);
+        if ($validator->fails()) {
+            throw new Exception($validator->errors()->first());
+        }
+
+        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'token' => '', 'is_active' => false]);
     }
 }

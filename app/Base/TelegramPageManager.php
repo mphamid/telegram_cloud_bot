@@ -44,7 +44,9 @@ class TelegramPageManager
      * @param string|CallbackQuery $callbackQuery
      * @param string|null $messageId
      * @return void
+     * @noinspection PhpPossiblePolymorphicInvocationInspection
      * @throws TelegramSDKException
+     * @throws Exception
      */
     public static function processCallBackQuery(User $user, $connectedBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
     {
