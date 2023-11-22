@@ -28,6 +28,8 @@ class registerCommand extends Command
     public function handle()
     {
         $bot = Bot::query()->where('username', config('telegram.admin.bot_username'))->first();
+        Telegram::bot(config('telegram.admin.bot_username'))
+            ->deleteWebhook();
         $response = Telegram::bot(config('telegram.admin.bot_username'))
             ->setWebhook(['url' => config('telegram.base_url') . '/' . $bot->id . '/webhook']);
 

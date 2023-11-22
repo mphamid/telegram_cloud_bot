@@ -2,6 +2,10 @@
 
 namespace App\Base;
 
+use App\DTO\Telegram\Callback\ChangePageDto;
+use App\DTO\Telegram\Callback\ChangeStatusDto;
+use App\DTO\Telegram\Callback\PromptQuestionDto;
+use App\Enums\Telegram\CallbackTypeEnum;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
@@ -11,7 +15,7 @@ use Telegram\Bot\Objects\CallbackQuery;
 
 class TelegramPageManager
 {
-    private static array $pages;
+    public static array $pages;
 
     /**
      * @param string $classNameSpace
@@ -46,52 +50,46 @@ class TelegramPageManager
     {
         $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
         $dataArray = explode(' ', $data);
-        if ($dataArray[0] == 'Prompt') {
-            $callBackKey = $dataArray[1];
-            unset($dataArray[0], $dataArray[1]);
-            $pageClass = self::getPageClass($callBackKey);
-            $params = [
-                'chat_id' => $user->account_id,
-                'text' => $pageClass->getVariableMessage($dataArray[2]),
-                'reply_markup' => json_encode(['keyboard' => [
-                    [['text' => __('telegram.cancel_button')]]
-                ], 'resize_keyboard' => true])
-            ];
-
-            $user->bot()->syncWithPivotValues($connectedBot->id, ['last_state' => $data]);
-//            Telegram::bot($connectedBot->username)->editMessageText($params);
-            Telegram::bot($connectedBot->username)->sendMessage($params);
-        } else if ($dataArray[0] == 'ChangeStatus') {
-            $pageClass = self::getPageClass($dataArray[1]);
-            $result = self::enterVariable(
-                user: $user,
-                connectedBot: $connectedBot,
-                callBackKey: $dataArray[1],
-                variableName: $dataArray[2],
-                value: $dataArray[3]);
-            $pageClass->process(
-                user: $user,
-                connectedBot: $connectedBot,
-                extraCallParameter: [],
-                messageId: $messageId);
-            $callbackQueryId = $callbackQuery->get('id');
-            if (!is_null($callbackQueryId)) {
-                $alertMessage = $result ? __('telegram.change_parameter_success_alert') : __('telegram.change_parameter_error_alert');
-                Telegram::bot($connectedBot->username)->answerCallbackQuery([
-                    'callback_query_id' => $callbackQueryId,
-                    'text' => $alertMessage,
-                    'show_alert' => false
+        $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
+        $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
+        $pageClass = $callbackTypeEnum->getPageClass($dto);
+        switch ($callbackTypeEnum->value) {
+            case CallbackTypeEnum::PromptQuestion->value:
+                $params = [
+                    'chat_id' => $user->account_id,
+                    'text' => $pageClass->getVariableMessage($dto->getVariableName()),
+                    'reply_markup' => json_encode(['keyboard' => [
+                        [['text' => __('telegram.cancel_button')]]
+                    ], 'resize_keyboard' => true])
+                ];
+                $sendMessage = Telegram::bot($connectedBot->username)->sendMessage($params);
+                $user->bot()->syncWithPivotValues($connectedBot->id, [
+                    'last_state' => $data,
+                    'prompt_message_id' => $sendMessage->get('message_id'),
+                    'menu_message_id' => $messageId
                 ]);
-            }
-        } else {
-            $callBackKey = $dataArray[0];
-            unset($dataArray[0]);
-            $pageClass = self::getPageClass($callBackKey);
-            if (is_null($pageClass)) {
-                Log::info('Unknown callback key ', ['botUsername' => $connectedBot->username, 'callBackKey' => $callBackKey]);
-                return;
-            }
-            $pageClass->process($user, $connectedBot, $dataArray, $messageId);
+                Log::debug('Send message', [$sendMessage]);
+                break;
+            case CallbackTypeEnum::ChangeStatus->value:
+                $result = $pageClass->setVariable($user, $connectedBot, $dto->getVariableName(), $dto->getValue());
+                $pageClass->process(
+                    user: $user,
+                    connectedBot: $connectedBot,
+                    extraCallParameter: [],
+                    messageId: $messageId);
+                $callbackQueryId = $callbackQuery->get('id');
+                if (!is_null($callbackQueryId)) {
+                    $alertMessage = $result ? __('telegram.change_parameter_success_alert') : __('telegram.change_parameter_error_alert');
+                    Telegram::bot($connectedBot->username)->answerCallbackQuery([
+                        'callback_query_id' => $callbackQueryId,
+                        'text' => $alertMessage,
+                        'show_alert' => false
+                    ]);
+                }
+                break;
+            case CallbackTypeEnum::ChangePage->value:
+                $pageClass->process($user, $connectedBot, $dataArray, $messageId);
+                break;
         }
     }
 
@@ -117,7 +115,7 @@ class TelegramPageManager
      * @param string $callBackKey
      * @return TelegramPage|null
      */
-    private static function getPageClass(string $callBackKey): ?TelegramPage
+    public static function getPageClass(string $callBackKey): ?TelegramPage
     {
         $isset = !isset(self::$pages[$callBackKey]);
         if ($isset) {
@@ -130,20 +128,16 @@ class TelegramPageManager
     /**
      * @param string $buttonText
      * @param string $classNameSpace
-     * @param array $parameters
+     * @param string|null $id
      * @return array
      */
-    public static function makePageKey(string $buttonText, string $classNameSpace, array $parameters = []): array
+    public static function makeChangePageKey(string $buttonText, string $classNameSpace, string $id = null): array
     {
-        $callBackKey = array_search($classNameSpace, self::$pages);
-        if (empty($callBackKey)) {
-            Log::critical('class (' . $classNameSpace . ') not register in page manager ,please register in AppServiceProvider');
-            $callBackKey = 'MainMenu';
+        $dto = (new ChangePageDto())->setPage($classNameSpace);
+        if (!is_null($id)) {
+            $dto->setId($id);
         }
-        if (!empty($parameters)) {
-            $callBackKey .= ' ' . implode(' ', $parameters);
-        }
-        return ['text' => $buttonText, "callback_data" => $callBackKey];
+        return ['text' => $buttonText, "callback_data" => $dto->toCallbackData()];
     }
 
     /**
@@ -155,15 +149,10 @@ class TelegramPageManager
      */
     public static function makeBooleanKey(string $buttonText, bool $status, string $classNameSpace, string $variableName): array
     {
-        $callBackKey = array_search($classNameSpace, self::$pages);
-        if (empty($callBackKey)) {
-            Log::critical('class (' . $classNameSpace . ') not register in page manager ,please register in AppServiceProvider');
-            $callBackKey = 'MainMenu';
-        }
-        $callBackData = 'ChangeStatus ' . $callBackKey . ' ' . $variableName . ' ' . (!$status);
+        $dto = (new ChangeStatusDto())->setPage($classNameSpace)->setVariableName($variableName)->setValue(!$status);
         return [
-            ['text' => $status ? __('telegram.active') : __('telegram.inactive'), "callback_data" => $callBackData],
-            ['text' => $buttonText, "callback_data" => $callBackData]
+            ['text' => $status ? __('telegram.active') : __('telegram.inactive'), "callback_data" => $dto->toCallbackData()],
+            ['text' => $buttonText . " :", "callback_data" => $dto->toCallbackData()]
         ];
     }
 
@@ -176,16 +165,11 @@ class TelegramPageManager
      */
     public static function makePromptKey(string $buttonText, string $classNameSpace, string $variableName, string $value = null): array
     {
-        $callBackKey = array_search($classNameSpace, self::$pages);
-        if (empty($callBackKey)) {
-            Log::critical('class (' . $classNameSpace . ') not register in page manager ,please register in AppServiceProvider');
-            $callBackKey = 'MainMenu';
-        }
-        $callBackData = 'Prompt ' . $callBackKey . ' ' . $variableName;
+        $dto = (new PromptQuestionDto())->setPage($classNameSpace)->setVariableName($variableName);
         if (!is_null($value)) {
-            $returnArray[] = ['text' => $value, "callback_data" => $callBackData];
+            $returnArray[] = ['text' => $value, "callback_data" => $dto->toCallbackData()];
         }
-        $returnArray[] = ['text' => $buttonText, "callback_data" => $callBackData];
+        $returnArray[] = ['text' => $buttonText . (!is_null($value) ? " :" : ""), "callback_data" => $dto->toCallbackData()];
         return $returnArray;
     }
 }

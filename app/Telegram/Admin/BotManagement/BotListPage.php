@@ -33,20 +33,21 @@ class BotListPage extends TelegramPage
         $botButton = [];
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
-            $botButton[$arrayIndex][] = TelegramPageManager::makePageKey($bot->name . " ".$bot->username, BotShowPage::class, [$bot->username]);
+            $botButton[$arrayIndex][] = TelegramPageManager::makeChangePageKey($bot->name . " ".$bot->username, BotShowPage::class, $bot->username);
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
         $botButton[++$arrayIndex] = TelegramPageManager::makePromptKey(__('pages.bot_list.add_new_bot'), BotListPage::class, 'add_new_bot');
-        $botButton[++$arrayIndex] = [TelegramPageManager::makePageKey(__('pages.back_to_main_menu'), AdminMainMenuPage::class)];
+        $botButton[++$arrayIndex] = [TelegramPageManager::makeChangePageKey(__('pages.back_to_main_menu'), AdminMainMenuPage::class)];
 
         return $this->inlineKeyboard(array_values($botButton));
     }
 
-    public function setVariable(User $user, $connectedBot, string $variableName, string $value): bool
+    public function setVariable(User $user, $connectedBot, string $variableName, ?string $value): bool
     {
         if ($variableName == 'add_new_bot') {
+            throw new \Exception('مقدار وارد شده('.$value.') مجاز نیست');
             return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'token' => '', 'is_active' => false]);
         }
         Cache::put($variableName, $value);

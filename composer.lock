@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2900720ef3fa71f01dc3e00b27d228dc",
+    "content-hash": "6b45149bc4dc5db14e24dc44ba5c6b0d",
     "packages": [
         {
             "name": "brick/math",
@@ -2060,6 +2060,53 @@
                 }
             ],
             "time": "2023-10-27T15:32:31+00:00"
+        },
+        {
+            "name": "mphamid/service-repository",
+            "version": "1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mphamid/ServiceRepository.git",
+                "reference": "afd742f944e22a2ad35540e1f659843488162e53"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mphamid/ServiceRepository/zipball/afd742f944e22a2ad35540e1f659843488162e53",
+                "reference": "afd742f944e22a2ad35540e1f659843488162e53",
+                "shasum": ""
+            },
+            "type": "libarary",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "mphamid\\ServiceRepository\\ServiceRepositoryServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Helpers/HelperFunctions.php"
+                ],
+                "psr-4": {
+                    "mphamid\\ServiceRepository\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Hamid Mahmoudpour",
+                    "email": "mp.hamid@yahoo.com"
+                }
+            ],
+            "description": "Service Repository Design Pattern In Laravel",
+            "support": {
+                "issues": "https://github.com/mphamid/ServiceRepository/issues",
+                "source": "https://github.com/mphamid/ServiceRepository/tree/1.0.1"
+            },
+            "time": "2023-11-20T20:42:25+00:00"
         },
         {
             "name": "nesbot/carbon",
