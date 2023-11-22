@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * @property string $account_id
  * @property string $username
@@ -27,6 +28,6 @@ class User extends Model
 
     public function bot()
     {
-        return $this->belongsToMany(Bot::class)->withPivot('last_state', 'is_active');
+        return $this->belongsToMany(Bot::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
     }
 }

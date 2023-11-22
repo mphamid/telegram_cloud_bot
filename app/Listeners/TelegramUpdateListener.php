@@ -3,9 +3,16 @@
 namespace App\Listeners;
 
 use App\Base\TelegramPageManager;
+use App\DTO\Telegram\Callback\ChangePageDto;
+use App\Enums\Telegram\CallbackTypeEnum;
 use App\Events\TelegramUpdateEvent;
+use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
+use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Client\Pages\MainMenuPage;
+use Exception;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -16,7 +23,7 @@ use Telegram\Bot\Objects\MessageEntity;
 class TelegramUpdateListener
 {
     private User $user;
-    private Bot $bot;
+    private Model|null $bot;
     private $connectedBot;
 
     /**
@@ -31,60 +38,89 @@ class TelegramUpdateListener
      * @param TelegramUpdateEvent $telegramUpdateEvent
      * @return void
      * @throws TelegramSDKException
+     * @throws Exception
      */
     public function handle(TelegramUpdateEvent $telegramUpdateEvent): void
     {
         if (!$this->checkUserAndBot($telegramUpdateEvent)) {
             return;
         }
-        $mainMenuKey = 'MainMenu';
+        $firstPageDto = (new ChangePageDto())->setPage(MainMenuPage::class);
         if ($telegramUpdateEvent->botUsername == config('telegram.admin.bot_username')) {
             if (!$this->checkPermission($telegramUpdateEvent)) {
                 return;
             }
-            $mainMenuKey = 'AdminMainMenu';
-
+            $firstPageDto->setPage(AdminMainMenuPage::class);
         }
         /** @var CallbackQuery $callbackQuery */
         $callbackQuery = $telegramUpdateEvent->update->callbackQuery;
         if (!is_null($callbackQuery)) {
+            try {
+                Telegram::bot($telegramUpdateEvent->botUsername)
+                    ->answerCallbackQuery(['callback_query_id' => $callbackQuery->get('id'), 'text' => '', 'show_alert' => false]);
+            } catch (Exception $exception) {
+            }
+
             $messageId = $telegramUpdateEvent->update->getMessage()->get('message_id');
             TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackQuery, $messageId);
-            Log::info('callback ', [$callbackQuery->data, $messageId]);
+
             return;
         }
         /** @var Collection $allEntities */
         $allEntities = $telegramUpdateEvent->update->getMessage()->get('entities');
         if (!is_null($allEntities)) {
             /** @var MessageEntity $messageEntity */
-            $messageEntity = $allEntities->first();
-            TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $mainMenuKey);
-            Log::info('entities', [$messageEntity->type]);
+//            $messageEntity = $allEntities->first();
+            TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $firstPageDto->toCallbackData());
 
             return;
         }
 
         $message = $telegramUpdateEvent->update->getMessage();
+        $botUsername = $telegramUpdateEvent->botUsername;
+        $chatId = $telegramUpdateEvent->update->getChat()->get('id');
         if (!is_null($message->get('text'))) {
+            $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
+            $this->deleteMessage($botUsername, $chatId, $this->connectedBot->pivot->prompt_message_id);
+            // Cancel Prompt
             if ($message->get('text') == __('telegram.cancel_button')) {
-                Telegram::bot($telegramUpdateEvent->botUsername)
+                $message = Telegram::bot($botUsername)
                     ->sendMessage([
-                        'chat_id' => $telegramUpdateEvent->update->getChat()->get('id'),
+                        'chat_id' => $chatId,
                         'text' => __('telegram.back_to_menu'),
                         'reply_markup' => json_encode(['remove_keyboard' => true])
                     ]);
+                $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
 
-                $callbackData = explode(' ', $this->connectedBot->pivot->last_state)[1] ?? $mainMenuKey;
-                $this->user->bot()->syncWithPivotValues($this->connectedBot->id, ['last_state' => null]);
-                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackData, $message->get('id'));
+                $this->user->bot()->syncWithPivotValues($this->connectedBot->id, ['last_state' => null, 'prompt_message_id' => null, 'menu_message_id' => null]);
+                $dataArray = explode(' ', $this->connectedBot->pivot->last_state);
+                $pageDto = (new ChangePageDto(json_decode($dataArray[1], true)));
+                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $pageDto->toCallbackData(), $this->connectedBot->pivot->menu_message_id);
 
                 return;
             }
+            // Response prompt
             if (!empty($this->connectedBot->pivot->last_state)) {
-                $stateArray = explode(' ', $this->connectedBot->pivot->last_state);
-                $callbackData = $stateArray[1] ?? $mainMenuKey;
-                TelegramPageManager::enterVariable($this->user, $this->connectedBot, $callbackData, $stateArray[2], $message->get('text'));
-                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $callbackData, $message->get('message_id'));
+
+                $dataArray = explode(' ', $this->connectedBot->pivot->last_state);
+                $callbackTypeEnum = CallbackTypeEnum::tryFrom($dataArray[0]);
+                $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
+                $pageClass = $callbackTypeEnum->getPageClass($dto);
+                try {
+                    $pageClass->setVariable($this->user, $this->connectedBot, $dto->getVariableName(), $message->get('text'));
+                } catch (Exception $exception) {
+                    $error_message = Telegram::bot($botUsername)
+                        ->sendMessage([
+                            'chat_id' => $chatId,
+                            'parse_mode' => 'HTML',
+                            'text' => '❗️ <b>' . $exception->getMessage() . '</b> ❗️'
+                        ]);
+                    dispatch(new TelegramDeleteMessageJob($botUsername, $chatId, $error_message->get('message_id')))
+                        ->delay(now()->addSeconds(5))->onQueue('telegram');
+                    return;
+                }
+                $pageDto = (new ChangePageDto(json_decode($dataArray[1], true)));
+                TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $pageDto->toCallbackData(), $this->connectedBot->pivot->menu_message_id);
             }
 
         }
@@ -126,7 +162,7 @@ class TelegramUpdateListener
                     'chat_id' => $chat->get('id'),
                     'message_id' => $message->get('message_id')
                 ]);
-            } catch (\Exception $exception) {
+            } catch (Exception $exception) {
 
             }
         }
@@ -183,4 +219,27 @@ class TelegramUpdateListener
         return true;
     }
 
+    /**
+     * @param string $botUsername
+     * @param string $chatId
+     * @param string|null $messageId
+     * @param bool $logException
+     * @return void
+     */
+    private function deleteMessage(string $botUsername, string $chatId, ?string $messageId, bool $logException = false): void
+    {
+        if (is_null($messageId)) {
+            return;
+        }
+        try {
+            Telegram::bot($botUsername)->deleteMessage([
+                'chat_id' => $chatId,
+                'message_id' => $messageId
+            ]);
+        } catch (Exception $exception) {
+            if ($logException) {
+                Log::critical('exception in delete message : ' . $exception->getMessage());
+            }
+        }
+    }
 }

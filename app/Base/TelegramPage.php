@@ -60,15 +60,18 @@ abstract class TelegramPage
         }
         if (!empty($editMessage)) {
             $params['message_id'] = $editMessage;
-            Log::debug('reply edit message ', $params);
+            Log::debug('reply edit message');
             try {
                 Telegram::bot($this->connectedBot->username)->editMessageText($params);
                 return;
             } catch (\Exception $exception) {
-
+                if (str_contains($exception->getMessage(), 'markup are exactly the same')) {
+                    return;
+                }
+                Log::debug('Exception in reply edit message :', [$exception]);
             }
         }
-        Log::debug('reply send message ', $params);
+        Log::debug('reply send message');
         Telegram::bot($this->connectedBot->username)->sendMessage($params);
     }
 
@@ -94,10 +97,10 @@ abstract class TelegramPage
      * @param User $user
      * @param $connectedBot
      * @param string $variableName
-     * @param string $value
+     * @param ?string $value
      * @return bool
      */
-    public function setVariable(User $user, $connectedBot, string $variableName, string $value): bool
+    public function setVariable(User $user, $connectedBot, string $variableName, ?string $value): bool
     {
         return true;
     }
