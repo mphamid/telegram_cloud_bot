@@ -3,23 +3,22 @@
 namespace App\Telegram\Admin\BotManagement;
 
 use App\Base\TelegramPage;
-use App\Base\TelegramPageManager;
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\PageDto;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use Exception;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class BotListPage extends TelegramPage
 {
-    public string $callBackKey = "BotList";
-    protected array $variables = [];
+    public string $callBackKey = "BL";
 
     public function __construct()
     {
-        $this->variables['add_new_bot'] = __('pages.bot_list.please_enter_bot_username');
+        $this->variableMessage['add_new_bot'] = __('pages.bot_list.please_enter_bot_username');
     }
 
     protected function replyMessage(): string
@@ -35,33 +34,29 @@ class BotListPage extends TelegramPage
         $botButton = [];
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
-            $botButton[$arrayIndex][] = TelegramPageManager::makeChangePageKey($bot->name . " ".$bot->username, BotShowPage::class, $bot->username);
+            $botButton[$arrayIndex][] = (new ChangePageButton())->setTitle($bot->name . " " . $bot->username)->setPage((new PageDto())->setPage(BotShowPage::class)->setId($bot->username))->render();
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
-        $botButton[++$arrayIndex] = TelegramPageManager::makePromptKey(__('pages.bot_list.add_new_bot'), BotListPage::class, 'add_new_bot');
-        $botButton[++$arrayIndex] = [TelegramPageManager::makeChangePageKey(__('pages.back_to_main_menu'), AdminMainMenuPage::class)];
+        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+
+        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(BotListPage::class))->setTitle(__('pages.bot_list.add_new_bot'))->setVariableName('add_new_bot')->render();;
+        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()];
+
 
         return $this->inlineKeyboard(array_values($botButton));
     }
 
     /**
-     * @param User $user
-     * @param $connectedBot
-     * @param string $variableName
-     * @param string|null $value
-     * @return bool
-     * @throws Exception
+     * @inheritDoc
      */
-    public function setVariable(User $user, $connectedBot, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
     {
         return match ($variableName) {
-            'add_new_bot' => $this->addNewBot($value)
+            'add_new_bot' => $this->addNewBot($value),
+            default => false
         };
-        Cache::put($variableName, $value);
-        Log::debug('set variable ' . $variableName . ' = ' . $value . ' in page admin main menu');
-        return true;
     }
 
     /**

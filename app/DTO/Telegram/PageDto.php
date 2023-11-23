@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Base;
+namespace App\DTO\Telegram;
 
+use App\Base\TelegramPageManager;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use mphamid\ServiceRepository\BaseDto;
@@ -11,7 +12,7 @@ use mphamid\ServiceRepository\BaseDto;
  * @method string getPageKey()
  * @method string getId()
  */
-class CallbackBaseDto extends BaseDto
+class PageDto extends BaseDto
 {
     private array $replaceArray = ['pageKey' => 'pk'];
 
@@ -81,6 +82,16 @@ class CallbackBaseDto extends BaseDto
             Log::critical('class (' . $classNameSpace . ') not register in page manager ,please register in AppServiceProvider');
             $callBackKey = 'MainMenu';
         }
+        $this->pageKey = $callBackKey;
+        return $this;
+    }
+
+    /**
+     * @param string $callBackKey
+     * @return $this
+     */
+    public function setPageKey(string $callBackKey): static
+    {
         $this->pageKey = $callBackKey;
         return $this;
     }

@@ -2,13 +2,13 @@
 
 namespace App\DTO\Telegram\Callback;
 
-use App\Base\CallbackBaseDto;
+use App\DTO\Telegram\PageDto;
 
 /**
  * @method $this setVariableName(string $variableName)
  * @method string getVariableName()
  */
-class PromptQuestionDto extends CallbackBaseDto
+class PromptQuestionDto extends PageDto
 {
     protected string $variableName;
 

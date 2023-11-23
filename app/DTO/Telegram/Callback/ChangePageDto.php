@@ -2,10 +2,10 @@
 
 namespace App\DTO\Telegram\Callback;
 
-use App\Base\CallbackBaseDto;
+use App\DTO\Telegram\PageDto;
 
 
-class ChangePageDto extends CallbackBaseDto
+class ChangePageDto extends PageDto
 {
 
 

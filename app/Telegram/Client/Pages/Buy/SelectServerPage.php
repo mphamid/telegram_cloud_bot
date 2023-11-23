@@ -8,7 +8,7 @@ use App\Telegram\Client\Pages\MainMenuPage;
 
 class SelectServerPage extends TelegramPage
 {
-    public string $callBackKey = 'SelectServer';
+    public string $callBackKey = 'SS';
 
     protected function replyMessage(): string
     {

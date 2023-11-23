@@ -34,7 +34,7 @@ class RouteServiceProvider extends ServiceProvider
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
 
-            Route::name('telegram')
+            Route::name('telegram.')
                 ->group(base_path('routes/web.php'));
         });
     }

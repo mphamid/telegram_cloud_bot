@@ -2,7 +2,7 @@
 
 namespace App\DTO\Telegram\Callback;
 
-use App\Base\CallbackBaseDto;
+use App\DTO\Telegram\PageDto;
 
 
 /**
@@ -11,7 +11,7 @@ use App\Base\CallbackBaseDto;
  * @method string getVariableName()
  * @method string getValue()
  */
-class ChangeStatusDto extends CallbackBaseDto
+class ChangeStatusDto extends PageDto
 {
     protected string $variableName;
     protected ?string $value = null;

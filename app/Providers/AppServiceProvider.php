@@ -50,10 +50,6 @@ class AppServiceProvider extends ServiceProvider
             $botArray[$bot->username] = [
                 'token' => $bot->token,
                 'certificate_path' => config('telegram.certificate_path'),
-//                'webhook_url' => route('webhook', ['token' => $bot->token]),
-                'commands' => [
-                    StartCommand::class
-                ],
             ];
         }
         Config::set('telegram.bots', $botArray);

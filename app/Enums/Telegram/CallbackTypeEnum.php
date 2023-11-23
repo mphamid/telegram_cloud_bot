@@ -2,7 +2,6 @@
 
 namespace App\Enums\Telegram;
 
-use App\Base\CallbackBaseDto;
 use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChainQuestionDto;
@@ -10,6 +9,7 @@ use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\Callback\ChangeStatusDto;
 use App\DTO\Telegram\Callback\PromptQuestionDto;
 use App\DTO\Telegram\Callback\RunActionDto;
+use App\DTO\Telegram\PageDto;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
@@ -22,14 +22,14 @@ enum CallbackTypeEnum: string
     case ChainQuestion = 'cq';
 
     /**
-     * @param CallbackBaseDto $dto
+     * @param PageDto $dto
      * @return TelegramPage|null
      */
-    public function getPageClass(CallbackBaseDto $dto): ?TelegramPage
+    public function getPageClass(PageDto $dto): ?TelegramPage
     {
         $pageClass = TelegramPageManager::getPageClass($dto->getPageKey());
         if (is_null($pageClass)) {
-            Log::info('Unknown callback key ', ['pageKey' => $dto->getPageKey()]);
+            Log::critical('Unknown callback key ', ['pageKey' => $dto->getPageKey()]);
         }
 
         return $pageClass;
@@ -37,12 +37,11 @@ enum CallbackTypeEnum: string
 
     /**
      * @param string $dtoJson
-     * @return CallbackBaseDto
+     * @return PageDto
      * @throws Exception
      */
-    public function getDtoClass(string $dtoJson): CallbackBaseDto
+    public function getDtoClass(string $dtoJson): PageDto
     {
-        Log::debug('make dto class with ' . $dtoJson);
         $dtoArray = json_decode($dtoJson, true);
         return match ($this) {
             self::ChangePage => new ChangePageDto($dtoArray),

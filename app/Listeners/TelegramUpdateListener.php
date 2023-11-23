@@ -101,13 +101,12 @@ class TelegramUpdateListener
             }
             // Response prompt
             if (!empty($this->connectedBot->pivot->last_state)) {
-
                 $dataArray = explode(' ', $this->connectedBot->pivot->last_state);
                 $callbackTypeEnum = CallbackTypeEnum::tryFrom($dataArray[0]);
                 $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
                 $pageClass = $callbackTypeEnum->getPageClass($dto);
                 try {
-                    $pageClass->setVariable($this->user, $this->connectedBot, $dto->getVariableName(), $message->get('text'));
+                    $pageClass->setVariable($this->user, $this->connectedBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
                 } catch (Exception $exception) {
                     $error_message = Telegram::bot($botUsername)
                         ->sendMessage([

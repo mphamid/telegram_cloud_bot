@@ -1,0 +1,38 @@
+<?php
+
+namespace App\DTO\Telegram\Buttons;
+
+
+use App\DTO\Telegram\Callback\ChangeStatusDto;
+use App\DTO\Telegram\PageDto;
+use mphamid\ServiceRepository\BaseDto;
+
+/**
+ * @method $this setTitle(string $title)
+ * @method $this setPage(PageDto $page)
+ * @method $this setVariableName(string $variableName)
+ * @method $this setVariableValue(string $variableName)
+ * @method string getTitle()
+ * @method PageDto getPage()
+ * @method string getVariableName()
+ * @method string getVariableValue()
+ */
+class BooleanButton extends BaseDto
+{
+    protected string $title;
+    protected PageDto $page;
+    protected string $variableName;
+    protected ?string $variableValue = null;
+
+    public function render(): array
+    {
+        $dto = (new ChangeStatusDto())
+            ->setPageKey($this->page->getPageKey())
+            ->setId($this->page->getId())
+            ->setVariableName($this->variableName)
+            ->setValue(!$this->variableValue);
+        $returnArray[] = ['text' => $this->variableValue ? __('telegram.active') : __('telegram.inactive'), "callback_data" => $dto->toCallbackData()];
+        $returnArray[] = ['text' => $this->title . (!is_null($this->variableValue) ? " :" : ""), "callback_data" => $dto->toCallbackData()];
+        return $returnArray;
+    }
+}

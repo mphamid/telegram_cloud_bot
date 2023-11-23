@@ -3,7 +3,7 @@
 namespace App\Base;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
+use Exception;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Update;
@@ -14,17 +14,17 @@ abstract class TelegramPage
     protected Update $update;
     protected User $user;
     protected $connectedBot;
-    protected array $variables = [];
+    protected array $variableMessage = [];
 
     /**
      * @param User $user
      * @param $connectedBot
-     * @param array $extraCallParameter
+     * @param ?string $id
      * @param string|null $messageId
      * @return void
      * @throws TelegramSDKException
      */
-    public function process(User $user, $connectedBot, array $extraCallParameter, string $messageId = null): void
+    public function process(User $user, $connectedBot, ?string $id, string $messageId = null): void
     {
         $this->user = $user;
         $this->connectedBot = $connectedBot;
@@ -60,7 +60,6 @@ abstract class TelegramPage
         }
         if (!empty($editMessage)) {
             $params['message_id'] = $editMessage;
-            Log::debug('reply edit message');
             try {
                 Telegram::bot($this->connectedBot->username)->editMessageText($params);
                 return;
@@ -68,10 +67,8 @@ abstract class TelegramPage
                 if (str_contains($exception->getMessage(), 'markup are exactly the same')) {
                     return;
                 }
-                Log::debug('Exception in reply edit message :', [$exception]);
             }
         }
-        Log::debug('reply send message');
         Telegram::bot($this->connectedBot->username)->sendMessage($params);
     }
 
@@ -90,17 +87,19 @@ abstract class TelegramPage
      */
     public function getVariableMessage(string $variableName): string
     {
-        return $this->variables[$variableName] ?? __('telegram.please_enter_value');
+        return $this->variableMessage[$variableName] ?? __('telegram.please_enter_value');
     }
 
     /**
      * @param User $user
      * @param $connectedBot
+     * @param ?string $id
      * @param string $variableName
      * @param ?string $value
      * @return bool
+     * @throws Exception
      */
-    public function setVariable(User $user, $connectedBot, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
     {
         return true;
     }

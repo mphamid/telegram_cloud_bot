@@ -2,7 +2,10 @@
 
 namespace App\Exceptions;
 
+use App\Jobs\TelegramDeleteMessageJob;
+use App\Models\Bot;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Telegram\Bot\Laravel\Facades\Telegram;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -26,5 +29,19 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function render($request, Throwable $e)
+    {
+        if ($request->routeIs('telegram.webhook')) {
+            $bot = Bot::query()->findOrFail($request->bot);
+            $webhookUpdate = Telegram::bot($bot->username)->getWebhookUpdate();
+            $message = Telegram::bot($bot->username)->sendMessage([
+                'chat_id' => $webhookUpdate->getChat()->get('id'),
+                'text' => __('telegram.exception_message')
+            ]);
+            dispatch(new TelegramDeleteMessageJob($bot->username, $webhookUpdate->getChat()->get('id'), $message->get('message_id')))
+                ->delay(now()->addSeconds(5))->onQueue('telegram');
+        }
     }
 }

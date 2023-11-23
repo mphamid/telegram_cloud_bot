@@ -2,14 +2,14 @@
 
 namespace App\DTO\Telegram\Callback;
 
-use App\Base\CallbackBaseDto;
+use App\DTO\Telegram\PageDto;
 
 
 /**
  * @method $this setActionName(string $actionName)
  * @method string getActionName()
  */
-class RunActionDto extends CallbackBaseDto
+class RunActionDto extends PageDto
 {
     protected string $actionName;
     public function __construct(array $dataArray = null, bool $throwException = false)
