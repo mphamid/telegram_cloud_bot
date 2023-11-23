@@ -30,7 +30,12 @@ class PageDto extends BaseDto
     function toCallbackData(): string
     {
         $callbackType = preg_replace("/(?![A-Z])./", "", str_replace('Dto', '', (new \ReflectionClass(get_called_class()))->getShortName()));
-        return strtolower($callbackType) . ' ' . $this->toJson();
+        $callbackString = strtolower($callbackType) . ' ' . $this->toJson();
+        if (strlen($callbackString) > 64) {
+            Log::critical('Invalid Callback data : ' . $callbackString);
+            $callbackString = 'disable';
+        }
+        return $callbackString;
     }
 
     /**

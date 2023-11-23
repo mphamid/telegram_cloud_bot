@@ -5,6 +5,7 @@ namespace App\Base;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\CallbackQuery;
@@ -69,20 +70,29 @@ class TelegramPageManager
                 break;
             case CallbackTypeEnum::ChangeStatus->value:
                 $result = $pageClass->setVariable($user, $connectedBot, $dto->getId(), $dto->getVariableName(), $dto->getValue());
-                $pageClass->process(
-                    user: $user,
-                    connectedBot: $connectedBot,
-                    id: $dto->getId(),
-                    messageId: $messageId);
                 $callbackQueryId = $callbackQuery->get('id');
                 if (!is_null($callbackQueryId)) {
                     $alertMessage = $result ? __('telegram.change_parameter_success_alert') : __('telegram.change_parameter_error_alert');
                     Telegram::bot($connectedBot->username)->answerCallbackQuery([
                         'callback_query_id' => $callbackQueryId,
                         'text' => $alertMessage,
-                        'show_alert' => false
+                        'show_alert' => true
                     ]);
                 }
+                $pageClass->process(
+                    user: $user,
+                    connectedBot: $connectedBot,
+                    id: $dto->getId(),
+                    messageId: $messageId);
+                break;
+            case CallbackTypeEnum::RunAction->value:
+                $methodName = $pageClass->getActionMethodName($dto->getActionName());
+                $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'));
+                $pageClass->process(
+                    user: $user,
+                    connectedBot: $connectedBot,
+                    id: $dto->getId(),
+                    messageId: $messageId);
                 break;
             case CallbackTypeEnum::ChangePage->value:
                 $pageClass->process(user: $user,

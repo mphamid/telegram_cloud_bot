@@ -3,6 +3,7 @@
 namespace App\Telegram\Admin\BotManagement;
 
 use App\Base\TelegramPage;
+use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
@@ -11,6 +12,8 @@ use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use Exception;
+use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class BotShowPage extends TelegramPage
@@ -36,6 +39,23 @@ class BotShowPage extends TelegramPage
         $this->reply($messageId);
     }
 
+    /**
+     * @param $connectedBot
+     * @param User $user
+     * @return false
+     * @throws TelegramSDKException
+     */
+    public function SameBotError($connectedBot, User $user): bool
+    {
+        $message = Telegram::bot($connectedBot->username)->sendMessage([
+            'chat_id' => $user->account_id,
+            'text' => __('pages.bot_show.can_not_edit_current_bot')
+        ]);
+        dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+            ->delay(now()->addSeconds(10))->onQueue('telegram');
+        return false;
+    }
+
     protected function replyMessage(): string
     {
         $this->selectedBot = Bot::query()->where('username', $this->id)->first();
@@ -51,11 +71,13 @@ class BotShowPage extends TelegramPage
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
             $promptButton = (new PromptButton())->setPage($botShowPage)->forceShowValue();
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
+            $actionButton = (new ActionButton())->setPage($botShowPage);
             $actionButtons = [
-                $promptButton->setTitle(__('pages.name'))->setVariableName('n')->setVariableValue($this->selectedBot->name)->render(),
-                $promptButton->setTitle(__('pages.username'))->setVariableName('u')->setVariableValue($this->selectedBot->username)->render(),
-                $promptButton->setTitle(__('pages.token'))->setVariableName('t')->setVariableValue($this->selectedBot->token)->render(),
-                $booleanButton->setTitle(__('pages.status'))->setVariableName('a')->setVariableValue($this->selectedBot->is_active)->render(),
+                $promptButton->setTitle(__('pages.bot_show.name'))->setVariableName('n')->setVariableValue($this->selectedBot->name)->render(),
+                $promptButton->setTitle(__('pages.bot_show.username'))->setVariableName('u')->setVariableValue($this->selectedBot->username)->render(),
+                $promptButton->setTitle(__('pages.bot_show.token'))->setVariableName('t')->setVariableValue($this->selectedBot->token)->render(),
+                $booleanButton->setTitle(__('pages.bot_show.status'))->setVariableName('a')->setVariableValue($this->selectedBot->is_active)->render(),
+                $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render(),
             ];
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
@@ -79,13 +101,7 @@ class BotShowPage extends TelegramPage
         }
 
         if ($this->selectedBot->id == $connectedBot->id && $variableName != 'n') {
-            $message = Telegram::bot($connectedBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'text' => __('pages.bot_show.can_not_edit_current_bot')
-            ]);
-            dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
-                ->delay(now()->addSeconds(10))->onQueue('telegram');
-            return false;
+            return $this->SameBotError($connectedBot, $user);
         }
         $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active'];
         if (array_key_exists($variableName, $variables)) {
@@ -96,5 +112,51 @@ class BotShowPage extends TelegramPage
             return true;
         }
         return false;
+    }
+
+    public function getActionMethodName(string $getActionName): string
+    {
+        return match ($getActionName) {
+            'c' => 'connectToTelegram',
+            default => $getActionName
+        };
+    }
+
+    /**
+     * @param User $user
+     * @param $connectedBot
+     * @param string|null $id
+     * @param $callbackQueryId
+     * @return true
+     * @throws TelegramSDKException
+     */
+    public function connectToTelegram(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    {
+        $selectedBot = Bot::query()->where('username', $id)->first();
+        if ($selectedBot->id == $connectedBot->id) {
+            return $this->SameBotError($connectedBot, $user);
+        }
+        try {
+            Telegram::bot($selectedBot->username)->deleteWebhook();
+            $response = Telegram::bot($selectedBot->username)
+                ->setWebhook(['url' => config('telegram.base_url') . '/' . $selectedBot->id . '/webhook']);
+        } catch (Exception $exception) {
+            if ($exception->getCode() == 404) {
+                $message = Telegram::bot($connectedBot->username)->sendMessage([
+                    'chat_id' => $user->account_id,
+                    'text' => __('pages.bot_show.invalidToken')
+                ]);
+                dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                    ->delay(now()->addSeconds(10))->onQueue('telegram');
+                return false;
+            }
+        }
+        $message = Telegram::bot($connectedBot->username)->sendMessage([
+            'chat_id' => $user->account_id,
+            'text' => __('pages.bot_show.actionRun') . "\n" . json_encode($response)
+        ]);
+        dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+            ->delay(now()->addSeconds(10))->onQueue('telegram');
+        return true;
     }
 }

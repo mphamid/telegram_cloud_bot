@@ -76,6 +76,11 @@ abstract class TelegramPage
 
     abstract protected function keyboard();
 
+    public function getActionMethodName(string $getActionName): string
+    {
+        return $getActionName;
+    }
+
     protected function inlineKeyboard(array $array): bool|string
     {
         return json_encode(['inline_keyboard' => $array]);
