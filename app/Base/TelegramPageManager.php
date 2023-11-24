@@ -5,7 +5,6 @@ namespace App\Base;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Models\User;
 use Exception;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\CallbackQuery;
@@ -88,6 +87,10 @@ class TelegramPageManager
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
                 $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'));
+                $user->bot()->syncWithPivotValues($connectedBot->id, [
+                    'last_state' => $data,
+                    'menu_message_id' => $messageId
+                ]);
                 $pageClass->process(
                     user: $user,
                     connectedBot: $connectedBot,

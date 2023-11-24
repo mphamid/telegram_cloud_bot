@@ -78,6 +78,7 @@ class BotShowPage extends TelegramPage
                 $promptButton->setTitle(__('pages.bot_show.token'))->setVariableName('t')->setVariableValue($this->selectedBot->token)->render(),
                 $booleanButton->setTitle(__('pages.bot_show.status'))->setVariableName('a')->setVariableValue($this->selectedBot->is_active)->render(),
                 $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render(),
+                $actionButton->setTitle(__('pages.bot_show.get_webhook_data'))->setActionName('g')->render(),
             ];
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
@@ -118,6 +119,7 @@ class BotShowPage extends TelegramPage
     {
         return match ($getActionName) {
             'c' => 'connectToTelegram',
+            'g' => 'getWebhookData',
             default => $getActionName
         };
     }
@@ -158,5 +160,58 @@ class BotShowPage extends TelegramPage
         dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
             ->delay(now()->addSeconds(10))->onQueue('telegram');
         return true;
+    }
+
+    /**
+     * @param User $user
+     * @param $connectedBot
+     * @param string|null $id
+     * @param $callbackQueryId
+     * @return true
+     * @throws TelegramSDKException
+     */
+    public function getWebhookData(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    {
+        $selectedBot = Bot::query()->where('username', $id)->first();
+        try {
+            $webhookInfo = Telegram::bot($selectedBot->username)->getWebhookInfo();
+            Telegram::bot($connectedBot->username)->deleteMessage([
+                'chat_id' => $user->account_id,
+                'message_id' => $connectedBot->pivot->menu_message_id
+            ]);
+            $message = Telegram::bot($connectedBot->username)->sendMessage([
+                'chat_id' => $user->account_id,
+                'parse_mode' => 'HTML',
+                'text' => __('pages.bot_show.actionRun') . "\n" . $this->pp($webhookInfo->toArray())
+            ]);
+            dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                ->delay(now()->addSeconds(10))->onQueue('telegram');
+        } catch (Exception $exception) {
+            if ($exception->getCode() == 404) {
+                $message = Telegram::bot($connectedBot->username)->sendMessage([
+                    'chat_id' => $user->account_id,
+                    'text' => __('pages.bot_show.invalidToken')
+                ]);
+                dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                    ->delay(now()->addSeconds(10))->onQueue('telegram');
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function pp($arr)
+    {
+        $retStr = '';
+        if (is_array($arr)) {
+            foreach ($arr as $key => $val) {
+                if (is_array($val)) {
+                    $retStr .= $key . ' => ' . pp($val) . "\n";
+                } else {
+                    $retStr .= $key . ' => ' . $val . "\n";
+                }
+            }
+        }
+        return $retStr;
     }
 }
