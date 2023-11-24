@@ -183,6 +183,7 @@ return [
         "size" => "اندازه",
         "file" => "فایل",
         "fullname" => "نام کامل",
-        "bot_username" => "نام کاربری ربات"
+        "bot_username" => "نام کاربری ربات",
+        "server_title" => "عنوان سرور"
     ],
 ];

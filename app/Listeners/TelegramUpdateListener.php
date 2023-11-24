@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\CallbackQuery;
+use Telegram\Bot\Objects\Message;
 
 class TelegramUpdateListener
 {
@@ -237,18 +238,17 @@ class TelegramUpdateListener
 
     /**
      * @param string $botUsername
-     * @param \Closure|null $chatId
-     * @return \Telegram\Bot\Objects\Message
+     * @param int $chatId
+     * @return Message
      * @throws TelegramSDKException
      */
-    public function removeKeyboard(string $botUsername, ?\Closure $chatId): \Telegram\Bot\Objects\Message
+    public function removeKeyboard(string $botUsername, int $chatId): Message
     {
-        $message = Telegram::bot($botUsername)
+        return Telegram::bot($botUsername)
             ->sendMessage([
                 'chat_id' => $chatId,
                 'text' => __('telegram.back_to_menu'),
                 'reply_markup' => json_encode(['remove_keyboard' => true])
             ]);
-        return $message;
     }
 }

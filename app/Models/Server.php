@@ -8,4 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Server extends Model
 {
     use HasUlids;
+
+    protected $fillable = ['name', 'ip_address', 'port', 'username', 'password', 'panel', 'is_active'];
+
 }

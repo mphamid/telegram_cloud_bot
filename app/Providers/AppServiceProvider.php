@@ -7,6 +7,7 @@ use App\Models\Bot;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
+use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Client\Pages\Buy\SelectServerPage;
 use App\Telegram\Client\Pages\MainMenuPage;
 use App\Telegram\Client\StartCommand;
@@ -66,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(SelectServerPage::class);
         TelegramPageManager::register(BotListPage::class);
         TelegramPageManager::register(BotShowPage::class);
+        TelegramPageManager::register(ServerListPage::class);
     }
 
 

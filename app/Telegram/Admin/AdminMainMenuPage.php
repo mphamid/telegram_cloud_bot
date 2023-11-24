@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Models\User;
 use App\Telegram\Admin\BotManagement\BotListPage;
+use App\Telegram\Admin\ServerManagement\ServerListPage;
 
 class AdminMainMenuPage extends TelegramPage
 {
@@ -19,9 +20,12 @@ class AdminMainMenuPage extends TelegramPage
 
     protected function keyboard()
     {
+
         return $this->inlineKeyboard([
             [(new ChangePageButton())->setTitle(__('pages.admin_main_page.bot_list'))
-                ->setPage((new PageDto())->setPage(BotListPage::class))->render()]
+                ->setPage((new PageDto())->setPage(BotListPage::class))->render()],
+            [(new ChangePageButton())->setTitle(__('pages.admin_main_page.server_list'))
+                ->setPage((new PageDto())->setPage(ServerListPage::class))->render()]
 
         ]);
     }
