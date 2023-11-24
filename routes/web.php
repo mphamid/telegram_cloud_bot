@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
-Route::post('/{bot:id}/webhook', [WebhookController::class, 'webhook'])->name('webhook');
+Route::post('/{bot:id}/webhook', [WebhookController::class, 'webhook'])->name('webhook')->middleware('telegram.check_ip');
 Route::get('/', function () {
     return (new \App\DTO\Telegram\Callback\RunActionDto())
         ->setPage(\App\Telegram\Admin\AdminMainMenuPage::class)

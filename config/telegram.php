@@ -204,6 +204,7 @@ return [
         // 'stop' => Acme\Project\Commands\StopCommand::class,
         // 'status' => Acme\Project\Commands\StatusCommand::class,
     ],
+    'check_telegram_ip' => env('CHECK_TELEGRAM_IP', false),
     'certificate_path' => env('TELEGRAM_CERTIFICATE_PATH', 'YOUR-CERTIFICATE-PATH'),
     'base_url' => env('BASE_URL'),
     'admin' => [
