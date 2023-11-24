@@ -46,7 +46,7 @@ abstract class TelegramPage
      * @return void
      * @throws TelegramSDKException
      */
-    public function reply(?int $editMessage = null)
+    public function reply(?int $editMessage = null): void
     {
         $chatId = $this->update->getChat()->id ?? null;
         $params = [

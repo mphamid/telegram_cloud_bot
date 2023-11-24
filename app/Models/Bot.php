@@ -18,4 +18,8 @@ class Bot extends Model
 
     protected $fillable = ['name', 'username', 'token', 'is_active'];
 
+    public function users()
+    {
+        return $this->belongsToMany(User::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\TelegramUpdateEvent;
 use App\Models\Bot;
+use Illuminate\Support\Facades\Cache;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class WebhookController extends Controller
@@ -11,8 +12,14 @@ class WebhookController extends Controller
 
     public function webhook($botId)
     {
-        $bot = Bot::query()->findOrFail($botId);
-        TelegramUpdateEvent::dispatch($bot->username, Telegram::bot($bot->username)->getWebhookUpdate());
+        $botUsername = Cache::rememberForever('bot' . $botId, function () use ($botId) {
+            $botRow = Bot::query()->find($botId);
+            return is_null($botRow) ? null : $botRow->username;
+        });
+        if (is_null($botUsername)) {
+            return 'access denied';
+        }
+        TelegramUpdateEvent::dispatch($botUsername, Telegram::bot($botUsername)->getWebhookUpdate());
         return 'ok';
     }
 }

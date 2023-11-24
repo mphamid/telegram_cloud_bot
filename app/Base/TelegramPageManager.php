@@ -75,7 +75,7 @@ class TelegramPageManager
                     Telegram::bot($connectedBot->username)->answerCallbackQuery([
                         'callback_query_id' => $callbackQueryId,
                         'text' => $alertMessage,
-                        'show_alert' => true
+                        'show_alert' => false
                     ]);
                 }
                 $pageClass->process(
@@ -86,16 +86,18 @@ class TelegramPageManager
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
-                $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'));
-                $user->bot()->syncWithPivotValues($connectedBot->id, [
-                    'last_state' => $data,
-                    'menu_message_id' => $messageId
-                ]);
-                $pageClass->process(
-                    user: $user,
-                    connectedBot: $connectedBot,
-                    id: $dto->getId(),
-                    messageId: $messageId);
+                $result = $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'));
+                if ($result) {
+                    $user->bot()->syncWithPivotValues($connectedBot->id, [
+                        'last_state' => $data,
+                        'menu_message_id' => $messageId
+                    ]);
+                    $pageClass->process(
+                        user: $user,
+                        connectedBot: $connectedBot,
+                        id: $dto->getId(),
+                        messageId: $messageId);
+                }
                 break;
             case CallbackTypeEnum::ChangePage->value:
                 $pageClass->process(user: $user,
