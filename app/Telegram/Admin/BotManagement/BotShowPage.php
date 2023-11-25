@@ -59,10 +59,10 @@ class BotShowPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $this->selectedBot = Bot::query()->where('username', $this->id)->first();
+        $this->selectedBot = Bot::query()->withCount('users')->where('username', $this->id)->first();
         return is_null($this->selectedBot)
             ? __('pages.bot_show.bot_notfound')
-            : __('pages.bot_show.main', ['botUsername' => $this->selectedBot->username]);
+            : __('pages.bot_show.main', ['botUsername' => $this->selectedBot->username,'userCount' => $this->selectedBot->users_count]);
     }
 
     protected function keyboard()
@@ -79,8 +79,7 @@ class BotShowPage extends TelegramPage
                 $promptButton->setTitle(__('pages.bot_show.token'))->setVariableName('t')->setVariableValue($this->selectedBot->token)->render(),
                 $booleanButton->setTitle(__('pages.bot_show.status'))->setVariableName('a')->setVariableValue($this->selectedBot->is_active)->render(),
                 $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render(),
-                $actionButton->setTitle(__('pages.bot_show.get_webhook_data'))->setActionName('g')->render(),
-                $actionButton->setTitle(__('pages.bot_show.delete_bot'))->setActionName('d')->render(),
+                $actionButton->setTitle(__('pages.server_show.delete_server'))->setActionName('d')->render(),
             ];
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);

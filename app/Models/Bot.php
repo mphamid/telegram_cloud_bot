@@ -22,4 +22,9 @@ class Bot extends Model
     {
         return $this->belongsToMany(User::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
     }
+
+    public function servers()
+    {
+        return $this->belongsToMany(Server::class);
+    }
 }

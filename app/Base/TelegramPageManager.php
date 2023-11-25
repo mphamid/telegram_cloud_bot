@@ -3,6 +3,7 @@
 namespace App\Base;
 
 use App\Enums\Telegram\CallbackTypeEnum;
+use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\User;
 use Exception;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -51,6 +52,15 @@ class TelegramPageManager
         $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
         $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
         $pageClass = $callbackTypeEnum->getPageClass($dto);
+        if(is_null($pageClass)){
+            $sendMessage = Telegram::bot($connectedBot->username)->sendMessage([
+                'chat_id' => $user->account_id,
+                'text' => __('telegram.please_register_page')
+            ]);
+            dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $sendMessage->get('message_id')))
+                ->delay(now()->addSeconds(10))->onQueue('telegram');
+            return;
+        }
         switch ($callbackTypeEnum->value) {
             case CallbackTypeEnum::PromptQuestion->value:
                 $params = [

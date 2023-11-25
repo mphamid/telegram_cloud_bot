@@ -45,7 +45,7 @@ class ServerListPage extends TelegramPage
             throw new Exception($validator->errors()->first());
         }
 
-        return (bool)Server::query()->create(['name' => $value, 'ip_address' => '', 'port' => '', 'username' => '', 'password' => '', 'panel' => '', 'is_active' => false]);
+        return (bool)Server::query()->create(['name' => $value, 'ip_address' => '', 'port' => 0, 'username' => '', 'password' => '', 'panel' => '', 'is_active' => false]);
     }
 
     protected function replyMessage(): string
@@ -63,7 +63,7 @@ class ServerListPage extends TelegramPage
         foreach ($allServer as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($server->name . " " . $server->ip_address)
-                ->setPage((new PageDto())->setPage(BotShowPage::class)->setId($server->id))
+                ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;

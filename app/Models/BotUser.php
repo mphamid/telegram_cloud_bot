@@ -8,4 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class BotUser extends Model
 {
     use HasFactory;
+
+    protected $table = 'bot_user';
 }

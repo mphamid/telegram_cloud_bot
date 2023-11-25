@@ -11,4 +11,8 @@ class Server extends Model
 
     protected $fillable = ['name', 'ip_address', 'port', 'username', 'password', 'panel', 'is_active'];
 
+    public function bots()
+    {
+        return $this->belongsToMany(Bot::class);
+    }
 }
