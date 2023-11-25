@@ -36,22 +36,33 @@ class TelegramPageManager
     }
 
     /**
+     * @param string $callbackData
+     * @return array
+     * @throws Exception
+     */
+    public static function parseCallbackData(string $callbackData): array
+    {
+//        Log::debug('Callback from telegram '.$callbackData);
+        $dataArray = explode('|', $callbackData);
+        $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
+        unset($dataArray[0]);
+        $dto = $callbackTypeEnum->getDtoClass($dataArray);
+        $pageClass = $callbackTypeEnum->getPageClass($dto);
+        return [$dto, $pageClass, $callbackTypeEnum];
+    }
+    /**
      * @param User $user
      * @param $connectedBot
      * @param string|CallbackQuery $callbackQuery
      * @param string|null $messageId
      * @return void
-     * @noinspection PhpPossiblePolymorphicInvocationInspection
      * @throws TelegramSDKException
      * @throws Exception
      */
     public static function processCallBackQuery(User $user, $connectedBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
     {
         $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
-        $dataArray = explode(' ', $data);
-        $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
-        $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
-        $pageClass = $callbackTypeEnum->getPageClass($dto);
+        list($dto, $pageClass, $callbackTypeEnum) = self::parseCallbackData($data);
         if(is_null($pageClass)){
             $sendMessage = Telegram::bot($connectedBot->username)->sendMessage([
                 'chat_id' => $user->account_id,

@@ -59,10 +59,18 @@ class BotShowPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $this->selectedBot = Bot::query()->withCount('users')->where('username', $this->id)->first();
-        return is_null($this->selectedBot)
-            ? __('pages.bot_show.bot_notfound')
-            : __('pages.bot_show.main', ['botUsername' => $this->selectedBot->username,'userCount' => $this->selectedBot->users_count]);
+        $this->selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
+        if (is_null($this->selectedBot)) {
+            return __('pages.bot_show.bot_notfound');
+        } else {
+            $connectedServer = $this->selectedBot->servers->pluck('name')->toArray();
+
+            return __('pages.bot_show.main', [
+                'botUsername' => $this->selectedBot->username,
+                'userCount' => $this->selectedBot->users_count,
+                'connectedServer' => implode("\n", $connectedServer)
+            ]);
+        }
     }
 
     protected function keyboard()

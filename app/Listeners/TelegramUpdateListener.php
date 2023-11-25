@@ -81,23 +81,21 @@ class TelegramUpdateListener
         if (!is_null($message->get('text'))) {
             $this->deleteMessage($botUsername, $chatId, $message->get('message_id')); // delete enter message
             $this->deleteMessage($botUsername, $chatId, $this->connectedBot->pivot->prompt_message_id); // delete prompt message
+            list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->connectedBot->pivot->last_state);
+            $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
+
             // Click Cancel Button
             if ($message->get('text') == __('telegram.cancel_button')) {
                 $message = $this->removeKeyboard($botUsername, $chatId);
                 $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
                 $this->user->bot()->syncWithPivotValues($this->connectedBot->id, ['last_state' => null, 'prompt_message_id' => null, 'menu_message_id' => null]);
-                $dataArray = explode(' ', $this->connectedBot->pivot->last_state);
-                $pageDto = (new ChangePageDto(json_decode($dataArray[1], true)));
                 TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $pageDto->toCallbackData(), $this->connectedBot->pivot->menu_message_id);
 
                 return;
             }
             // Response prompt
             if (!empty($this->connectedBot->pivot->last_state)) {
-                $dataArray = explode(' ', $this->connectedBot->pivot->last_state);
-                $callbackTypeEnum = CallbackTypeEnum::tryFrom($dataArray[0]);
-                $dto = $callbackTypeEnum->getDtoClass($dataArray[1]);
-                $pageClass = $callbackTypeEnum->getPageClass($dto);
+                list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->connectedBot->pivot->last_state);
                 try {
                     $pageClass->setVariable($this->user, $this->connectedBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
                 } catch (Exception $exception) {
@@ -111,7 +109,6 @@ class TelegramUpdateListener
                         ->delay(now()->addSeconds(5))->onQueue('telegram');
                     return;
                 }
-                $pageDto = (new ChangePageDto(json_decode($dataArray[1], true)));
                 TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $pageDto->toCallbackData(), $this->connectedBot->pivot->menu_message_id);
             }
 

@@ -11,7 +11,7 @@ return [
         'please_enter_bot_username' => 'لطفا نام کاربری ربات خود را وارد کنید',
     ],
     'bot_show' => [
-        'main' => "ربات @:botUsername انتخاب شده \n تعداد کاربران متصل به ربات : <b>:userCount</b>",
+        'main' => "ربات @:botUsername انتخاب شده \n تعداد کاربران متصل به ربات : <b>:userCount</b>\nسرور های زیر به ربات متصل است :\n:connectedServer",
         'bot_notfound' => '❗️ربات مورد نظر یافت نشد',
         'can_not_edit_current_bot' => '⛔️امکان ویرایش ربات کنونی وجود ندارد‌(در صورت ویرایش دسترسی حذف خواهد شد)',
         'back_to_bot_list' => '↩️ بازگشت به لیست ربات ها',
@@ -37,7 +37,7 @@ return [
         'please_enter_server_title' => 'لطفا نام سرور جدید را وارد کنید',
     ],
     'server_show' => [
-        'main' => 'سرور :serverNamme انتخاب شده',
+        'main' => "سرور '<b>:serverName</b>' انتخاب شده\nاین سرور به ربات های زیر متصل است :\n:connectedBots",
         'server_notfound' => '❗️سرور مورد نظر یافت نشد',
         'back_to_server_list' => '↩️ بازگشت به لیست سرور ها',
         'delete_limitation' => 'امکان حذف ربات های که کاربران متصل(:user_num) دارند وجود ندارد ، تنها زمانی میتوانید ربات را حذف کنید که هیچ کاربری به آن پیام نداده باشد',

@@ -141,9 +141,16 @@ class ServerShowPage extends TelegramPage
     protected function replyMessage(): string
     {
         $this->selectedServer = Server::query()->with('bots')->where('id', $this->id)->first();
-        return is_null($this->selectedServer)
-            ? __('pages.server_show.server_notfound')
-            : __('pages.server_show.main', ['serverName' => $this->selectedServer->name]).json_encode($this->selectedServer->toArray());
+        if (is_null($this->selectedServer)) {
+            return __('pages.server_show.server_notfound');
+        } else {
+            $connectedBotUsername = $this->selectedServer->bots->pluck('username')->toArray();
+
+            return __('pages.server_show.main', [
+                'serverName' => $this->selectedServer->name,
+                'connectedBots' => !empty($connectedBotUsername) ? '@' . implode("\n@", $connectedBotUsername) : ''
+            ]);
+        }
     }
 
     protected function keyboard()

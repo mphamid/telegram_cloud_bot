@@ -3,7 +3,6 @@
 namespace App\DTO\Telegram;
 
 use App\Base\TelegramPageManager;
-use Exception;
 use Illuminate\Support\Facades\Log;
 use mphamid\ServiceRepository\BaseDto;
 
@@ -27,10 +26,10 @@ class PageDto extends BaseDto
     /**
      * @return string
      */
-    function toCallbackData(): string
+    public function toCallbackData(): string
     {
         $callbackType = preg_replace("/(?![A-Z])./", "", str_replace('Dto', '', (new \ReflectionClass(get_called_class()))->getShortName()));
-        $callbackString = strtolower($callbackType) . ' ' . $this->toJson();
+        $callbackString = strtolower($callbackType) . '|' . $this->toData();
         if (strlen($callbackString) > 64) {
             Log::critical('Invalid Callback data : ' . $callbackString);
             $callbackString = 'disable';
@@ -41,7 +40,12 @@ class PageDto extends BaseDto
     /**
      * @return string
      */
-    function toJson(): string
+    public function toData(): string
+    {
+        return implode('|', $this->toArray());
+    }
+
+    public function toJson(): string
     {
         return json_encode($this->toArray());
     }
@@ -101,25 +105,4 @@ class PageDto extends BaseDto
         return $this;
     }
 
-    /**
-     * @param array $data
-     * @param bool $throwException
-     * @return $this
-     * @throws Exception
-     */
-    public function fromArray(array $data, bool $throwException = false): static
-    {
-        $replaceArray = array_flip($this->replaceArray);
-        foreach ($data as $variableName => $value) {
-            try {
-                $methodName = 'set' . ucfirst($replaceArray[$variableName] ?? $variableName);
-                $this->$methodName($value);
-            } catch (Exception $exception) {
-                if ($throwException) {
-                    throw $exception;
-                }
-            }
-        }
-        return $this;
-    }
 }

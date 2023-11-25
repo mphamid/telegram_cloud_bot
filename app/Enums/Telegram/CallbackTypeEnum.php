@@ -36,13 +36,12 @@ enum CallbackTypeEnum: string
     }
 
     /**
-     * @param string $dtoJson
+     * @param array $dtoArray
      * @return PageDto
      * @throws Exception
      */
-    public function getDtoClass(string $dtoJson): PageDto
+    public function getDtoClass(array $dtoArray): PageDto
     {
-        $dtoArray = json_decode($dtoJson, true);
         return match ($this) {
             self::ChangePage => new ChangePageDto($dtoArray),
             self::ChangeStatus => new ChangeStatusDto($dtoArray),
