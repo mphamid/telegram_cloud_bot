@@ -9,7 +9,6 @@ use App\DTO\Telegram\PageDto;
 use App\Models\Server;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
-use App\Telegram\Admin\BotManagement\BotShowPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 
@@ -62,7 +61,7 @@ class ServerListPage extends TelegramPage
         /** @var Server $server */
         foreach ($allServer as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($server->name . " " . $server->ip_address)
+                ->setTitle($server->name . " " . $server->ip_address . " " . ($server->is_active ? __('telegram.active') : __('telegram.inactive')))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
             if (fmod($index, $numberOfBotInRow) == 0) {

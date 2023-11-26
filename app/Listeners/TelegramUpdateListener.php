@@ -4,7 +4,6 @@ namespace App\Listeners;
 
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
-use App\Enums\Telegram\CallbackTypeEnum;
 use App\Events\TelegramUpdateEvent;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
@@ -69,7 +68,9 @@ class TelegramUpdateListener
         /******************Enter Command*****************/
         /** @var Collection $allEntities */
         $allEntities = $telegramUpdateEvent->update->getMessage()->get('entities');
-        if (!is_null($allEntities)) {
+        if (!is_null($allEntities) && $allEntities->first()->type == 'bot_command') {
+            Log::debug('received new Entities', $telegramUpdateEvent->update->getMessage()->toArray());
+
             TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $firstPageDto->toCallbackData());
 
             return;
@@ -78,6 +79,7 @@ class TelegramUpdateListener
         $message = $telegramUpdateEvent->update->getMessage();
         $botUsername = $telegramUpdateEvent->botUsername;
         $chatId = $telegramUpdateEvent->update->getChat()->get('id');
+        Log::debug('received new message', $message->toArray());
         if (!is_null($message->get('text'))) {
             $this->deleteMessage($botUsername, $chatId, $message->get('message_id')); // delete enter message
             $this->deleteMessage($botUsername, $chatId, $this->connectedBot->pivot->prompt_message_id); // delete prompt message

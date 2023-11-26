@@ -27,4 +27,9 @@ class Bot extends Model
     {
         return $this->belongsToMany(Server::class);
     }
+
+    public function admins()
+    {
+        return $this->belongsToMany(User::class, 'bot_admins')->withPivot('is_active');
+    }
 }

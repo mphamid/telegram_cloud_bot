@@ -32,7 +32,8 @@ class ServerShowPage extends TelegramPage
             'po' => __('pages.server_show.prompt.port'),
             'u' => __('pages.server_show.prompt.username'),
             'ps' => __('pages.server_show.prompt.password'),
-            'pa' => __('pages.server_show.prompt.panel')
+            'pa' => __('pages.server_show.prompt.panel'),
+            'c' => __('pages.server_show.prompt.connect_to_admin')
         ];
     }
 
@@ -53,6 +54,9 @@ class ServerShowPage extends TelegramPage
         if (is_null($this->selectedServer)) {
             return false;
         }
+        if ($variableName == 'c') {
+            return $this->connectToBot($user, $connectedBot, $this->selectedServer, $value);
+        }
         $variables = [
             'n' => 'name',
             'ip' => 'ip_address',
@@ -60,7 +64,8 @@ class ServerShowPage extends TelegramPage
             'u' => 'username',
             'ps' => 'password',
             'pa' => 'panel',
-            'a' => 'is_active'
+            'a' => 'is_active',
+            'c' => 'connect_to_admin'
         ];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
@@ -88,7 +93,7 @@ class ServerShowPage extends TelegramPage
             'username' => 'min:3',
             'password' => 'min:3',
             'panel' => 'in:sanaei,alireza,normal',
-            'is_active' => 'bool'
+            'is_active' => 'bool',
         ];
         $validator = Validator::make([$fieldName => $value], [
             array_filter($validateRule, function ($k) use ($fieldName) {
@@ -123,7 +128,7 @@ class ServerShowPage extends TelegramPage
                 $message = Telegram::bot($connectedBot->username)->sendMessage([
                     'chat_id' => $user->account_id,
                     'parse_mode' => 'HTML',
-                    'text' => __('pages.bot_show.delete_limitation', ['user_num' => $selectedBot->users_count])
+                    'text' => __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count])
                 ]);
                 dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
                     ->delay(now()->addSeconds(15))->onQueue('telegram');
@@ -169,7 +174,7 @@ class ServerShowPage extends TelegramPage
                 $promptButton->setTitle(__('pages.server_show.password'))->setVariableName('ps')->setVariableValue($this->selectedServer->password)->render(),
                 $promptButton->setTitle(__('pages.server_show.panel'))->setVariableName('pa')->setVariableValue($this->selectedServer->panel)->render(),
                 $booleanButton->setTitle(__('pages.server_show.status'))->setVariableName('a')->setVariableValue($this->selectedServer->is_active)->render(),
-                $actionButton->setTitle(__('pages.server_show.connect_to_bot'))->setActionName('c')->render(),
+                $promptButton->setTitle(__('pages.server_show.connect_to_bot'))->setVariableName('c')->setVariableValue(null)->forceShowValue(false)->render(),
                 $actionButton->setTitle(__('pages.server_show.delete_server'))->setActionName('d')->render(),
             ];
         }
@@ -197,4 +202,9 @@ class ServerShowPage extends TelegramPage
         }
         return $retStr;
     }
+
+    private function connectToBot(User $user, $connectedBot, Server $selectedServer, ?string $value)
+    {
+    }
+
 }

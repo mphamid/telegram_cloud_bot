@@ -3,7 +3,8 @@
 namespace App\Telegram\Client\Pages;
 
 use App\Base\TelegramPage;
-use App\Base\TelegramPageManager;
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\PageDto;
 use App\Telegram\Client\Pages\Buy\SelectServerPage;
 
 class MainMenuPage extends TelegramPage
@@ -18,7 +19,8 @@ class MainMenuPage extends TelegramPage
     protected function keyboard()
     {
         return $this->inlineKeyboard([
-            [TelegramPageManager::makeChangePageKey('انتخاب سرور', SelectServerPage::class)]
+            [(new ChangePageButton())->setTitle(__('pages.select_server'))
+                ->setPage((new PageDto())->setPage(SelectServerPage::class))->render()]
         ]);
     }
 }

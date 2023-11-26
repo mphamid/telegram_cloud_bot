@@ -15,8 +15,8 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('account_id',250);
             $table->string('username',250);
-            $table->string('first_name',250);
-            $table->string('last_name',250);
+            $table->string('first_name',250)->nullable();
+            $table->string('last_name',250)->nullable();
             $table->string('mobile',15)->nullable();
             $table->string('email',255)->nullable();
             $table->timestamps();

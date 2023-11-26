@@ -28,7 +28,8 @@ class BotShowPage extends TelegramPage
         $this->variableMessage = [
             'n' => __('pages.bot_show.prompt.name'),
             'u' => __('pages.bot_show.prompt.username'),
-            't' => __('pages.bot_show.prompt.token')
+            't' => __('pages.bot_show.prompt.token'),
+            'c' => __('pages.bot_show.prompt.connect_to_admin')
         ];
     }
 
@@ -64,12 +65,12 @@ class BotShowPage extends TelegramPage
             return __('pages.bot_show.bot_notfound');
         } else {
             $connectedServer = $this->selectedBot->servers->pluck('name')->toArray();
-
-            return __('pages.bot_show.main', [
-                'botUsername' => $this->selectedBot->username,
-                'userCount' => $this->selectedBot->users_count,
-                'connectedServer' => implode("\n", $connectedServer)
-            ]);
+            $connectedAdmin = $this->selectedBot->admins->pluck('username')->toArray();
+            return
+                __('pages.bot_show.selected_bot', ['botUsername' => $this->selectedBot->username]) . "\n---------------------------\n" .
+                __('pages.bot_show.number_of_user', ['userCount' => $this->selectedBot->users_count]) . "\n---------------------------\n" .
+                __('pages.bot_show.admin_list', ['admin_list' => '@' . implode("\n@", $connectedAdmin)]) . "\n---------------------------\n" .
+                __('pages.bot_show.connected_server', ['connectedServer' => implode("\n", $connectedServer)]);
         }
     }
 
@@ -86,8 +87,12 @@ class BotShowPage extends TelegramPage
                 $promptButton->setTitle(__('pages.bot_show.username'))->setVariableName('u')->setVariableValue($this->selectedBot->username)->render(),
                 $promptButton->setTitle(__('pages.bot_show.token'))->setVariableName('t')->setVariableValue($this->selectedBot->token)->render(),
                 $booleanButton->setTitle(__('pages.bot_show.status'))->setVariableName('a')->setVariableValue($this->selectedBot->is_active)->render(),
-                $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render(),
                 $actionButton->setTitle(__('pages.server_show.delete_server'))->setActionName('d')->render(),
+                $promptButton->setTitle(__('pages.bot_show.connect_to_admin'))->setVariableName('c')->setVariableValue(null)->forceShowValue(false)->render(),
+                array_merge(
+                    $actionButton->setTitle(__('pages.bot_show.get_webhook_data'))->setActionName('g')->render(),
+                    $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render()
+                ),
             ];
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
@@ -110,6 +115,9 @@ class BotShowPage extends TelegramPage
             return false;
         }
 
+        if ($variableName == 'c') {
+            return $this->connectToAdmin($user, $connectedBot, $this->selectedBot, $value);
+        }
         if ($this->selectedBot->id == $connectedBot->id && $variableName != 'n') {
             return $this->SameBotError($connectedBot, $user);
         }
@@ -255,6 +263,32 @@ class BotShowPage extends TelegramPage
         } catch (Exception $exception) {
 
         }
+        return true;
+    }
+
+
+    private function connectToAdmin(User $user, $connectedBot, Bot $selectedBot, ?string $value)
+    {
+        $searchField = (is_numeric($value)) ? 'account_id' : 'username';
+        $searchUser = User::query()->where($searchField, $value)->first();
+        $userConnectedToBot = $selectedBot->users()->where('account_id', $searchUser->account_id)->first();
+        if (is_null($searchUser) || is_null($userConnectedToBot)) {
+            $message = Telegram::bot($connectedBot->username)->sendMessage([
+                'chat_id' => $user->account_id,
+                'parse_mode' => 'HTML',
+                'text' => __('pages.server_show.admin_not_found')
+            ]);
+            dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                ->delay(now()->addSeconds(15))->onQueue('telegram');
+
+            return false;
+        }
+        $selectedBot->admins()->sync($searchUser);
+        Telegram::bot($selectedBot->username)->sendMessage([
+            'chat_id' => $searchUser->account_id,
+            'parse_mode' => 'HTML',
+            'text' => __('pages.bot_show.welcome_admin')
+        ]);
         return true;
     }
 }
