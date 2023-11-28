@@ -78,7 +78,7 @@ class BotShowPage extends TelegramPage
             $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
             $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
             $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedAdmin) ? '⛔️' : '\n' . implode("\n", $connectedServer));
+            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer));
         }
         return $message;
     }
@@ -97,20 +97,22 @@ class BotShowPage extends TelegramPage
             $promptButton = (new PromptButton())->setPage($botShowPage);
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
-            $actionButtons = [
-                array_merge(
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.name'))->setVariableName('n')->render()
-                ),
-                array_merge(
-                    $booleanButton->setTitle(__('pages.edit') . __('pages.bot_show.status'))->setVariableName('a')
-                        ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
 
-                ),
-            ];
             if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
+                $actionButtons = [
+                    array_merge(
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render(),
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.name'))->setVariableName('n')->render()
+                    ),
+                    array_merge(
+                        $booleanButton->setTitle(__('pages.edit') . __('pages.bot_show.status'))->setVariableName('a')
+                            ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
+                    ),
+                ];
                 $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];
+            } else {
+                $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render();
             }
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
