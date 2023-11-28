@@ -46,8 +46,11 @@ class BotConnectionPage extends TelegramPage
             return false;
         }
 
-        if ($variableName == 'c') {
+        if ($variableName == 'ca') {
             return $this->connectToAdmin($user, $connectedBot, $this->selectedBot, $value);
+        }
+        if ($variableName == 'da') {
+            return $this->disconnectAdmin($user, $connectedBot, $this->selectedBot, $value);
         }
         if ($this->selectedBot->id == $connectedBot->id && $variableName != 'n') {
             return $this->SameBotError($connectedBot, $user);
@@ -59,8 +62,9 @@ class BotConnectionPage extends TelegramPage
     {
         $searchField = (is_numeric($value)) ? 'account_id' : 'username';
         $searchUser = User::query()->where($searchField, $value)->first();
-        $userConnectedToBot = $selectedBot->users()->where('account_id', $searchUser->account_id)->first();
-        if (is_null($searchUser) || is_null($userConnectedToBot)) {
+//        $userConnectedToBot = $selectedBot->users()->where('account_id', $searchUser->account_id)->first();
+//        Log::debug('connect to Admin ',[$searchUser,$userConnectedToBot->toArray()]);
+        if (is_null($searchUser) /*|| is_null($userConnectedToBot)*/) {
             $message = Telegram::bot($connectedBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
                 'parse_mode' => 'HTML',
@@ -71,7 +75,7 @@ class BotConnectionPage extends TelegramPage
 
             return false;
         }
-        $selectedBot->admins()->sync($searchUser);
+        $selectedBot->admins()->attach($searchUser);
         Telegram::bot($selectedBot->username)->sendMessage([
             'chat_id' => $searchUser->account_id,
             'parse_mode' => 'HTML',
@@ -79,6 +83,7 @@ class BotConnectionPage extends TelegramPage
         ]);
         return true;
     }
+
     private function disconnectAdmin(User $user, $connectedBot, Bot $selectedBot, ?string $value): bool
     {
         $searchField = (is_numeric($value)) ? 'account_id' : 'username';
@@ -126,8 +131,7 @@ class BotConnectionPage extends TelegramPage
         return match ($getActionName) {
             'c' => 'connectToTelegram',
             'g' => 'getWebhookData',
-            'ca' => 'connectToAdmin',
-            'da' => 'disconnectAdmin',
+            'd' => 'deleteBot',
             default => $getActionName
         };
     }
@@ -137,10 +141,11 @@ class BotConnectionPage extends TelegramPage
      * @param $connectedBot
      * @param string|null $id
      * @param $callbackQueryId
+     * @param $value
      * @return true
      * @throws TelegramSDKException
      */
-    public function connectToTelegram(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    public function connectToTelegram(User $user, $connectedBot, ?string $id, $callbackQueryId, $value = null): bool
     {
         $selectedBot = Bot::query()->where('username', $id)->first();
         if ($selectedBot->id == $connectedBot->id) {
@@ -161,11 +166,14 @@ class BotConnectionPage extends TelegramPage
                 return false;
             }
         }
-        Telegram::bot($connectedBot->username)->answerCallbackQuery([
-            'callback_query_id' => $callbackQueryId,
-            'text' => __('pages.bot_show.action_run') . "\n" . json_encode($response),
-            'show_alert' => false
-        ]);
+        try {
+            Telegram::bot($connectedBot->username)->answerCallbackQuery([
+                'callback_query_id' => $callbackQueryId,
+                'text' => __('pages.bot_show.action_run') . "\n" . json_encode($response),
+                'show_alert' => false
+            ]);
+        } catch (Exception $exception) {
+        }
 
         return true;
     }
@@ -175,10 +183,11 @@ class BotConnectionPage extends TelegramPage
      * @param $connectedBot
      * @param string|null $id
      * @param $callbackQueryId
+     * @param null $value
      * @return true
      * @throws TelegramSDKException
      */
-    public function getWebhookData(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    public function getWebhookData(User $user, $connectedBot, ?string $id, $callbackQueryId, $value = null): bool
     {
         $selectedBot = Bot::query()->where('username', $id)->first();
         try {
@@ -236,6 +245,7 @@ class BotConnectionPage extends TelegramPage
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
             $promptButton = (new PromptButton())->setPage($botShowPage);
             $actionButton = (new ActionButton())->setPage($botShowPage);
+            $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
             $actionButtons = [
                 array_merge(
                     $promptButton->setTitle(__('pages.bot_show.disconnect_admin'))->setVariableName('da')->setVariableValue(null)->forceShowValue(false)->render(),
@@ -250,16 +260,50 @@ class BotConnectionPage extends TelegramPage
                     $actionButton->setTitle(__('pages.bot_show.connect_to_telegram'))->setActionName('c')->render()
                 ),
             ];
+            $actionButtons[] = array_merge(
+                $actionButton->setTitle(__('pages.bot_show.delete_bot'))->setActionName('d')->render(),
+                [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render()]
+            );
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
-        $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
 
         $navigationButton = [
-            [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render()],
-            [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
-                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()],
+            [
+                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
+            ],
         ];
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
+    }
+
+    /**
+     * @param User $user
+     * @param $connectedBot
+     * @param string|null $id
+     * @param $callbackQueryId
+     * @return true
+     */
+    public function deleteBot(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    {
+        $selectedBot = Bot::query()->where('username', $id)->withCount('users')->first();
+        try {
+            if ($selectedBot->users_count > 0) {
+                $message = Telegram::bot($connectedBot->username)->sendMessage([
+                    'chat_id' => $user->account_id,
+                    'parse_mode' => 'HTML',
+                    'text' => __('pages.bot_show.delete_limitation', ['user_num' => $selectedBot->users_count])
+                ]);
+                dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                    ->delay(now()->addSeconds(15))->onQueue('telegram');
+
+                return false;
+            }
+            $selectedBot->delete();
+            return true;
+        } catch (Exception $exception) {
+
+        }
+        return true;
     }
 }

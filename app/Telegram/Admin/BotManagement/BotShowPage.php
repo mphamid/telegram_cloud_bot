@@ -3,7 +3,6 @@
 namespace App\Telegram\Admin\BotManagement;
 
 use App\Base\TelegramPage;
-use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
@@ -12,7 +11,6 @@ use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
-use Exception;
 use Illuminate\Support\Facades\Cache;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
@@ -65,18 +63,24 @@ class BotShowPage extends TelegramPage
     {
         if (is_null($selectedBot)) {
             return __('pages.bot_show.bot_notfound');
-        } else {
-            $connectedServer = $selectedBot->servers->pluck('name')->toArray();
-            $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
-            return
-                '<b>'.__('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name) . "\n" .
-                '<b>'.__('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n" .
-                '<b>'.__('pages.bot_show.token') . '</b> : ' . (empty($selectedBot->token) ? '⛔️' : $selectedBot->token) . "\n" .
-                '<b>'.__('pages.bot_show.status') . '</b> : ' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n" .
-                '<b>'.__('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n" .
-                '<b>'.__('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n" .
-                '<b>'.__('pages.bot_show.connected_server') . "</b>\n" . implode("\n", $connectedServer);
         }
+        $connectedServer = $selectedBot->servers->pluck('name')->toArray();
+        $isAdminBot = $selectedBot->username == config('telegram.admin.bot_username');
+        $message =
+            '<b>' . __('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name . ($isAdminBot ? ' ⭐️' : '')) . "\n" .
+            '<b>' . __('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n" .
+            '<b>' . __('pages.bot_show.token') . '</b> : ' . (empty($selectedBot->token) ? '⛔️' : $selectedBot->token) . "\n" .
+            '<b>' . __('pages.bot_show.status') . '</b> : ' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
+        if ($isAdminBot) {
+            $connectedAdmin = User::query()->whereIn('account_id', config('telegram.admin.user_ids'))->get()->pluck('username')->toArray();
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n";
+        } else {
+            $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
+            $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedAdmin) ? '⛔️' : '\n' . implode("\n", $connectedServer));
+        }
+        return $message;
     }
 
     protected function replyMessage(): string
@@ -92,7 +96,6 @@ class BotShowPage extends TelegramPage
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
             $promptButton = (new PromptButton())->setPage($botShowPage);
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
-            $actionButton = (new ActionButton())->setPage($botShowPage);
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
             $actionButtons = [
                 array_merge(
@@ -105,16 +108,19 @@ class BotShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
 
                 ),
-                $actionButton->setTitle(__('pages.bot_show.delete_bot'))->setActionName('d')->render(),
-                [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()],
             ];
+            if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
+                $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];
+            }
         }
         $botListPage = (new PageDto())->setPage(BotListPage::class);
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
 
         $navigationButton = [
-            [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
-                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()],
+            [
+                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
+            ],
         ];
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
@@ -145,44 +151,5 @@ class BotShowPage extends TelegramPage
         }
         return false;
     }
-
-    public function getActionMethodName(string $getActionName): string
-    {
-        return match ($getActionName) {
-            'd' => 'deleteBot',
-            default => $getActionName
-        };
-    }
-
-    /**
-     * @param User $user
-     * @param $connectedBot
-     * @param string|null $id
-     * @param $callbackQueryId
-     * @return true
-     */
-    public function deleteBot(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
-    {
-        $selectedBot = Bot::query()->where('username', $id)->withCount('users')->first();
-        try {
-            if ($selectedBot->users_count > 0) {
-                $message = Telegram::bot($connectedBot->username)->sendMessage([
-                    'chat_id' => $user->account_id,
-                    'parse_mode' => 'HTML',
-                    'text' => __('pages.bot_show.delete_limitation', ['user_num' => $selectedBot->users_count])
-                ]);
-                dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
-                    ->delay(now()->addSeconds(15))->onQueue('telegram');
-
-                return false;
-            }
-            $selectedBot->delete();
-            return true;
-        } catch (Exception $exception) {
-
-        }
-        return true;
-    }
-
 
 }

@@ -50,6 +50,7 @@ class TelegramPageManager
         $pageClass = $callbackTypeEnum->getPageClass($dto);
         return [$dto, $pageClass, $callbackTypeEnum];
     }
+
     /**
      * @param User $user
      * @param $connectedBot
@@ -63,7 +64,7 @@ class TelegramPageManager
     {
         $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
         list($dto, $pageClass, $callbackTypeEnum) = self::parseCallbackData($data);
-        if(is_null($pageClass)){
+        if (is_null($pageClass)) {
             $sendMessage = Telegram::bot($connectedBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
                 'text' => __('telegram.please_register_page')
@@ -107,7 +108,7 @@ class TelegramPageManager
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
-                $result = $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'));
+                $result = $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'), $dto->getValue());
                 if ($result) {
                     $user->bot()->syncWithPivotValues($connectedBot->id, [
                         'last_state' => $data,
