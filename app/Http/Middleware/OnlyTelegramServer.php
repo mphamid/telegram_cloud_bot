@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class OnlyTelegramServer
@@ -26,16 +25,18 @@ class OnlyTelegramServer
     public function handle(Request $request, Closure $next): Response
     {
         if (!config('telegram.check_telegram_ip')) {
-            return $next($request);
+            $response = $next($request);
+            return is_null($response) ? response()->json(['message' => 'You do not have access']) : $response;
         }
         foreach ($this->range as $rg) {
             if ($this->ipInRange($this->getOriginalClientIp($request), $rg)) {
                 return $next($request);
             }
         }
-        return \response()->json(['message' => 'You do not have access']);
+        return response()->json(['message' => 'You do not have access']);
     }
-    private function getOriginalClientIp(Request $request = null) : string
+
+    private function getOriginalClientIp(Request $request = null): string
     {
         $request = $request ?? request();
         $xForwardedFor = $request->header('x-forwarded-for');
@@ -49,6 +50,7 @@ class OnlyTelegramServer
         }
         return $ip;
     }
+
     private function ipInRange($ip, $range)
     {
         if (strpos($range, '/') == false) {
