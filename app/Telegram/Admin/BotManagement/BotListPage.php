@@ -32,9 +32,17 @@ class BotListPage extends TelegramPage
         $numberOfBotInRow = 2;
         $arrayIndex = 0;
         $botButton = [];
+        $page = (new PageDto())->setPage(BotShowPage::class);
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
-            $botButton[$arrayIndex][] = (new ChangePageButton())->setTitle($bot->name . " " . $bot->username)->setPage((new PageDto())->setPage(BotShowPage::class)->setId($bot->username))->render();
+            $page->setId($bot->username);
+            $title = $bot->name
+                . ($bot->username == config('telegram.admin.bot_username') ? ' ⭐️' : '')
+                . ($bot->is_active ? __('telegram.active') : __('telegram.inactive'));
+            $botButton[$arrayIndex][] = (new ChangePageButton())
+                ->setTitle($title)
+                ->setPage($page)
+                ->render();
             if (fmod($index, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }

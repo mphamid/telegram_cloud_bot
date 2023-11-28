@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Base\TelegramPageManager;
 use App\Models\Bot;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Admin\BotManagement\BotConnectionPage;
 use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
@@ -68,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(SelectServerPage::class);
         TelegramPageManager::register(BotListPage::class);
         TelegramPageManager::register(BotShowPage::class);
+        TelegramPageManager::register(BotConnectionPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
     }

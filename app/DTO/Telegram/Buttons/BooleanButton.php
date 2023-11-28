@@ -23,6 +23,13 @@ class BooleanButton extends BaseDto
     protected PageDto $page;
     protected string $variableName;
     protected ?string $variableValue = null;
+    private bool $forceHideValueButton = false;
+
+    public function forceHideValue($is_force = true): static
+    {
+        $this->forceHideValueButton = $is_force;
+        return $this;
+    }
 
     public function render(): array
     {
@@ -31,8 +38,10 @@ class BooleanButton extends BaseDto
             ->setId($this->page->getId())
             ->setVariableName($this->variableName)
             ->setValue(!$this->variableValue);
-        $returnArray[] = ['text' => $this->variableValue ? __('telegram.active') : __('telegram.inactive'), "callback_data" => $dto->toCallbackData()];
-        $returnArray[] = ['text' => $this->title . (!is_null($this->variableValue) ? " :" : ""), "callback_data" => $dto->toCallbackData()];
+        if(!$this->forceHideValueButton){
+            $returnArray[] = ['text' => $this->variableValue ? __('telegram.active') : __('telegram.inactive'), "callback_data" => $dto->toCallbackData()];
+        }
+        $returnArray[] = ['text' => $this->title . ($this->forceHideValueButton ? "" : " :"), "callback_data" => $dto->toCallbackData()];
         return $returnArray;
     }
 }
