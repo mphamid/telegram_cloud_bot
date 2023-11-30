@@ -3,7 +3,6 @@
 namespace App\Telegram\Admin\ServerManagement;
 
 use App\Base\TelegramPage;
-use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
@@ -151,10 +150,18 @@ class ServerShowPage extends TelegramPage
         } else {
             $connectedBotUsername = $this->selectedServer->bots->pluck('username')->toArray();
 
-            return __('pages.server_show.main', [
-                'serverName' => $this->selectedServer->name,
-                'connectedBots' => !empty($connectedBotUsername) ? '@' . implode("\n@", $connectedBotUsername) : ''
-            ]);
+            $message =
+                '<b>' . __('pages.server_show.name') . '</b> : ' . (empty($this->selectedServer->name) ? '⛔️' : $this->selectedServer->name) . "\n" .
+                '<b>' . __('pages.server_show.ip_address') . '</b> : ' . (empty($this->selectedServer->ip_address) ? '⛔️' : $this->selectedServer->ip_address) . "\n" .
+                '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
+                '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
+                '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
+                '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : $this->selectedServer->password) . "\n" .
+                '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
+            $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
+                (empty($connectedBotUsername) ? '⛔️' : "\n@" . implode("\n@", $connectedBotUsername));
+
+            return $message;
         }
     }
 
@@ -163,19 +170,24 @@ class ServerShowPage extends TelegramPage
         $actionButtons = [];
         if (!is_null($this->selectedServer)) {
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
-            $promptButton = (new PromptButton())->setPage($botShowPage)->forceShowValue();
-            $booleanButton = (new BooleanButton())->setPage($botShowPage);
-            $actionButton = (new ActionButton())->setPage($botShowPage);
+            $promptButton = (new PromptButton())->setPage($botShowPage);
+            $booleanButton = (new BooleanButton())->setPage($botShowPage)->forceHideValue();
             $actionButtons = [
-                $promptButton->setTitle(__('pages.server_show.name'))->setVariableName('n')->setVariableValue($this->selectedServer->name)->render(),
-                $promptButton->setTitle(__('pages.server_show.ip_address'))->setVariableName('ip')->setVariableValue($this->selectedServer->ip_address)->render(),
-                $promptButton->setTitle(__('pages.server_show.port'))->setVariableName('po')->setVariableValue($this->selectedServer->port)->render(),
-                $promptButton->setTitle(__('pages.server_show.username'))->setVariableName('u')->setVariableValue($this->selectedServer->username)->render(),
-                $promptButton->setTitle(__('pages.server_show.password'))->setVariableName('ps')->setVariableValue($this->selectedServer->password)->render(),
-                $promptButton->setTitle(__('pages.server_show.panel'))->setVariableName('pa')->setVariableValue($this->selectedServer->panel)->render(),
-                $booleanButton->setTitle(__('pages.server_show.status'))->setVariableName('a')->setVariableValue($this->selectedServer->is_active)->render(),
-                $promptButton->setTitle(__('pages.server_show.connect_to_bot'))->setVariableName('c')->setVariableValue(null)->forceShowValue(false)->render(),
-                $actionButton->setTitle(__('pages.server_show.delete_server'))->setActionName('d')->render(),
+                array_merge(
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.name'))->setVariableName('n')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.ip_address'))->setVariableName('ip')->render()
+                ),
+                array_merge(
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.port'))->setVariableName('po')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.panel'))->setVariableName('pa')->render()
+                ),
+                array_merge(
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.username'))->setVariableName('u')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.password'))->setVariableName('ps')->render()
+                ),
+                $booleanButton->setTitle(__('pages.edit') . __('pages.server_show.status'))
+                    ->setVariableName('a')
+                    ->setVariableValue($this->selectedServer->is_active)->render(),
             ];
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);

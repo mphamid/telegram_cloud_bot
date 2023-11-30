@@ -61,7 +61,7 @@ class ServerListPage extends TelegramPage
         /** @var Server $server */
         foreach ($allServer as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($server->name . " " . $server->ip_address . " " . ($server->is_active ? __('telegram.active') : __('telegram.inactive')))
+                ->setTitle($server->name . " " . ($server->is_active ? '✅' : '❌'))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
             if (fmod($index+1, $numberOfBotInRow) == 0) {
