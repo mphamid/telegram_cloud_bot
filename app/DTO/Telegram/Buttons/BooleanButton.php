@@ -34,7 +34,7 @@ class BooleanButton extends BaseDto
     public function render(): array
     {
         $dto = (new ChangeStatusDto())
-            ->setPageKey($this->page->getPageKey())
+            ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId())
             ->setVariableName($this->variableName)
             ->setValue(!$this->variableValue);

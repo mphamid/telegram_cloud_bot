@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Models\Bot;
 use App\Models\Server;
@@ -50,14 +51,15 @@ class BotDisconnectServerPage extends TelegramPage
             ->process(
                 user: $user,
                 connectedBot: $connectedBot,
-                id: $id,
+                pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($id),
                 messageId: $connectedBot->pivot->menu_message_id);
         return false;
     }
 
-    public function process(User $user, $connectedBot, ?string $id, string $messageId = null): void
+    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
     {
-        $this->id = $id;
+        $this->id = $pageDto->getId();
+        $this->pageDto = $pageDto;
         $this->connectedBot = $connectedBot;
         $this->getWebhookUpdate($connectedBot->username);
         $this->reply($messageId);

@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Models\Bot;
 use App\Models\Server;
@@ -48,14 +49,15 @@ class BotConnectToServerPage extends TelegramPage
             ->process(
                 user: $user,
                 connectedBot: $connectedBot,
-                id: $id,
+                pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($id),
                 messageId: $connectedBot->pivot->menu_message_id);
         return false;
     }
 
-    public function process(User $user, $connectedBot, ?string $id, string $messageId = null): void
+    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
     {
-        $this->id = $id;
+        $this->id = $pageDto->getId();
+        $this->pageDto = $pageDto;
         $this->connectedBot = $connectedBot;
         $this->getWebhookUpdate($connectedBot->username);
         $this->reply($messageId);
@@ -74,10 +76,9 @@ class BotConnectToServerPage extends TelegramPage
             ->where('is_active', true)
             ->whereDoesntHave('bots', function ($query) use ($botUsername) {
                 return $query->where('username', $botUsername);
-            })
-            ->get();
+            })->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
         $numberOfButtonInRow = 2;
-        $arrayIndex = 1;
+        $arrayIndex = 0;
         $buttonArray = [];
         $page = (new PageDto())->setPage(BotConnectToServerPage::class)->setId($this->id);
         /** @var Bot $bot */
@@ -89,12 +90,18 @@ class BotConnectToServerPage extends TelegramPage
                 ->setActionName('s')
                 ->setValue($server->id)
                 ->render()[0];
-            if (fmod($index, $numberOfButtonInRow) == 0) {
+            if (fmod($index + 1, $numberOfButtonInRow) == 0) {
                 $arrayIndex++;
             }
         }
-        $page = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
+        ++$arrayIndex;
+        $page = (new PageDto())->setPage(self::class)->setId($this->id);
+        $paginationKey = $this->getPaginateKey($allActiveServer, $page);
+        if (!empty($paginationKey)) {
+            $buttonArray[$arrayIndex] = $paginationKey;
+        }
 
+        $page = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
         $buttonArray[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('telegram.cancel_button'))->setPage($page)->render()];
 
         return $this->inlineKeyboard(array_values($buttonArray));

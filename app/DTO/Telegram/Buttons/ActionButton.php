@@ -27,7 +27,7 @@ class ActionButton extends BaseDto
     public function render(): array
     {
         $dto = (new RunActionDto())
-            ->setPageKey($this->page->getPageKey())
+            ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId())
             ->setActionName($this->actionName)
             ->setValue($this->value);

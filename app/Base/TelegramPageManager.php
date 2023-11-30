@@ -27,7 +27,10 @@ class TelegramPageManager
             throw new Exception('error in inheritance class (' . $classNameSpace . ') page class must be extend TelegramPage class');
         }
         if (empty($pageClass->callBackKey)) {
-            throw new Exception('callback key not defined in  class (' . $classNameSpace . ')');
+            throw new Exception('callback key not defined in class (' . $classNameSpace . ')');
+        }
+        if (!empty(filter_var($pageClass->callBackKey, FILTER_SANITIZE_NUMBER_INT))) {
+            throw new Exception('number not allowed in page key class (' . $classNameSpace . ')');
         }
         if (isset(self::$pages[$pageClass->callBackKey])) {
             throw new Exception('duplicate definition of callback key ' . $pageClass->callBackKey . ' on name space (' . $classNameSpace . ')');
@@ -103,7 +106,7 @@ class TelegramPageManager
                 $pageClass->process(
                     user: $user,
                     connectedBot: $connectedBot,
-                    id: $dto->getId(),
+                    pageDto: $dto,
                     messageId: $messageId);
                 break;
             case CallbackTypeEnum::RunAction->value:
@@ -117,14 +120,14 @@ class TelegramPageManager
                     $pageClass->process(
                         user: $user,
                         connectedBot: $connectedBot,
-                        id: $dto->getId(),
+                        pageDto: $dto,
                         messageId: $messageId);
                 }
                 break;
             case CallbackTypeEnum::ChangePage->value:
                 $pageClass->process(user: $user,
                     connectedBot: $connectedBot,
-                    id: $dto->getId(),
+                    pageDto: $dto,
                     messageId: $messageId);
                 break;
         }

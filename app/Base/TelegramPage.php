@@ -2,8 +2,11 @@
 
 namespace App\Base;
 
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\PageDto;
 use App\Models\User;
 use Exception;
+use Illuminate\Pagination\Paginator;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Update;
@@ -13,20 +16,22 @@ abstract class TelegramPage
     public string $callBackKey = "MainMenu";
     protected Update $update;
     protected User $user;
+    protected PageDto $pageDto;
     protected $connectedBot;
     protected array $variableMessage = [];
 
     /**
      * @param User $user
      * @param $connectedBot
-     * @param ?string $id
+     * @param PageDto $pageDto
      * @param string|null $messageId
      * @return void
      * @throws TelegramSDKException
      */
-    public function process(User $user, $connectedBot, ?string $id, string $messageId = null): void
+    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
     {
         $this->user = $user;
+        $this->pageDto = $pageDto;
         $this->connectedBot = $connectedBot;
         $this->getWebhookUpdate($connectedBot->username);
         $this->reply($messageId);
@@ -107,5 +112,24 @@ abstract class TelegramPage
     public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
     {
         return true;
+    }
+
+    /**
+     * @param Paginator $allActiveServer
+     * @param PageDto $page
+     * @return array
+     */
+    public function getPaginateKey(Paginator $allActiveServer, PageDto $page): array
+    {
+        $buttonArray = [];
+        if (!$allActiveServer->onFirstPage()) {
+            $page->setPageNumber($allActiveServer->currentPage() - 1);
+            $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.previous_page'))->setPage($page)->render();
+        }
+        if ($allActiveServer->hasMorePages()) {
+            $page->setPageNumber($allActiveServer->currentPage() + 1);
+            $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.next_page'))->setPage($page)->render();
+        }
+        return $buttonArray;
     }
 }

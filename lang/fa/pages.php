@@ -3,6 +3,8 @@ return [
     'back_to_main_menu' => '⏩ منوی اصلی',
     'select_server'=>'انتخاب سرور',
     'edit' => 'ویرایش ',
+    'next_page' => '< صفحه بعدی',
+    'previous_page' => 'صفحه قبلی >',
     'admin_main_page' => [
         'bot_list' => 'لیست ربات ها',
         'server_list' => 'لیست سرور ها'

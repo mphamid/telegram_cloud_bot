@@ -21,7 +21,7 @@ class ChangePageButton extends BaseDto
     public function render(): array
     {
         $dto = (new ChangePageDto())
-            ->setPageKey($this->page->getPageKey())
+            ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId());
         return ['text' => $this->title, "callback_data" => $dto->toCallbackData()];
     }

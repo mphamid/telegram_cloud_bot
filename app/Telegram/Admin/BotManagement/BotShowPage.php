@@ -30,9 +30,9 @@ class BotShowPage extends TelegramPage
         ];
     }
 
-    public function process(User $user, $connectedBot, ?string $id, string $messageId = null): void
+    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
     {
-        $this->id = $id;
+        $this->id = $pageDto->getId();
         $this->connectedBot = $connectedBot;
         $this->getWebhookUpdate($connectedBot->username);
         $this->reply($messageId);

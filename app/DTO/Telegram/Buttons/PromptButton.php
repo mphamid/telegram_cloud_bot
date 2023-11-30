@@ -34,7 +34,7 @@ class PromptButton extends BaseDto
     public function render(): array
     {
         $dto = (new PromptQuestionDto())
-            ->setPageKey($this->page->getPageKey())
+            ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId())
             ->setVariableName($this->variableName);
         if (!is_null($this->variableValue) || $this->forceShowValueButton) {

@@ -8,8 +8,10 @@ use mphamid\ServiceRepository\BaseDto;
 
 /**
  * @method $this setId(string $id)
+ * @method $this setPageNumber(int $id)
  * @method string getPageKey()
  * @method string getId()
+ * @method int getPageNumber()
  */
 class PageDto extends BaseDto
 {
@@ -17,6 +19,7 @@ class PageDto extends BaseDto
 
     protected string $pageKey;
     protected ?string $id = null;
+    protected ?int $pageNumber = null;
 
     protected function appendReplaceArray(array $newReplaceArray): void
     {
@@ -55,7 +58,10 @@ class PageDto extends BaseDto
      */
     public function toArray(): array
     {
-        return array_filter($this->array_replace_keys(parent::toArray(), $this->replaceArray));
+        $pageArray = parent::toArray();
+        $pageArray['pageKey'] = $pageArray['pageKey'] . (!is_null($pageArray['pageNumber']) ? $pageArray['pageNumber'] : '');
+        unset($pageArray['pageNumber']);
+        return array_filter($this->array_replace_keys($pageArray, $this->replaceArray));
     }
 
     /**
@@ -105,4 +111,8 @@ class PageDto extends BaseDto
         return $this;
     }
 
+    public function getPageKeyWithPageNumber(): string
+    {
+        return $this->pageKey . (!is_null($this->pageNumber) ? $this->pageNumber : '');
+    }
 }

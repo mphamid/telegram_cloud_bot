@@ -17,7 +17,12 @@ class ChangePageDto extends PageDto
      */
     public function fromArray(array $data, bool $throwException = false): static
     {
-        $this->setPageKey($data[1]);
+        $pageKey = preg_replace('/[0-9]+/', '', $data[1]);
+        $pageNumber = filter_var($data[1], FILTER_SANITIZE_NUMBER_INT);
+        $this->setPageKey($pageKey);
+        if (!empty($pageNumber)) {
+            $this->setPageNumber((int)$pageNumber);
+        }
         $this->setId($data[2]);
         return $this;
     }

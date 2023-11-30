@@ -64,7 +64,7 @@ class ServerListPage extends TelegramPage
                 ->setTitle($server->name . " " . $server->ip_address . " " . ($server->is_active ? __('telegram.active') : __('telegram.inactive')))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
-            if (fmod($index, $numberOfBotInRow) == 0) {
+            if (fmod($index+1, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
