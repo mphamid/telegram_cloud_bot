@@ -108,12 +108,12 @@ class TelegramPageManager
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
+                $user->bot()->syncWithPivotValues($connectedBot->id, [
+                    'last_state' => $data,
+                    'menu_message_id' => $messageId
+                ]);
                 $result = $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'), $dto->getValue());
                 if ($result) {
-                    $user->bot()->syncWithPivotValues($connectedBot->id, [
-                        'last_state' => $data,
-                        'menu_message_id' => $messageId
-                    ]);
                     $pageClass->process(
                         user: $user,
                         connectedBot: $connectedBot,

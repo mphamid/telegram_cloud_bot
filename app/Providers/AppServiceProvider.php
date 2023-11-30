@@ -6,6 +6,8 @@ use App\Base\TelegramPageManager;
 use App\Models\Bot;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Admin\BotManagement\BotConnectionPage;
+use App\Telegram\Admin\BotManagement\BotConnectToServerPage;
+use App\Telegram\Admin\BotManagement\BotDisconnectServerPage;
 use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
@@ -70,6 +72,8 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(BotListPage::class);
         TelegramPageManager::register(BotShowPage::class);
         TelegramPageManager::register(BotConnectionPage::class);
+        TelegramPageManager::register(BotConnectToServerPage::class);
+        TelegramPageManager::register(BotDisconnectServerPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
     }

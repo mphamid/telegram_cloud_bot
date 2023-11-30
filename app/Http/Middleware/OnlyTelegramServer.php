@@ -30,7 +30,8 @@ class OnlyTelegramServer
         }
         foreach ($this->range as $rg) {
             if ($this->ipInRange($this->getOriginalClientIp($request), $rg)) {
-                return $next($request);
+                $response = $next($request);
+                return is_null($response) ? response()->json(['message' => 'You do not have access']) : $response;
             }
         }
         return response()->json(['message' => 'You do not have access']);

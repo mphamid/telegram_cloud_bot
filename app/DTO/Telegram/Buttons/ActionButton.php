@@ -14,19 +14,23 @@ use mphamid\ServiceRepository\BaseDto;
  * @method string getTitle()
  * @method PageDto getPage()
  * @method string getActionName()
+ * @method $this setValue(string $value)
+ * @method string getValue()
  */
 class ActionButton extends BaseDto
 {
     protected string $title;
     protected PageDto $page;
     protected string $actionName;
+    protected ?string $value=null;
 
     public function render(): array
     {
         $dto = (new RunActionDto())
             ->setPageKey($this->page->getPageKey())
             ->setId($this->page->getId())
-            ->setActionName($this->actionName);
+            ->setActionName($this->actionName)
+            ->setValue($this->value);
         $returnArray[] = ['text' => $this->title, "callback_data" => $dto->toCallbackData()];
         return $returnArray;
     }

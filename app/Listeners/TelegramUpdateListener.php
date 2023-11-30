@@ -194,7 +194,7 @@ class TelegramUpdateListener
         }
         $this->connectedBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
         if (is_null($this->connectedBot)) {
-            $this->user->bot()->attach($this->bot->id, ['is_active' => true]);
+            $this->user->bot()->syncWithoutDetaching($this->bot->id, ['is_active' => true]);
             $this->connectedBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
             return true;
         }
