@@ -12,9 +12,10 @@ use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
-use App\Telegram\Client\Pages\Buy\SelectServerPage;
-use App\Telegram\Client\Pages\MainMenuPage;
-use App\Telegram\Client\Pages\UserWalletPage;
+use App\Telegram\Client\Buy\SelectServerPage;
+use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\Client\UserWalletPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
@@ -65,9 +66,8 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerTelegramPages(): void
     {
+        // Admin Pages
         TelegramPageManager::register(AdminMainMenuPage::class);
-        TelegramPageManager::register(MainMenuPage::class);
-        TelegramPageManager::register(SelectServerPage::class);
         TelegramPageManager::register(BotListPage::class);
         TelegramPageManager::register(BotShowPage::class);
         TelegramPageManager::register(BotConnectionPage::class);
@@ -75,7 +75,15 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(BotDisconnectServerPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
+
+        // Client Pages
+        TelegramPageManager::register(ClientMainMenuPage::class);
+        TelegramPageManager::register(SelectServerPage::class);
         TelegramPageManager::register(UserWalletPage::class);
+
+        // Reseller Pages
+        TelegramPageManager::register(ResellerMainMenuPage::class);
+
     }
 
 

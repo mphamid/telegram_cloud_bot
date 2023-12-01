@@ -5,11 +5,11 @@ namespace App\Listeners;
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\Events\TelegramUpdateEvent;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
-use App\Telegram\Client\Pages\MainMenuPage;
+use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -44,12 +44,16 @@ class TelegramUpdateListener
             return;
         }
         if ($telegramUpdateEvent->botUsername == config('telegram.admin.bot_username')) {
-            if (!$this->checkPermission($telegramUpdateEvent)) {
+            if (!$this->checkAdminPermission($telegramUpdateEvent)) {
                 return;
             }
             $firstPageDto = (new ChangePageDto())->setPage(AdminMainMenuPage::class);
         } else {
-            $firstPageDto = (new ChangePageDto())->setPage(MainMenuPage::class);
+            if ($this->isResellerUser($telegramUpdateEvent)) {
+                $firstPageDto = (new ChangePageDto())->setPage(ResellerMainMenuPage::class);
+            } else {
+                $firstPageDto = (new ChangePageDto())->setPage(ClientMainMenuPage::class);
+            }
         }
         /*****************Click to Button****************/
         /** @var CallbackQuery $callbackQuery */
@@ -123,7 +127,7 @@ class TelegramUpdateListener
      * @return bool
      * @throws TelegramSDKException
      */
-    public function checkPermission(TelegramUpdateEvent $telegramUpdateEvent): bool
+    public function checkAdminPermission(TelegramUpdateEvent $telegramUpdateEvent): bool
     {
         $chat = $telegramUpdateEvent->update->getChat();
         if (!empty($chat) && !in_array($chat->get('id'), config('telegram.admin.user_ids'))) {
@@ -250,5 +254,24 @@ class TelegramUpdateListener
                 'text' => __('telegram.back_to_menu'),
                 'reply_markup' => json_encode(['remove_keyboard' => true])
             ]);
+    }
+
+    /**
+     * @param TelegramUpdateEvent $telegramUpdateEvent
+     * @return bool
+     */
+    private function isResellerUser(TelegramUpdateEvent $telegramUpdateEvent): bool
+    {
+        $chat = $telegramUpdateEvent->update->getChat();
+        $bot = Bot::query()->where('username', $telegramUpdateEvent->botUsername)->first();
+        if (is_null($bot)) {
+            return false;
+        }
+        $adminUser = $bot->admins()->where('account_id', $chat->get('id'))->first();
+        if (!empty($chat) && !is_null($adminUser)) {
+            return (bool)$adminUser->pivot->is_active;
+        }
+
+        return false;
     }
 }

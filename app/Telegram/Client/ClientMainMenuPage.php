@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Telegram\Client\Pages;
+namespace App\Telegram\Client;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
-use App\Telegram\Client\Pages\Buy\SelectServerPage;
+use App\Telegram\Client\Buy\SelectServerPage;
 
-class MainMenuPage extends TelegramPage
+class ClientMainMenuPage extends TelegramPage
 {
-    public string $callBackKey = "MM";
+    public string $callBackKey = "CMM";
 
     protected function replyMessage(): string
     {

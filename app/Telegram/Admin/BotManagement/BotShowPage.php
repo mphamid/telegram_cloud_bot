@@ -73,11 +73,11 @@ class BotShowPage extends TelegramPage
             '<b>' . __('pages.bot_show.status') . '</b> : ' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
         if ($isAdminBot) {
             $connectedAdmin = User::query()->whereIn('account_id', config('telegram.admin.user_ids'))->get()->pluck('username')->toArray();
-            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
         } else {
             $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
             $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
-            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : '@' . implode("\n@", $connectedAdmin)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
             $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer));
         }
         return $message;

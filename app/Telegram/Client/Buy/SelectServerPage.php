@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Telegram\Client\Pages\Buy;
+namespace App\Telegram\Client\Buy;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Models\Server;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
-use App\Telegram\Client\Pages\MainMenuPage;
+use App\Telegram\Client\ClientMainMenuPage;
 
 class SelectServerPage extends TelegramPage
 {
@@ -37,7 +37,7 @@ class SelectServerPage extends TelegramPage
                 $arrayIndex++;
             }
         }
-        $mainPage = (new PageDto())->setPage(MainMenuPage::class);
+        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
 
         $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
 

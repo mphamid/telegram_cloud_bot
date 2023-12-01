@@ -244,11 +244,7 @@ class BotConnectionPage extends TelegramPage
     {
         $searchField = (is_numeric($value)) ? 'account_id' : 'username';
         $searchUser = User::query()->where($searchField, str_replace('@', '', $value))->first();
-        $userConnectedToBot = null;
-        if (!is_null($searchUser)) {
-            $userConnectedToBot = $selectedBot->users()->where('account_id', $searchUser->account_id)->first();
-        }
-        if (is_null($searchUser) || is_null($userConnectedToBot)) {
+        if (is_null($searchUser)) {
             $message = Telegram::bot($connectedBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
                 'parse_mode' => 'HTML',

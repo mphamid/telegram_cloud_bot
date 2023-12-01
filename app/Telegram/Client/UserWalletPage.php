@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\Client\Pages;
+namespace App\Telegram\Client;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
@@ -18,10 +18,10 @@ class UserWalletPage extends TelegramPage
     protected function keyboard()
     {
 
-        $mainPage = (new PageDto())->setPage(MainMenuPage::class);
+        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($mainPage)->render()];
 
-        $mainPage = (new PageDto())->setPage(MainMenuPage::class);
+        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
 
 
