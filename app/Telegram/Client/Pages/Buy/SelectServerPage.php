@@ -3,7 +3,10 @@
 namespace App\Telegram\Client\Pages\Buy;
 
 use App\Base\TelegramPage;
-use App\Base\TelegramPageManager;
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\PageDto;
+use App\Models\Server;
+use App\Telegram\Admin\ServerManagement\ServerShowPage;
 use App\Telegram\Client\Pages\MainMenuPage;
 
 class SelectServerPage extends TelegramPage
@@ -12,15 +15,34 @@ class SelectServerPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return 'سرور خود رو انتخاب کنید';
+        $serverCount = $this->connectedBot->servers()->where('is_active', true)->count();
+        return $serverCount == 0
+            ? __('client_pages.select_server.no_server')
+            : __('client_pages.select_server.please_select_server', ['num' => $serverCount]);
     }
 
     protected function keyboard()
     {
-        return $this->inlineKeyboard([
-            [TelegramPageManager::makeChangePageKey('منوی اصلی', MainMenuPage::class)]
-        ]);
+        $allServer = $this->connectedBot->servers()->where('is_active', true)->get();
+        $numberOfBotInRow = 2;
+        $arrayIndex = 0;
+        $botButton = [];
+        /** @var Server $server */
+        foreach ($allServer as $index => $server) {
+            $botButton[$arrayIndex][] = (new ChangePageButton())
+                ->setTitle($server->name)
+                ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
+                ->render();
+            if (fmod($index + 1, $numberOfBotInRow) == 0) {
+                $arrayIndex++;
+            }
+        }
+        $mainPage = (new PageDto())->setPage(MainMenuPage::class);
 
+        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
+
+
+        return $this->inlineKeyboard(array_values($botButton));
     }
 
 }

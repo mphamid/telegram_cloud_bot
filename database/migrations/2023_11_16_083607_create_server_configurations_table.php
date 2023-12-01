@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('server_configurations', function (Blueprint $table) {
             $table->id();
             $table->foreignUlid('server_id');
+            $table->foreignUlid('user_id');
+            $table->foreignUlid('bot_id');
             $table->ipAddress();
             $table->string('panel_url');
             $table->string('sni');

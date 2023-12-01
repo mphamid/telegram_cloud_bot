@@ -14,9 +14,8 @@ use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
 use App\Telegram\Client\Pages\Buy\SelectServerPage;
 use App\Telegram\Client\Pages\MainMenuPage;
-use App\Telegram\Client\StartCommand;
+use App\Telegram\Client\Pages\UserWalletPage;
 use Exception;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -76,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(BotDisconnectServerPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
+        TelegramPageManager::register(UserWalletPage::class);
     }
 
 

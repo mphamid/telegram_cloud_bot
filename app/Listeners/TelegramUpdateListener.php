@@ -101,14 +101,15 @@ class TelegramUpdateListener
                 try {
                     $pageClass->setVariable($this->user, $this->connectedBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
                 } catch (Exception $exception) {
-                    $error_message = Telegram::bot($botUsername)
+                    /*$error_message = Telegram::bot($botUsername)
                         ->sendMessage([
                             'chat_id' => $chatId,
                             'parse_mode' => 'HTML',
                             'text' => '❗️ <b>' . $exception->getMessage() . '</b> ❗️'
                         ]);
                     dispatch(new TelegramDeleteMessageJob($botUsername, $chatId, $error_message->get('message_id')))
-                        ->delay(now()->addSeconds(5))->onQueue('telegram');
+                        ->delay(now()->addSeconds(5))->onQueue('telegram');*/
+                    // you can track user message in this block
                     return;
                 }
                 TelegramPageManager::processCallBackQuery($this->user, $this->connectedBot, $pageDto->toCallbackData(), $this->connectedBot->pivot->menu_message_id);
