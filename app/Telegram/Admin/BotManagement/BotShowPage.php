@@ -7,12 +7,13 @@ use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use Exception;
 use Illuminate\Support\Facades\Cache;
-use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class BotShowPage extends TelegramPage
@@ -30,29 +31,56 @@ class BotShowPage extends TelegramPage
         ];
     }
 
-    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Admin];
+    }
+
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
     {
         $this->id = $pageDto->getId();
-        $this->connectedBot = $connectedBot;
-        $this->getWebhookUpdate($connectedBot->username);
+        $this->user = $user;
+        $this->receiverBot = $receiverBot;
+        $this->getWebhookUpdate($receiverBot->username);
         $this->reply($messageId);
     }
 
     /**
-     * @param $connectedBot
+     * @param $receiverBot
      * @param User $user
      * @return false
-     * @throws TelegramSDKException
      */
-    public function SameBotError($connectedBot, User $user): bool
+    public function SameBotError($receiverBot, User $user): bool
     {
-        $message = Telegram::bot($connectedBot->username)->sendMessage([
+        try {
+            $message = Telegram::bot($receiverBot->username)->sendMessage([
             'chat_id' => $user->account_id,
             'text' => __('pages.bot_show.can_not_edit_current_bot')
         ]);
-        dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
             ->delay(now()->addSeconds(10))->onQueue('telegram');
+        } catch (Exception $exception) {
+
+        }
         return false;
+    }
+
+    /**
+     * @param array $actionButtons
+     * @return bool|string
+     */
+    public function appendNavigationButtons(array $actionButtons): string|bool
+    {
+        $botListPage = (new PageDto())->setPage(BotListPage::class);
+        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+
+        $navigationButton = [
+            [
+                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
+            ],
+        ];
+        return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
 
     /**
@@ -115,30 +143,21 @@ class BotShowPage extends TelegramPage
                 $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render();
             }
         }
-        $botListPage = (new PageDto())->setPage(BotListPage::class);
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
-
-        $navigationButton = [
-            [
-                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
-                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
-            ],
-        ];
-        return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
+        return $this->appendNavigationButtons($actionButtons);
     }
 
     /**
      * @inheritDoc
      */
-    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $this->selectedBot = Bot::query()->where('username', $id)->first();
         if (is_null($this->selectedBot)) {
             return false;
         }
 
-        if ($this->selectedBot->id == $connectedBot->id && $variableName != 'n') {
-            return $this->SameBotError($connectedBot, $user);
+        if ($this->selectedBot->id == $receiverBot->id && $variableName != 'n') {
+            return $this->SameBotError($receiverBot, $user);
         }
         $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active'];
         if (array_key_exists($variableName, $variables)) {

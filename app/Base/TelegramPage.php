@@ -4,6 +4,8 @@ namespace App\Base;
 
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
+use App\Models\Bot;
 use App\Models\User;
 use Exception;
 use Illuminate\Pagination\Paginator;
@@ -17,26 +19,30 @@ abstract class TelegramPage
     protected Update $update;
     protected User $user;
     protected PageDto $pageDto;
-    protected $connectedBot;
+    protected Bot $receiverBot;
     protected array $variableMessage = [];
 
     /**
      * @param User $user
-     * @param $connectedBot
+     * @param Bot $receiverBot
      * @param PageDto $pageDto
      * @param string|null $messageId
      * @return void
      * @throws TelegramSDKException
      */
-    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
     {
         $this->user = $user;
         $this->pageDto = $pageDto;
-        $this->connectedBot = $connectedBot;
-        $this->getWebhookUpdate($connectedBot->username);
+        $this->receiverBot = $receiverBot;
+        $this->getWebhookUpdate($receiverBot->username);
         $this->reply($messageId);
     }
 
+    public function allowAccessLevel(): array
+    {
+        return AccessLevelEnum::cases();
+    }
     /**
      * @param $botUsername
      * @return void
@@ -66,7 +72,7 @@ abstract class TelegramPage
         if (!empty($editMessage)) {
             $params['message_id'] = $editMessage;
             try {
-                Telegram::bot($this->connectedBot->username)->editMessageText($params);
+                Telegram::bot($this->receiverBot->username)->editMessageText($params);
                 return;
             } catch (\Exception $exception) {
                 if (str_contains($exception->getMessage(), 'markup are exactly the same')) {
@@ -74,7 +80,7 @@ abstract class TelegramPage
                 }
             }
         }
-        Telegram::bot($this->connectedBot->username)->sendMessage($params);
+        Telegram::bot($this->receiverBot->username)->sendMessage($params);
     }
 
     abstract protected function replyMessage(): string;
@@ -102,14 +108,13 @@ abstract class TelegramPage
 
     /**
      * @param User $user
-     * @param $connectedBot
+     * @param Bot $receiverBot
      * @param ?string $id
      * @param string $variableName
      * @param ?string $value
      * @return bool
-     * @throws Exception
      */
-    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
+    public function setVariable(User $user,Bot $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         return true;
     }

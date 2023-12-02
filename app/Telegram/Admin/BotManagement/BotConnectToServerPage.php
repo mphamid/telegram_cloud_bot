@@ -8,6 +8,7 @@ use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
@@ -18,6 +19,11 @@ class BotConnectToServerPage extends TelegramPage
     public string $callBackKey = "BCS";
     private ?string $id;
 
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Admin];
+    }
+
     public function getActionMethodName(string $getActionName): string
     {
         return match ($getActionName) {
@@ -27,14 +33,14 @@ class BotConnectToServerPage extends TelegramPage
 
     /**
      * @param User $user
-     * @param $connectedBot
+     * @param $receiverBot
      * @param string|null $id
      * @param $callbackQueryId
      * @param $value
      * @return bool
      * @throws TelegramSDKException
      */
-    public function selectServer(User $user, $connectedBot, ?string $id, $callbackQueryId, $value = null): bool
+    public function selectServer(User $user, $receiverBot, ?string $id, $callbackQueryId, $value = null): bool
     {
         $selectedServer = Server::query()->where('id', $value)->first();
         if (is_null($selectedServer)) {
@@ -48,18 +54,19 @@ class BotConnectToServerPage extends TelegramPage
         TelegramPageManager::getPageClass((new BotConnectionPage())->callBackKey)
             ->process(
                 user: $user,
-                connectedBot: $connectedBot,
+                receiverBot: $receiverBot,
                 pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($id),
-                messageId: $connectedBot->pivot->menu_message_id);
+                messageId: $receiverBot->pivot->menu_message_id);
         return false;
     }
 
-    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
     {
         $this->id = $pageDto->getId();
+        $this->user = $user;
         $this->pageDto = $pageDto;
-        $this->connectedBot = $connectedBot;
-        $this->getWebhookUpdate($connectedBot->username);
+        $this->receiverBot = $receiverBot;
+        $this->getWebhookUpdate($receiverBot->username);
         $this->reply($messageId);
     }
 

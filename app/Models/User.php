@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Telegram\AccessLevelEnum;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $last_name
  * @property string $mobile
  * @property string $email
+ * @property AccessLevelEnum $accessLevel
  */
 class User extends Model
 {
@@ -29,5 +31,15 @@ class User extends Model
     public function bot()
     {
         return $this->belongsToMany(Bot::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
+    }
+
+    public function wallets()
+    {
+        return $this->hasMany(UserWallet::class);
+    }
+
+    public function accounts()
+    {
+        return $this->hasMany(ServerConfiguration::class);
     }
 }

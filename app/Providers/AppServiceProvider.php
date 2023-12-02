@@ -12,6 +12,8 @@ use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
+use App\Telegram\Admin\UserManagement\SearchUserPage;
+use App\Telegram\Admin\UserManagement\UserManagementPage;
 use App\Telegram\Client\Buy\SelectServerPage;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
@@ -75,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(BotDisconnectServerPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
+        TelegramPageManager::register(UserManagementPage::class);
+        TelegramPageManager::register(SearchUserPage::class);
 
         // Client Pages
         TelegramPageManager::register(ClientMainMenuPage::class);

@@ -5,10 +5,16 @@ namespace App\Telegram\Client;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
 
 class UserWalletPage extends TelegramPage
 {
     public string $callBackKey = 'UW';
+
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
+    }
 
     protected function replyMessage(): string
     {

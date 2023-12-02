@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
@@ -19,6 +20,11 @@ class BotListPage extends TelegramPage
     public function __construct()
     {
         $this->variableMessage['add_new_bot'] = __('pages.bot_list.please_enter_bot_username');
+    }
+
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Admin];
     }
 
     protected function replyMessage(): string
@@ -59,7 +65,7 @@ class BotListPage extends TelegramPage
     /**
      * @inheritDoc
      */
-    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         return match ($variableName) {
             'add_new_bot' => $this->addNewBot($value),

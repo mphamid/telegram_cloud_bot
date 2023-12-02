@@ -184,6 +184,7 @@ return [
         "file" => "فایل",
         "fullname" => "نام کامل",
         "bot_username" => "نام کاربری ربات",
-        "server_title" => "عنوان سرور"
+        "server_title" => "عنوان سرور",
+        "user_id" => "شناسه کاربر"
     ],
 ];

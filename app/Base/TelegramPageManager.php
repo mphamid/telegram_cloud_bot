@@ -56,24 +56,34 @@ class TelegramPageManager
 
     /**
      * @param User $user
-     * @param $connectedBot
+     * @param $receiverBot
      * @param string|CallbackQuery $callbackQuery
      * @param string|null $messageId
      * @return void
      * @throws TelegramSDKException
      * @throws Exception
      */
-    public static function processCallBackQuery(User $user, $connectedBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
+    public static function processCallBackQuery(User $user, $receiverBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
     {
         $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
+        /** @var TelegramPage $pageClass */
         list($dto, $pageClass, $callbackTypeEnum) = self::parseCallbackData($data);
         if (is_null($pageClass)) {
-            $sendMessage = Telegram::bot($connectedBot->username)->sendMessage([
+            $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
                 'text' => __('telegram.please_register_page')
             ]);
-            dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $sendMessage->get('message_id')))
+            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
                 ->delay(now()->addSeconds(10))->onQueue('telegram');
+            return;
+        }
+        if(!in_array($user->accessLevel ,$pageClass->allowAccessLevel())){
+            $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
+                'chat_id' => $user->account_id,
+                'text' => __('telegram.access_denied').$user->accessLevel->value.' - '.class_basename($pageClass)
+            ]);
+            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
+                ->delay(now()->addSeconds(15))->onQueue('telegram');
             return;
         }
         switch ($callbackTypeEnum->value) {
@@ -85,19 +95,19 @@ class TelegramPageManager
                         [['text' => __('telegram.cancel_button')]]
                     ], 'resize_keyboard' => true])
                 ];
-                $sendMessage = Telegram::bot($connectedBot->username)->sendMessage($params);
-                $user->bot()->syncWithPivotValues($connectedBot->id, [
+                $sendMessage = Telegram::bot($receiverBot->username)->sendMessage($params);
+                $user->bot()->syncWithPivotValues($receiverBot->id, [
                     'last_state' => $data,
                     'prompt_message_id' => $sendMessage->get('message_id'),
                     'menu_message_id' => $messageId
                 ]);
                 break;
             case CallbackTypeEnum::ChangeStatus->value:
-                $result = $pageClass->setVariable($user, $connectedBot, $dto->getId(), $dto->getVariableName(), $dto->getValue());
+                $result = $pageClass->setVariable($user, $receiverBot, $dto->getId(), $dto->getVariableName(), $dto->getValue());
                 $callbackQueryId = $callbackQuery->get('id');
                 if (!is_null($callbackQueryId)) {
                     $alertMessage = $result ? __('telegram.change_parameter_success_alert') : __('telegram.change_parameter_error_alert');
-                    Telegram::bot($connectedBot->username)->answerCallbackQuery([
+                    Telegram::bot($receiverBot->username)->answerCallbackQuery([
                         'callback_query_id' => $callbackQueryId,
                         'text' => $alertMessage,
                         'show_alert' => false
@@ -105,28 +115,28 @@ class TelegramPageManager
                 }
                 $pageClass->process(
                     user: $user,
-                    connectedBot: $connectedBot,
+                    receiverBot: $receiverBot,
                     pageDto: $dto,
                     messageId: $messageId);
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
-                $user->bot()->syncWithPivotValues($connectedBot->id, [
+                $user->bot()->syncWithPivotValues($receiverBot->id, [
                     'last_state' => $data,
                     'menu_message_id' => $messageId
                 ]);
-                $result = $pageClass->{$methodName}($user, $connectedBot, $dto->getId(), $callbackQuery->get('id'), $dto->getValue());
+                $result = $pageClass->{$methodName}($user, $receiverBot, $dto->getId(), $callbackQuery->get('id'), $dto->getValue());
                 if ($result) {
                     $pageClass->process(
                         user: $user,
-                        connectedBot: $connectedBot,
+                        receiverBot: $receiverBot,
                         pageDto: $dto,
                         messageId: $messageId);
                 }
                 break;
             case CallbackTypeEnum::ChangePage->value:
                 $pageClass->process(user: $user,
-                    connectedBot: $connectedBot,
+                    receiverBot: $receiverBot,
                     pageDto: $dto,
                     messageId: $messageId);
                 break;

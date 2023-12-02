@@ -6,9 +6,12 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
+use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 
@@ -21,10 +24,15 @@ class ServerListPage extends TelegramPage
         $this->variableMessage['add_new_server'] = __('pages.server_list.please_enter_server_title');
     }
 
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
+    }
+
     /**
      * @inheritDoc
      */
-    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         return match ($variableName) {
             'add_new_server' => $this->addNewServer($value),
@@ -43,8 +51,17 @@ class ServerListPage extends TelegramPage
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
+        $selectedServer = Server::query()->create(['name' => $value, 'ip_address' => '', 'port' => 0, 'username' => '', 'password' => '', 'panel' => '', 'is_active' => false]);
+        $botUsername = $this->receiverBot->username;
+        if ($botUsername != config('telegram.admin.bot_username')) {
+            $selectedBot = Bot::query()->where('username', $botUsername)->first();
+            if (is_null($selectedBot)) {
+                return false;
+            }
+            $selectedBot->servers()->syncWithoutDetaching($selectedServer);
+        }
 
-        return (bool)Server::query()->create(['name' => $value, 'ip_address' => '', 'port' => 0, 'username' => '', 'password' => '', 'panel' => '', 'is_active' => false]);
+        return (bool)$selectedServer;
     }
 
     protected function replyMessage(): string
@@ -54,12 +71,18 @@ class ServerListPage extends TelegramPage
 
     protected function keyboard()
     {
-        $allServer = Server::query()->get();
+        $allServer = Server::query();
+        $botUsername = $this->receiverBot->username;
+        if ($botUsername != config('telegram.admin.bot_username')) {
+            $allServer->whereHas('bots', function ($query) use ($botUsername) {
+                return $query->where('username', $botUsername);
+            });
+        }
         $numberOfBotInRow = 2;
         $arrayIndex = 0;
         $botButton = [];
         /** @var Server $server */
-        foreach ($allServer as $index => $server) {
+        foreach ($allServer->get() as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($server->name . " " . ($server->is_active ? '✅' : '❌'))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
@@ -68,10 +91,14 @@ class ServerListPage extends TelegramPage
                 $arrayIndex++;
             }
         }
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $mainMenu = (new PageDto())->setPage(AdminMainMenuPage::class);
+        } else {
+            $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
+        }
 
         $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(ServerListPage::class))->setTitle(__('pages.server_list.add_new_server'))->setVariableName('add_new_server')->render();;
-        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()];
+        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()];
 
 
         return $this->inlineKeyboard(array_values($botButton));

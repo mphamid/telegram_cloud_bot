@@ -7,11 +7,13 @@ use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 use Telegram\Bot\Laravel\Facades\Telegram;
@@ -36,25 +38,31 @@ class ServerShowPage extends TelegramPage
         ];
     }
 
-    public function process(User $user, $connectedBot, PageDto $pageDto, string $messageId = null): void
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
+    }
+
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
     {
         $this->id = $pageDto->getId();
-        $this->connectedBot = $connectedBot;
-        $this->getWebhookUpdate($connectedBot->username);
+        $this->user = $user;
+        $this->receiverBot = $receiverBot;
+        $this->getWebhookUpdate($receiverBot->username);
         $this->reply($messageId);
     }
 
     /**
      * @inheritDoc
      */
-    public function setVariable(User $user, $connectedBot, ?string $id, string $variableName, ?string $value): bool
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $this->selectedServer = Server::query()->where('id', $id)->first();
         if (is_null($this->selectedServer)) {
             return false;
         }
         if ($variableName == 'c') {
-            return $this->connectToBot($user, $connectedBot, $this->selectedServer, $value);
+            return $this->connectToBot($user, $receiverBot, $this->selectedServer, $value);
         }
         $variables = [
             'n' => 'name',
@@ -114,22 +122,22 @@ class ServerShowPage extends TelegramPage
 
     /**
      * @param User $user
-     * @param $connectedBot
+     * @param $receiverBot
      * @param string|null $id
      * @param $callbackQueryId
      * @return true
      */
-    public function deleteServer(User $user, $connectedBot, ?string $id, $callbackQueryId): bool
+    public function deleteServer(User $user, $receiverBot, ?string $id, $callbackQueryId): bool
     {
         $selectedBot = Bot::query()->where('id', $id)->withCount('users')->first();
         try {
             if ($selectedBot->users_count > 0) {
-                $message = Telegram::bot($connectedBot->username)->sendMessage([
+                $message = Telegram::bot($receiverBot->username)->sendMessage([
                     'chat_id' => $user->account_id,
                     'parse_mode' => 'HTML',
                     'text' => __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count])
                 ]);
-                dispatch(new TelegramDeleteMessageJob($connectedBot->username, $user->account_id, $message->get('message_id')))
+                dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
                     ->delay(now()->addSeconds(15))->onQueue('telegram');
 
                 return false;
@@ -158,8 +166,10 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : $this->selectedServer->password) . "\n" .
                 '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
-            $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
-                (empty($connectedBotUsername) ? '⛔️' : "\n@" . implode("\n@", $connectedBotUsername));
+            if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+                $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
+                    (empty($connectedBotUsername) ? '⛔️' : "\n@" . implode("\n@", $connectedBotUsername));
+            }
 
             return $message;
         }
@@ -191,11 +201,15 @@ class ServerShowPage extends TelegramPage
             ];
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $mainMenu = (new PageDto())->setPage(AdminMainMenuPage::class);
+        } else {
+            $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
+        }
 
         $navigationButton = [
             [(new ChangePageButton())->setTitle(__('pages.server_show.back_to_server_list'))->setPage($botListPage)->render()],
-            [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()],
+            [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()],
         ];
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
@@ -215,7 +229,7 @@ class ServerShowPage extends TelegramPage
         return $retStr;
     }
 
-    private function connectToBot(User $user, $connectedBot, Server $selectedServer, ?string $value)
+    private function connectToBot(User $user, $receiverBot, Server $selectedServer, ?string $value)
     {
     }
 
