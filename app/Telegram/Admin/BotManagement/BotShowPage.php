@@ -28,6 +28,7 @@ class BotShowPage extends TelegramPage
             'n' => __('pages.bot_show.prompt.name'),
             'u' => __('pages.bot_show.prompt.username'),
             't' => __('pages.bot_show.prompt.token'),
+            'f' => __('pages.bot_show.prompt.fee_percentage'),
         ];
     }
 
@@ -103,10 +104,13 @@ class BotShowPage extends TelegramPage
             $connectedAdmin = User::query()->whereIn('account_id', config('telegram.admin.user_ids'))->get()->pluck('username')->toArray();
             $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
         } else {
+            $creditCurrency = __('currency.'.strtoupper(config('telegram.bot_credit_currency')));
             $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
             $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
             $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer));
+            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.credit') . "</b> : " . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
+            $message .= '<b>' . __('pages.bot_show.fee_percentage') . "</b> : " . $selectedBot->fee_percentage . " %\n";
         }
         return $message;
     }
@@ -125,6 +129,7 @@ class BotShowPage extends TelegramPage
             $promptButton = (new PromptButton())->setPage($botShowPage);
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
+            $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
 
             if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
                 $actionButtons = [
@@ -137,6 +142,8 @@ class BotShowPage extends TelegramPage
                             ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
                     ),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.fee_percentage'))->setVariableName('f')->render(),
+                    [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render()]
                 ];
                 $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];
             } else {
@@ -159,10 +166,13 @@ class BotShowPage extends TelegramPage
         if ($this->selectedBot->id == $receiverBot->id && $variableName != 'n') {
             return $this->SameBotError($receiverBot, $user);
         }
-        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active'];
+        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'fee_percentage'];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
                 $value = boolval($value);
+            }
+            if ($variableName == 'f') {
+                $value = ($value > 99 || $value < 0) ? config('telegram.default_fee') : $value;
             }
             if ($variableName == 'u') {
                 Cache::delete('bot' . $this->selectedBot->id);

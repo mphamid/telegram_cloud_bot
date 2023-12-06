@@ -185,6 +185,7 @@ return [
         "fullname" => "نام کامل",
         "bot_username" => "نام کاربری ربات",
         "server_title" => "عنوان سرور",
-        "user_id" => "شناسه کاربر"
+        "user_id" => "شناسه کاربر",
+        "amount" => "مبلغ"
     ],
 ];

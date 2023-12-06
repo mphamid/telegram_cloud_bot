@@ -32,8 +32,8 @@ class TelegramPageManager
         if (!empty(filter_var($pageClass->callBackKey, FILTER_SANITIZE_NUMBER_INT))) {
             throw new Exception('number not allowed in page key class (' . $classNameSpace . ')');
         }
-        if (isset(self::$pages[$pageClass->callBackKey])) {
-            throw new Exception('duplicate definition of callback key ' . $pageClass->callBackKey . ' on name space (' . $classNameSpace . ')');
+        if (isset(self::$pages[$pageClass->callBackKey]) && $classNameSpace != self::$pages[$pageClass->callBackKey]) {
+            throw new Exception('duplicate definition of callback key ' . $pageClass->callBackKey . ' on name space (' . $classNameSpace . ' , ' . self::$pages[$pageClass->callBackKey] . ')');
         }
         self::$pages[$pageClass->callBackKey] = $classNameSpace;
     }

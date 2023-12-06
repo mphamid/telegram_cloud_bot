@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('server_configurations', function (Blueprint $table) {
             $table->id();
             $table->foreignUlid('server_id');
-            $table->foreignUlid('user_id');
             $table->foreignUlid('bot_id');
+            $table->foreignUlid('user_id');
             $table->ipAddress();
             $table->string('panel_url');
             $table->string('sni');
@@ -30,6 +30,11 @@ return new class extends Migration
             $table->string('port_type',10);
             $table->boolean('reality');
             $table->timestamps();
+        });
+        Schema::table('server_configurations', function (Blueprint $table) {
+            $table->foreign('server_id')->references('id')->on('servers');
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
     /**

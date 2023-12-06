@@ -207,6 +207,8 @@ return [
     'check_telegram_ip' => env('CHECK_TELEGRAM_IP', false),
     'certificate_path' => env('TELEGRAM_CERTIFICATE_PATH', 'YOUR-CERTIFICATE-PATH'),
     'base_url' => env('BASE_URL'),
+    'default_fee' => env('DEFAULT_FEE', 5),
+    'bot_credit_currency' => env('BOT_CREDIT_CURRENCY','IRT'),
     'admin' => [
         'user_ids' => explode(',', env('ADMIN_USER_ID')),
         'bot_username' => env('ADMIN_BOT_USERNAME'),

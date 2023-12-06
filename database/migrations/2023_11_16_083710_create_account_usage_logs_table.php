@@ -18,6 +18,9 @@ return new class extends Migration
             $table->integer('checked_timestamp')->index();
             $table->timestamps();
         });
+        Schema::table('account_usage_logs', function (Blueprint $table) {
+            $table->foreign('account_id')->references('id')->on('accounts');
+        });
     }
 
     /**

@@ -12,9 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('account_charges', function (Blueprint $table) {
+            $table->ulid('id')->primary();
             $table->foreignUlid('account_id');
             $table->float('balance', 20, 2);
             $table->timestamps();
+        });
+        Schema::table('account_charges', function (Blueprint $table) {
+            $table->foreign('account_id')->references('id')->on('accounts');
         });
     }
 

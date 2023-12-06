@@ -3,7 +3,6 @@
 namespace App\Telegram\Admin\UserManagement;
 
 use App\Base\TelegramPage;
-use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
@@ -11,22 +10,21 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
-use App\Telegram\Admin\BotManagement\BotConnectionPage;
-use App\Telegram\Admin\BotManagement\BotListPage;
-use Illuminate\Support\Facades\Cache;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 
 class UserShowPage extends TelegramPage
 {
     public string $callBackKey = "US";
-    private ?bot $selectedBot;
+    private ?User $userQuery;
     private ?string $id;
 
     public function __construct()
     {
         $this->variableMessage = [
-            'n' => __('pages.bot_show.prompt.name'),
-            'u' => __('pages.bot_show.prompt.username'),
-            't' => __('pages.bot_show.prompt.token'),
+            'f' => __('pages.user_management.prompt.firstname'),
+            'l' => __('pages.user_management.prompt.lastname'),
+            'm' => __('pages.user_management.prompt.mobile'),
+            'e' => __('pages.user_management.prompt.email'),
         ];
     }
 
@@ -49,23 +47,14 @@ class UserShowPage extends TelegramPage
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
-        $this->selectedBot = Bot::query()->where('username', $id)->first();
-        if (is_null($this->selectedBot)) {
+        $this->userQuery = User::query()->where('id', $id)->first();
+        if (is_null($this->userQuery)) {
             return false;
         }
 
-        if ($this->selectedBot->id == $receiverBot->id && $variableName != 'n') {
-            return $this->SameBotError($receiverBot, $user);
-        }
-        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active'];
+        $variables = ['f' => 'first_name', 'l' => 'last_name', 'm' => 'mobile', 'e' => 'email'];
         if (array_key_exists($variableName, $variables)) {
-            if ($variableName == 'a') {
-                $value = boolval($value);
-            }
-            if ($variableName == 'u') {
-                Cache::delete('bot' . $this->selectedBot->id);
-            }
-            $this->selectedBot->update([$variables[$variableName] => $value]);
+            $this->userQuery->update([$variables[$variableName] => $value]);
             return true;
         }
         return false;
@@ -74,16 +63,16 @@ class UserShowPage extends TelegramPage
     protected function replyMessage(): string
     {
         $botId = $this->receiverBot->id;
-        $userQuery = User::query()
-            ->withCount('accounts', function ($query) use ($botId) {
+        $this->userQuery = User::query()
+            ->withCount(['accounts' => function ($query) use ($botId) {
                 $query->where('bot_id', $botId);
-            })
+            }])
             ->with('wallets', function ($query) use ($botId) {
                 $query->where('bot_id', $botId);
             })
             ->where('id', $this->id)->first();
-        $this->selectedBot = Bot::query()->with('servers')->withCount('users')->where('username',)->first();
-        return $this->userDetail($userQuery);
+
+        return $this->userDetail($this->userQuery);
     }
 
     /**
@@ -95,31 +84,38 @@ class UserShowPage extends TelegramPage
         if (is_null($userQuery)) {
             return __('pages.user_management.user_not_found');
         }
-        $message = '';
+        $message =
+            '<b>' . __('pages.user_management.field.account_id') . '</b> : ' . (empty($userQuery->account_id) ? '⛔️' : $userQuery->account_id) . "\n" .
+            '<b>' . __('pages.user_management.field.username') . '</b> : ' . (empty($userQuery->username) ? '⛔️' : $userQuery->username) . "\n" .
+            '<b>' . __('pages.user_management.field.firstname') . '</b> : ' . (empty($userQuery->first_name) ? '⛔️' : $userQuery->first_name) . "\n" .
+            '<b>' . __('pages.user_management.field.lastname') . '</b> : ' . (empty($userQuery->last_name) ? '⛔️' : $userQuery->last_name) . "\n" .
+            '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
+            '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
+            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" .
+            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n";
         return $message;
     }
 
     protected function keyboard()
     {
         $actionButtons = [];
-        if (!is_null($this->selectedBot)) {
+        if (!is_null($this->userQuery)) {
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
             $promptButton = (new PromptButton())->setPage($botShowPage);
-            $booleanButton = (new BooleanButton())->setPage($botShowPage);
-            $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
-
             $actionButtons = [
                 array_merge(
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.name'))->setVariableName('n')->render()
+                    $promptButton->setTitle(__('pages.edit') . __('pages.user_management.field.lastname'))->setVariableName('l')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.user_management.field.firstname'))->setVariableName('f')->render()
                 ),
                 array_merge(
-                    $booleanButton->setTitle(__('pages.edit') . __('pages.bot_show.status'))->setVariableName('a')
-                        ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
+                    $promptButton->setTitle(__('pages.edit') . __('pages.user_management.field.email'))->setVariableName('e')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.user_management.field.mobile'))->setVariableName('m')->render()
                 ),
             ];
-            $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];
+//            $userPaymentPage = (new PageDto())->setPage(UserPaymentPage::class)->setId($this->id);
+//            $userWalletPage = (new PageDto())->setPage(UserWalletPage::class)->setId($this->id);
+//            $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.user_management.user_payments'))->setPage($userPaymentPage)->render()];
+//            $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.user_management.user_wallet_manager'))->setPage($userWalletPage)->render()];
         }
         return $this->appendNavigationButtons($actionButtons);
     }
@@ -130,13 +126,17 @@ class UserShowPage extends TelegramPage
      */
     public function appendNavigationButtons(array $actionButtons): string|bool
     {
-        $botListPage = (new PageDto())->setPage(BotListPage::class);
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+        $userManagementPage = (new PageDto())->setPage(UserManagementPage::class);
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $mainMenu = (new PageDto())->setPage(AdminMainMenuPage::class);
+        } else {
+            $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
+        }
 
         $navigationButton = [
             [
-                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
-                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
+                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render(),
+                (new ChangePageButton())->setTitle(__('pages.user_management.back_to_user_management'))->setPage($userManagementPage)->render(),
             ],
         ];
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));

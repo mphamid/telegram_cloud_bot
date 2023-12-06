@@ -17,6 +17,9 @@ return new class extends Migration
             $table->float('amount',20,2);
             $table->timestamps();
         });
+        Schema::table('account_charge_logs', function (Blueprint $table) {
+            $table->foreign('account_charge_id')->references('id')->on('account_charges');
+        });
     }
 
     /**

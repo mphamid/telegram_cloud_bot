@@ -18,7 +18,12 @@ return new class extends Migration
             $table->string('callback_query_id')->nullable()->default(null);
             $table->string('last_state')->nullable()->default(null);
             $table->string('prompt_message_id')->nullable()->default(null);
+            $table->string('menu_message_id')->nullable()->default(null);
             $table->boolean('is_active')->default(true);
+        });
+        Schema::table('bot_user', function (Blueprint $table) {
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 

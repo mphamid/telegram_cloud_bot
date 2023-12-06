@@ -42,7 +42,7 @@ class BotListPage extends TelegramPage
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
             $page->setId($bot->username);
-            $title = $bot->name
+            $title = (empty($bot->name) ? $bot->username : $bot->name)
                 . ($bot->username == config('telegram.admin.bot_username') ? ' ⭐️' : '')
                 . ($bot->is_active ? __('telegram.active') : __('telegram.inactive'));
             $botButton[$arrayIndex][] = (new ChangePageButton())

@@ -13,10 +13,15 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('bot_id');
             $table->foreignUlid('server_id');
+            $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
             $table->timestamps();
+        });
+        Schema::table('orders', function (Blueprint $table) {
+            $table->foreign('server_id')->references('id')->on('servers');
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 

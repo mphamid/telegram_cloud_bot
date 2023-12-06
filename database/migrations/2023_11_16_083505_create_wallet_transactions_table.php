@@ -18,6 +18,9 @@ return new class extends Migration {
             $table->morphs('applicator');
             $table->timestamps();
         });
+        Schema::table('wallet_transactions', function (Blueprint $table) {
+            $table->foreign('user_wallet_id')->references('id')->on('user_wallets');
+        });
     }
 
     /**

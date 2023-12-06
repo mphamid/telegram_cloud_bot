@@ -15,6 +15,10 @@ return new class extends Migration
             $table->foreignUlid('account_id');
             $table->foreignUlid('order_id');
         });
+        Schema::table('account_orders', function (Blueprint $table) {
+            $table->foreign('account_id')->references('id')->on('accounts');
+            $table->foreign('order_id')->references('id')->on('orders');
+        });
     }
 
     /**

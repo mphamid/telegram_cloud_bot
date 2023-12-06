@@ -9,7 +9,6 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
-use App\Telegram\Admin\ServerManagement\ServerShowPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 
 class SearchUserPage extends TelegramPage
@@ -51,7 +50,7 @@ class SearchUserPage extends TelegramPage
         foreach ($foundUsers as $index => $user) {
             $buttonArray[] = [(new ChangePageButton())
                 ->setTitle(" @" . $user->username . '(' . $user->account_id . ')')
-                ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($user->id))
+                ->setPage((new PageDto())->setPage(UserShowPage::class)->setId($user->id))
                 ->render()];
         }
         $page = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
@@ -66,7 +65,7 @@ class SearchUserPage extends TelegramPage
             $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
         }
         $userManagement = (new PageDto())->setPage(UserManagementPage::class);
-        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.user_management.button'))->setPage($userManagement)->render()];
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.user_management.back_to_user_management'))->setPage($userManagement)->render()];
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()];
 
         return $this->inlineKeyboard(array_values($buttonArray));

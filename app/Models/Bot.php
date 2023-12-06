@@ -11,12 +11,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $username
  * @property string $token
  * @property bool|integer $is_active
+ * @property float $credit
+ * @property float $fee_percentage
  */
 class Bot extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'username', 'token', 'is_active'];
+    protected $fillable = ['name', 'username', 'token', 'credit', 'fee_percentage', 'is_active'];
 
     public function users()
     {
@@ -36,5 +38,10 @@ class Bot extends Model
     public function serverConfig()
     {
         return $this->hasMany(ServerConfiguration::class);
+    }
+
+    public function credits()
+    {
+        return $this->hasMany(BotCreditLog::class);
     }
 }

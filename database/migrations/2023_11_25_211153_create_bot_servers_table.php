@@ -16,6 +16,10 @@ return new class extends Migration
             $table->foreignUlid('server_id');
             $table->unique(['bot_id','server_id'],'server_belongs_to_bot');
         });
+        Schema::table('bot_server', function (Blueprint $table) {
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('server_id')->references('id')->on('servers');
+        });
     }
 
     /**

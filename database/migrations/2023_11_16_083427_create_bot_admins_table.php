@@ -17,6 +17,10 @@ return new class extends Migration
             $table->unique(['bot_id','user_id'],'user_admin_bot');
             $table->boolean('is_active')->default(true);
         });
+        Schema::table('bot_admins', function (Blueprint $table) {
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
+        });
     }
 
     /**

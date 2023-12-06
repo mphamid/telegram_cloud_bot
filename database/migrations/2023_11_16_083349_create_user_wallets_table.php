@@ -13,12 +13,16 @@ return new class extends Migration
     {
         Schema::create('user_wallets', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('user_id');
             $table->foreignUlid('bot_id');
+            $table->foreignUlid('user_id');
             $table->string('currency')->default('IRT');
             $table->float('balance',20,2);
             $table->float('blocked_balance',20,2);
             $table->timestamps();
+        });
+        Schema::table('user_wallets', function (Blueprint $table) {
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 
