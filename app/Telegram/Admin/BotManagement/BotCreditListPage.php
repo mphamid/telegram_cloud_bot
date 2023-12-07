@@ -10,7 +10,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\BotCreditLog;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Telegram\Admin\AdminMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -118,6 +118,9 @@ class BotCreditListPage extends TelegramPage
     protected function replyMessage(): string
     {
         $selectedBot = Bot::query()->with('servers')->withCount(['users', 'credits'])->where('username', $this->id)->first();
+        if(is_null($selectedBot)){
+            return __('pages.record_not_found');
+        }
         return (new BotShowPage())->botDetail($selectedBot) . "\n" .
             (($selectedBot->credits_count == 0)
                 ? __('pages.bot_credit.empty_list')
@@ -128,6 +131,9 @@ class BotCreditListPage extends TelegramPage
     {
         $botUsername = $this->id;
         $bot = Bot::query()->where('username', $botUsername)->first();
+        if(is_null($bot)){
+            return $this->inlineKeyboard([$this->navigationButton()]);
+        }
         $botCredits = BotCreditLog::query()
             ->where('bot_id', $bot->id)
             ->orderBy('id', 'DESC')
@@ -135,13 +141,13 @@ class BotCreditListPage extends TelegramPage
         $numberOfButtonInRow = 2;
         $arrayIndex = 0;
         $buttonArray = [];
-        $page = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
+        $page = (new PageDto())->setPage(BotShowCreditPage::class)->setId($this->id);
         /** @var Bot $bot */
         foreach ($botCredits as $index => $credit) {
             $page->setId($credit->id);
 
-            $jalaliDate = Jalalian::fromCarbon($credit->created_at)->format('Y-m-d H:i:s');
-            $title =  $jalaliDate. ' | ' . $credit->credit;
+            $jalaliDate = Jalalian::fromCarbon($credit->created_at)->format('m-d H:i');
+            $title = $jalaliDate . ' | ' . number_format($credit->credit);
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($page)
@@ -159,12 +165,23 @@ class BotCreditListPage extends TelegramPage
         $thisPage = (new PageDto())->setPage(self::class)->setId($this->id);
         $promptButton = (new PromptButton())->setPage($thisPage);
 
-        $buttonArray[++$arrayIndex] = $promptButton->setTitle(__('pages.bot_credit.increase'))->setVariableName('i')->render();
-        $buttonArray[++$arrayIndex] = $promptButton->setTitle(__('pages.bot_credit.decrease'))->setVariableName('d')->render();
+        $buttonArray[++$arrayIndex] = array_merge(
+            $promptButton->setTitle(__('pages.bot_credit.increase'))->setVariableName('i')->render(),
+            $promptButton->setTitle(__('pages.bot_credit.decrease'))->setVariableName('d')->render()
+        );
 
-        $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
-        $buttonArray[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render()];
+        $buttonArray[++$arrayIndex] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
+    }
+
+    private function navigationButton(): array
+    {
+        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+        $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
+        return [
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),
+        ];
     }
 }

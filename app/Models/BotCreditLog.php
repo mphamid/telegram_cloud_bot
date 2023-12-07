@@ -10,4 +10,8 @@ class BotCreditLog extends Model
     use HasFactory;
     protected $fillable = ['bot_id', 'credit', 'description'];
 
+    public function bot()
+    {
+        return $this->belongsTo(Bot::class);
+    }
 }

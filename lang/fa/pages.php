@@ -5,6 +5,8 @@ return [
     'edit' => 'ویرایش ',
     'next_page' => '< صفحه بعدی',
     'previous_page' => 'صفحه قبلی >',
+    'record_not_found' => '❗️ رکورد مورد نظر یافت نشد❗️',
+    'disable_future' => 'این قابلیت غیر فعال است',
     'admin_main_page' => [
         'bot_list' => 'مدیریت ربات ها',
         'server_list' => 'مدیریت سرور ها'
@@ -62,6 +64,15 @@ return [
         'prompt'=>[
             'increase' => "➕ افزایش اعتبار : لطفا میزان شارژ مورد نظر رو بر حسب واحد پولی :currency وارد کنید",
             'decrease' => "➖ کاهش اعتبار : لطفا میزان شارژ مورد نظر رو بر حسب واحد پولی :currency وارد کنید",
+        ]
+    ],
+    'bot_show_credit' => [
+        'transaction_at' => "زمان انجام تراکنش",
+        'amount' => "مبلغ شارژ",
+        'description' => "توضیحات",
+        'delete_transaction' => "حذف تراکنش",
+        'prompt' => [
+            'description' => "لطفا توضیحاتی که میخواهید برای این تراکنش ثبت کنید را وارد کنید",
         ]
     ],
     'bot_disconnect_server' => [
