@@ -10,6 +10,7 @@ use App\Telegram\Admin\BotManagement\BotConnectToServerPage;
 use App\Telegram\Admin\BotManagement\BotCreditListPage;
 use App\Telegram\Admin\BotManagement\BotDisconnectServerPage;
 use App\Telegram\Admin\BotManagement\BotListPage;
+use App\Telegram\Admin\BotManagement\BotShowCreditPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
@@ -79,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(BotConnectToServerPage::class);
         TelegramPageManager::register(BotDisconnectServerPage::class);
         TelegramPageManager::register(BotCreditListPage::class);
+        TelegramPageManager::register(BotShowCreditPage::class);
         TelegramPageManager::register(ServerListPage::class);
         TelegramPageManager::register(ServerShowPage::class);
         TelegramPageManager::register(UserManagementPage::class);
