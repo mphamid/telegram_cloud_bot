@@ -10,6 +10,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 
 class UserShowPage extends TelegramPage
@@ -30,7 +31,7 @@ class UserShowPage extends TelegramPage
 
     public function allowAccessLevel(): array
     {
-        return [AccessLevelEnum::Admin];
+        return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller, AccessLevelEnum::Client];
     }
 
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
@@ -92,8 +93,10 @@ class UserShowPage extends TelegramPage
             '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
             '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
             '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" .
-            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n" .
-            '<b>' . __('pages.user_management.connected_bots') . "</b> : \n" . (empty($userQuery->bot) ? '⛔️' : "@" . implode("\n@", $userQuery->bot->pluck('username')->toArray())) . "\n";
+            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n";
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $message .= '<b>' . __('pages.user_management.connected_bots') . "</b> : \n" . (empty($userQuery->bot) ? '⛔️' : "@" . implode("\n@", $userQuery->bot->pluck('username')->toArray())) . "\n";
+        }
         return $message;
     }
 
@@ -127,19 +130,25 @@ class UserShowPage extends TelegramPage
      */
     public function appendNavigationButtons(array $actionButtons): string|bool
     {
-        $userManagementPage = (new PageDto())->setPage(UserManagementPage::class);
-        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-            $mainMenu = (new PageDto())->setPage(AdminMainMenuPage::class);
-        } else {
-            $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
-        }
+        $mainMenu = match ($this->user->accessLevel) {
+            AccessLevelEnum::Admin => (new PageDto())->setPage(AdminMainMenuPage::class),
+            AccessLevelEnum::Reseller => (new PageDto())->setPage(ResellerMainMenuPage::class),
+            AccessLevelEnum::Client => (new PageDto())->setPage(ClientMainMenuPage::class)
+        };
 
-        $navigationButton = [
-            [
-                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render(),
-                (new ChangePageButton())->setTitle(__('pages.user_management.back_to_user_management'))->setPage($userManagementPage)->render(),
-            ],
-        ];
+        if ($this->user->accessLevel == AccessLevelEnum::Client) {
+            $navigationButton = [
+                [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()]
+            ];
+        } else {
+            $userManagementPage = (new PageDto())->setPage(UserManagementPage::class);
+            $navigationButton = [
+                [
+                    (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render(),
+                    (new ChangePageButton())->setTitle(__('pages.user_management.back_to_user_management'))->setPage($userManagementPage)->render(),
+                ],
+            ];
+        }
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
 }
