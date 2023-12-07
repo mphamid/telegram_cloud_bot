@@ -8,6 +8,7 @@ use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
@@ -32,31 +33,27 @@ class BotConnectToServerPage extends TelegramPage
     }
 
     /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|null $id
-     * @param $callbackQueryId
-     * @param $value
+     * @param RunActionRequestDto $request
      * @return bool
      * @throws TelegramSDKException
      */
-    public function selectServer(User $user, $receiverBot, ?string $id, $callbackQueryId, $value = null): bool
+    public function selectServer(RunActionRequestDto $request): bool
     {
-        $selectedServer = Server::query()->where('id', $value)->first();
+        $selectedServer = Server::query()->where('id', $request->getValue())->first();
         if (is_null($selectedServer)) {
             return false;
         }
-        $selectedBot = Bot::query()->where('username', $id)->first();
+        $selectedBot = Bot::query()->where('username', $request->getId())->first();
         if (is_null($selectedBot)) {
             return false;
         }
         $selectedBot->servers()->syncWithoutDetaching($selectedServer);
         TelegramPageManager::getPageClass((new BotConnectionPage())->callBackKey)
             ->process(
-                user: $user,
-                receiverBot: $receiverBot,
-                pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($id),
-                messageId: $receiverBot->pivot->menu_message_id);
+                user: $request->getUser(),
+                receiverBot: $request->getReceiverBot(),
+                pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($request->getId()),
+                messageId: $request->getReceiverBot()->pivot->menu_message_id);
         return false;
     }
 

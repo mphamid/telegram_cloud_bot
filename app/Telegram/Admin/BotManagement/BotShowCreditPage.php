@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
@@ -89,14 +90,14 @@ class BotShowCreditPage extends TelegramPage
         };
     }
 
-    public function delete(User $user, $receiverBot, ?string $id, $callbackQueryId, $value = null): bool
+    public function delete(RunActionRequestDto $request): bool
     {
-        $message = Telegram::bot($receiverBot->username)->sendMessage([
-            'chat_id' => $user->account_id,
+        $message = Telegram::bot($request->getReceiverBot()->username)->sendMessage([
+            'chat_id' => $request->getUser()->account_id,
             'parse_mode' => 'HTML',
             'text' => __('pages.disable_future')
         ]);
-        dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
+        dispatch(new TelegramDeleteMessageJob($request->getReceiverBot()->username, $request->getUser()->account_id, $message->get('message_id')))
             ->delay(now()->addSeconds(15))->onQueue('telegram');
         return false;
     }
@@ -106,7 +107,6 @@ class BotShowCreditPage extends TelegramPage
         $credit = BotCreditLog::query()->where('id', $this->id)->first();
         $selectedBot = $credit->bot;
         $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
-
         $message =
             '<b>' . __('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name) . "\n" .
             '<b>' . __('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n" .

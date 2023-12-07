@@ -2,6 +2,7 @@
 
 namespace App\Base;
 
+use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\User;
@@ -125,7 +126,13 @@ class TelegramPageManager
                     'last_state' => $data,
                     'menu_message_id' => $messageId
                 ]);
-                $result = $pageClass->{$methodName}($user, $receiverBot, $dto->getId(), $callbackQuery->get('id'), $dto->getValue());
+                $request = (new RunActionRequestDto())
+                    ->setUser($user)
+                    ->setReceiverBot($receiverBot)
+                    ->setId($dto->getId())
+                    ->setCallbackQueryId($callbackQuery->get('id'))
+                    ->setValue($dto->getValue());
+                $result = $pageClass->{$methodName}($request);
                 if ($result) {
                     $pageClass->process(
                         user: $user,

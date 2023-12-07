@@ -9,10 +9,10 @@
         "guzzlehttp/guzzle": "^7.2",
         "irazasyed/telegram-bot-sdk": "^3.13",
         "laravel/framework": "^10.10",
-        "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
         "morilog/jalali": "^3.4",
-        "mphamid/service-repository": "^1.0"
+        "mphamid/service-repository": "^1.0",
+        "simplesoftwareio/simple-qrcode": "^4.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
