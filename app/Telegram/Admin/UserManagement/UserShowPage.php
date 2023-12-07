@@ -92,7 +92,8 @@ class UserShowPage extends TelegramPage
             '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
             '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
             '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" .
-            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n";
+            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n" .
+            '<b>' . __('pages.user_management.connected_bots') . "</b> : \n" . (empty($userQuery->bot) ? '⛔️' : "@" . implode("\n@", $userQuery->bot->pluck('username')->toArray())) . "\n";
         return $message;
     }
 

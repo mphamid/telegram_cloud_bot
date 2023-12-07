@@ -120,6 +120,7 @@ return [
         'user_not_found' => 'کاربر مورد نظر یافت نشد',
         'user_payments' => '🧾 مدیریت پرداخت ها',
         'user_wallet_manager' => '💰 مدیرت شارژ ها',
+        'connected_bots' => 'ربات های متصل',
         'field' => [
             'account_id' => 'شناسه اکانت',
             'username' => 'نام کاربری',
