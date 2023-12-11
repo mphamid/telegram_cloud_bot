@@ -77,8 +77,6 @@ class TelegramUpdateListener
         /** @var Collection $allEntities */
         $allEntities = $telegramUpdateEvent->update->getMessage()->get('entities');
         if (!is_null($allEntities) && $allEntities->first()->type == 'bot_command') {
-            Log::debug('received new Entities', $telegramUpdateEvent->update->getMessage()->toArray());
-
             TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $firstPageDto->toCallbackData());
 
             return;

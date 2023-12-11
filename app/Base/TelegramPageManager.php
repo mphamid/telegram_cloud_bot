@@ -7,6 +7,7 @@ use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\CallbackQuery;
@@ -46,7 +47,6 @@ class TelegramPageManager
      */
     public static function parseCallbackData(string $callbackData): array
     {
-//        Log::debug('Callback from telegram '.$callbackData);
         $dataArray = explode('|', $callbackData);
         $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
         unset($dataArray[0]);
@@ -79,14 +79,19 @@ class TelegramPageManager
             return;
         }
         if(!in_array($user->accessLevel ,$pageClass->allowAccessLevel())){
+            Log::critical('Access Denied : '.$user->accessLevel->value.' : '.class_basename($pageClass));
             $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
-                'text' => __('telegram.access_denied').$user->accessLevel->value.' - '.class_basename($pageClass)
+                'text' => __('telegram.access_denied')
             ]);
             dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
                 ->delay(now()->addSeconds(15))->onQueue('telegram');
             return;
         }
+        $user->bot()->syncWithPivotValues($receiverBot->id, [
+            'last_state' => $data,
+            'menu_message_id' => $messageId
+        ]);
         switch ($callbackTypeEnum->value) {
             case CallbackTypeEnum::PromptQuestion->value:
                 $params = [

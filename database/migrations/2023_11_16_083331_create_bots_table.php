@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('token',250);
             $table->float('credit', 20, 2)->default(0);
             $table->float('fee_percentage', 4, 2)->default(0);
+            $table->text('welcome_message');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

@@ -29,6 +29,7 @@ class ServerShowPage extends TelegramPage
     {
         $this->variableMessage = [
             'n' => __('pages.server_show.prompt.name'),
+            'st' => __('pages.server_show.prompt.show_title'),
             'ip' => __('pages.server_show.prompt.ip_address'),
             'po' => __('pages.server_show.prompt.port'),
             'u' => __('pages.server_show.prompt.username'),
@@ -66,6 +67,7 @@ class ServerShowPage extends TelegramPage
         }
         $variables = [
             'n' => 'name',
+            'st' => 'show_title',
             'ip' => 'ip_address',
             'po' => 'port',
             'u' => 'username',
@@ -95,6 +97,7 @@ class ServerShowPage extends TelegramPage
     {
         $validateRule = [
             'name' => 'min:3',
+            'show_title' => 'min:3',
             'ip_address' => 'ip',
             'port' => 'int',
             'username' => 'min:3',
@@ -160,6 +163,7 @@ class ServerShowPage extends TelegramPage
 
             $message =
                 '<b>' . __('pages.server_show.name') . '</b> : ' . (empty($this->selectedServer->name) ? '⛔️' : $this->selectedServer->name) . "\n" .
+                '<b>' . __('pages.server_show.show_title') . '</b> : ' . (empty($this->selectedServer->show_title) ? '⛔️' : $this->selectedServer->show_title) . "\n" .
                 '<b>' . __('pages.server_show.ip_address') . '</b> : ' . (empty($this->selectedServer->ip_address) ? '⛔️' : $this->selectedServer->ip_address) . "\n" .
                 '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
@@ -195,6 +199,8 @@ class ServerShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.username'))->setVariableName('u')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.password'))->setVariableName('ps')->render()
                 ),
+                $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render(),
+
                 $booleanButton->setTitle(__('pages.edit') . __('pages.server_show.status'))
                     ->setVariableName('a')
                     ->setVariableValue($this->selectedServer->is_active)->render(),

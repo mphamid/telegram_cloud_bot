@@ -9,7 +9,7 @@ class Server extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'ip_address', 'port', 'username', 'password', 'panel', 'is_active'];
+    protected $fillable = ['name', 'show_title', 'ip_address', 'port', 'username', 'password', 'panel', 'is_active'];
 
     public function bots()
     {

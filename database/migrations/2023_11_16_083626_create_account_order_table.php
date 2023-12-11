@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('account_orders', function (Blueprint $table) {
+        Schema::create('account_order', function (Blueprint $table) {
             $table->foreignUlid('account_id');
             $table->foreignUlid('order_id');
         });
-        Schema::table('account_orders', function (Blueprint $table) {
+        Schema::table('account_order', function (Blueprint $table) {
             $table->foreign('account_id')->references('id')->on('accounts');
             $table->foreign('order_id')->references('id')->on('orders');
         });
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('account_orders');
+        Schema::dropIfExists('account_order');
     }
 };

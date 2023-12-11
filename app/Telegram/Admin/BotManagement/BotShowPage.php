@@ -130,6 +130,7 @@ class BotShowPage extends TelegramPage
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
             $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
+            $botWelcomePage = (new PageDto())->setPage(BotWelcomeMessagePage::class)->setId($this->id);
 
             if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
                 $actionButtons = [
@@ -143,6 +144,7 @@ class BotShowPage extends TelegramPage
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
                     ),
                     $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.fee_percentage'))->setVariableName('f')->render(),
+                    [(new ChangePageButton())->setTitle(__('pages.bot_show.change_welcome_message'))->setPage($botWelcomePage)->render()],
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render()]
                 ];
                 $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];

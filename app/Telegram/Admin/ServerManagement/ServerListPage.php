@@ -34,6 +34,8 @@ class ServerListPage extends TelegramPage
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
+        $this->user = $user;
+        $this->receiverBot = $receiverBot;
         return match ($variableName) {
             'add_new_server' => $this->addNewServer($value),
             default => false

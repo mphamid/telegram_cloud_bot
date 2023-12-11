@@ -12,12 +12,14 @@ use App\Telegram\Admin\BotManagement\BotDisconnectServerPage;
 use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\BotManagement\BotShowCreditPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
+use App\Telegram\Admin\BotManagement\BotWelcomeMessagePage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\ServerManagement\ServerShowPage;
 use App\Telegram\Admin\UserManagement\SearchUserPage;
 use App\Telegram\Admin\UserManagement\UserManagementPage;
 use App\Telegram\Admin\UserManagement\UserPaymentPage;
 use App\Telegram\Admin\UserManagement\UserShowPage;
+use App\Telegram\Client\Buy\ConfirmBuyAccountPage;
 use App\Telegram\Client\Buy\SelectServerPage;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
@@ -76,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(AdminMainMenuPage::class);
         TelegramPageManager::register(BotListPage::class);
         TelegramPageManager::register(BotShowPage::class);
+        TelegramPageManager::register(BotWelcomeMessagePage::class);
         TelegramPageManager::register(BotConnectionPage::class);
         TelegramPageManager::register(BotConnectToServerPage::class);
         TelegramPageManager::register(BotDisconnectServerPage::class);
@@ -91,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
         // Client Pages
         TelegramPageManager::register(ClientMainMenuPage::class);
         TelegramPageManager::register(SelectServerPage::class);
+        TelegramPageManager::register(ConfirmBuyAccountPage::class);
         TelegramPageManager::register(UserWalletPage::class);
 
         // Reseller Pages

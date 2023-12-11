@@ -1,4 +1,7 @@
 <?php
+
+use App\Enums\OrderStatusEnum;
+
 return [
     'exception_message' => 'خطایی در عملکر سرویس پیش آمده لطفا با پشتیبانی تماس بگیرید',
     'cancel_button' => '❗️ انصراف',
@@ -15,4 +18,10 @@ return [
     'change_parameter_error_alert' => '❌ خطایی در زمان اعمال تغییرات رخ داد',
     'please_register_page' => '❌ خطایی در ثبت صفحه اتفاق افتاده است ، لطفا با پشتیبانی تماس بگیرید',
     'access_denied' => 'متاسفانه شما دسترسی به انجام این عملیات ندارید در صورت تکرار لطفا دستور /start را اجرا کنید',
+    'order_status' => [
+        OrderStatusEnum::Pending->value => 'در انتظار تایید',
+        OrderStatusEnum::ServerUnavaileble->value => 'در انتظار برقراری ارتباط با سرور',
+        OrderStatusEnum::InsufficientBalance->value => 'در انتظار تامین اعتبار',
+        OrderStatusEnum::Paid->value => 'پرداخت شده',
+    ]
 ];

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('servers', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('name',255);
+            $table->string('show_title',255);
             $table->ipAddress();
             $table->unsignedSmallInteger('port');
             $table->string('username',255);
