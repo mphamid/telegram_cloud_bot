@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Base\TelegramPageManager;
 use App\Models\Bot;
+use App\Services\Account\AccountRepository;
+use App\Services\Account\AccountService;
+use App\Services\Wallet\WalletRepository;
+use App\Services\Wallet\WalletService;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Admin\BotManagement\BotConnectionPage;
 use App\Telegram\Admin\BotManagement\BotConnectToServerPage;
@@ -36,7 +40,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(AccountRepository::class, AccountService::class);
+        $this->app->singleton(WalletRepository::class, WalletService::class);
     }
 
     /**

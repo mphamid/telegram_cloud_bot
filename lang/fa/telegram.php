@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\OrderStatusEnum;
+use App\Enums\ServerSelectionType;
 
 return [
     'exception_message' => 'خطایی در عملکر سرویس پیش آمده لطفا با پشتیبانی تماس بگیرید',
@@ -23,5 +24,9 @@ return [
         OrderStatusEnum::ServerUnavaileble->value => 'در انتظار برقراری ارتباط با سرور',
         OrderStatusEnum::InsufficientBalance->value => 'در انتظار تامین اعتبار',
         OrderStatusEnum::Paid->value => 'پرداخت شده',
+    ],
+    'server_selection_type'=>[
+        ServerSelectionType::Manual->value=>'انتخاب توسط کاربر',
+        ServerSelectionType::RoundRobin->value=>'انتخاب چرخشی(در صورت وجود چند سرور)',
     ]
 ];

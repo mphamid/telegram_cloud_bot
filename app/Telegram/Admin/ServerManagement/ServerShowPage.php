@@ -201,7 +201,7 @@ class ServerShowPage extends TelegramPage
                 ),
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render(),
 
-                $booleanButton->setTitle(__('pages.edit') . __('pages.server_show.status'))
+                $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))
                     ->setVariableName('a')
                     ->setVariableValue($this->selectedServer->is_active)->render(),
             ];

@@ -12,6 +12,8 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Order;
+use App\Services\Account\AccountRepository;
+use App\Services\Wallet\WalletRepository;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -21,6 +23,15 @@ class ConfirmBuyAccountPage extends TelegramPage
 {
     public string $callBackKey = 'CBA';
     private bool $insufficientBalance = false;
+    private ?string $createPrice = null;
+
+    public function getCreatePrice($receiverBot)
+    {
+        if (empty($this->createPrice)) {
+            $this->createPrice = config('telegram.create_price');
+        }
+        return $this->createPrice;
+    }
 
     /**
      * @return array
@@ -48,6 +59,10 @@ class ConfirmBuyAccountPage extends TelegramPage
      */
     public function completeOrder(RunActionRequestDto $requestDto): bool
     {
+        $accountService = resolve(AccountRepository::class);
+        $walletService = resolve(WalletRepository::class);
+        $accountService->createAccount($requestDto->getId());
+        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
         // TODO : call account services
         // 1. call account service
         //  if account successfully created
@@ -110,14 +125,13 @@ class ConfirmBuyAccountPage extends TelegramPage
             ->where('currency', config('telegram.bot_credit_currency'))
             ->first();
         $totalBalance = $wallet?->balance - $wallet?->blocked_balance;
-        $createPrice = config('telegram.create_price');
         $message =
             __('client_pages.confirm_buy_account.order_not_finished') . "\n" .
             __('client_pages.confirm_buy_account.selected_server') . ' : ' . $order->server->show_title . "\n" .
             __('client_pages.confirm_buy_account.your_credit') . ' : ' . number_format($totalBalance) . " تومان\n" .
-            __('client_pages.confirm_buy_account.get_account_price') . ' : ' . number_format($createPrice) . " تومان\n" .
+            __('client_pages.confirm_buy_account.get_account_price') . ' : ' . number_format($this->getCreatePrice($this->receiverBot)) . " تومان\n" .
             __('client_pages.confirm_buy_account.status') . ' : ' . $order->status->title() . " \n";
-        if ($totalBalance < $createPrice) {
+        if ($totalBalance < $this->getCreatePrice($this->receiverBot)) {
             $this->insufficientBalance = true;
             $message .= __('client_pages.confirm_buy_account.need_to_charge') . "\n";
         }

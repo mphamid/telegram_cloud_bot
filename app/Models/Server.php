@@ -15,4 +15,9 @@ class Server extends Model
     {
         return $this->belongsToMany(Bot::class);
     }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

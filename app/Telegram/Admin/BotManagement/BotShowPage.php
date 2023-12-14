@@ -3,10 +3,13 @@
 namespace App\Telegram\Admin\BotManagement;
 
 use App\Base\TelegramPage;
+use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\RunActionRequestDto;
+use App\Enums\ServerSelectionType;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
@@ -109,6 +112,7 @@ class BotShowPage extends TelegramPage
             $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
             $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
             $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.server_selection_type') . "</b> : " . $selectedBot->server_selection->title() . "\n";
             $message .= '<b>' . __('pages.bot_show.credit') . "</b> : " . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
             $message .= '<b>' . __('pages.bot_show.fee_percentage') . "</b> : " . $selectedBot->fee_percentage . " %\n";
         }
@@ -128,6 +132,7 @@ class BotShowPage extends TelegramPage
             $botShowPage = (new PageDto())->setPage(self::class)->setId($this->id);
             $promptButton = (new PromptButton())->setPage($botShowPage);
             $booleanButton = (new BooleanButton())->setPage($botShowPage);
+            $doActionButton = (new ActionButton())->setPage($botShowPage);
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
             $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
             $botWelcomePage = (new PageDto())->setPage(BotWelcomeMessagePage::class)->setId($this->id);
@@ -139,11 +144,15 @@ class BotShowPage extends TelegramPage
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.name'))->setVariableName('n')->render()
                     ),
                     array_merge(
-                        $booleanButton->setTitle(__('pages.edit') . __('pages.bot_show.status'))->setVariableName('a')
+                        $booleanButton->setTitle(__('pages.change') . __('pages.bot_show.status'))->setVariableName('a')
                             ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
                     ),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.fee_percentage'))->setVariableName('f')->render(),
+                    array_merge(
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.fee_percentage'))->setVariableName('f')->render(),
+                        $doActionButton->setTitle(__('pages.change') . __('pages.bot_show.server_selection_type'))->setActionName('sst')
+                            ->setValue($this->selectedBot->server_selection->next()->value)->render(),
+                    ),
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.change_welcome_message'))->setPage($botWelcomePage)->render()],
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render()]
                 ];
@@ -155,6 +164,19 @@ class BotShowPage extends TelegramPage
         return $this->appendNavigationButtons($actionButtons);
     }
 
+    public function getActionMethodName(string $getActionName): string
+    {
+        return match ($getActionName) {
+            'sst' => 'setSelectType'
+        };
+    }
+
+    public function setSelectType(RunActionRequestDto $requestDto): bool
+    {
+        $bot = Bot::query()->where('username', $requestDto->getId())->first();
+        $bot->server_selection = ServerSelectionType::from($requestDto->getValue());
+        return $bot->save();
+    }
     /**
      * @inheritDoc
      */

@@ -3,6 +3,7 @@ return [
     'back_to_main_menu' => '⏩ منوی اصلی',
     'select_server'=>'انتخاب سرور',
     'edit' => 'ویرایش ',
+    'change' => 'تغییر ',
     'next_page' => '< صفحه بعدی',
     'previous_page' => 'صفحه قبلی >',
     'record_not_found' => '❗️ رکورد مورد نظر یافت نشد❗️',
@@ -19,6 +20,7 @@ return [
     'bot_show' => [
         'number_of_user' => "تعداد کاربران متصل به ربات",
         'connected_server' => "سرور های متصل",
+        'server_selection_type' => "نوع انتخاب سرور",
         'credit' => "موجودی اعتبار",
         'fee_percentage' => "کارمزد درآمد ربات",
         'admin_list' => "لیست مدیران ربات",

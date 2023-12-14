@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ServerSelectionType;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,8 +20,10 @@ class Bot extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'username', 'token', 'credit', 'fee_percentage', 'welcome_message', 'is_active'];
-
+    protected $fillable = ['name', 'username', 'token', 'credit', 'fee_percentage', 'welcome_message', 'server_selection', 'is_active'];
+    protected $casts = [
+        'server_selection' => ServerSelectionType::class
+    ];
     public function users()
     {
         return $this->belongsToMany(User::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
@@ -44,5 +47,10 @@ class Bot extends Model
     public function credits()
     {
         return $this->hasMany(BotCreditLog::class);
+    }
+
+    public function account()
+    {
+        return $this->hasMany(Account::class);
     }
 }

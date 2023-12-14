@@ -10,11 +10,15 @@ use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
+use App\Enums\ServerSelectionType;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
+use App\Models\Bot;
 use App\Models\Order;
 use App\Models\Server;
+use App\Models\User;
 use App\Telegram\Client\ClientMainMenuPage;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class SelectServerPage extends TelegramPage
@@ -26,6 +30,53 @@ class SelectServerPage extends TelegramPage
         return [AccessLevelEnum::Client,AccessLevelEnum::Reseller];
     }
 
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    {
+        if ($receiverBot->server_selection == ServerSelectionType::RoundRobin) {
+            $nextServer = $this->selectNextServer($receiverBot);
+            Log::debug('next server', [$nextServer]);
+            if (is_null($nextServer)) {
+                $message = Telegram::bot($receiverBot->username)->sendMessage([
+                    'chat_id' => $user->account_id,
+                    'parse_mode' => 'HTML',
+                    'text' => __('client_pages.select_server.unavailable_server')
+                ]);
+                dispatch(new TelegramDeleteMessageJob(
+                    $receiverBot->username,
+                    $user->account_id,
+                    $message->get('message_id')
+                ))->delay(now()->addSeconds(15))->onQueue('telegram');
+                return;
+            }
+            $requestDto = (new RunActionRequestDto())->setReceiverBot($receiverBot)
+                ->setUser($user)
+                ->setValue($nextServer->id)
+                ->setId($pageDto->getId());
+            $this->storeOrder($requestDto);
+            return;
+        } else {
+            parent::process($user, $receiverBot, $pageDto, $messageId);
+        }
+    }
+
+    /**
+     * @param Bot $receiverBot
+     * @return ?Server
+     */
+    public function selectNextServer(Bot $receiverBot): ?Server
+    {
+        $serverQuery = $receiverBot->servers()->where('is_active', true)->orderBy('id');
+        if ($serverQuery->count() == 1) {
+            return $serverQuery->first();
+        }
+        $latestOrder = Order::query()->whereIn('server_id', $serverQuery->get()->pluck('id'))->latest()->first();
+        $nextSever = (clone $serverQuery)->where('id', '>', $latestOrder->server_id)->first();
+        return is_null($nextSever) ? $serverQuery->first() : $nextSever;
+    }
+
+    /**
+     * @return string
+     */
     protected function replyMessage(): string
     {
         $serverCount = $this->receiverBot->servers()->where('is_active', true)->count();
@@ -45,12 +96,12 @@ class SelectServerPage extends TelegramPage
         $botButton = [];
         /** @var Server $server */
         foreach ($allServer as $index => $server) {
-            $botButton[$arrayIndex] = (new ActionButton())
+            $botButton[$arrayIndex][] = (new ActionButton())
                 ->setTitle($server->show_title)
                 ->setPage($this->pageDto)
                 ->setActionName('so')
                 ->setValue($server->id)
-                ->render();
+                ->render()[0];
             if (fmod($index + 1, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
