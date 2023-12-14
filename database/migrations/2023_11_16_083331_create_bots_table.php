@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ServerSelectionType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -19,6 +20,7 @@ return new class extends Migration
             $table->float('credit', 20, 2)->default(0);
             $table->float('fee_percentage', 4, 2)->default(0);
             $table->text('welcome_message');
+            $table->string('server_selection')->default(ServerSelectionType::Manual->value);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
