@@ -2,13 +2,15 @@
 
 namespace App\Services\Wallet;
 
+use App\Models\Bot;
+
 class WalletService implements WalletRepository
 {
 
     /**
      * @inheritDoc
      */
-    public function decreaseBotCredit(string $botId, string $amount): bool
+    public function decreaseBotCredit(Bot $bot, string $amount): bool
     {
         // TODO: Implement decreaseBotCredit() method.
         return true;
@@ -17,7 +19,7 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function increaseBotCredit(string $botId, string $amount): bool
+    public function increaseBotCredit(Bot $bot, string $amount): bool
     {
         // TODO: Implement increaseBotCredit() method.
         return true;
@@ -26,16 +28,17 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function decreaseUserWallet(string $userId, string $amount): bool
+    public function decreaseUserWallet(Bot $bot,string $userId, string $amount): bool
     {
         // TODO: Implement decreaseUserWallet() method.
+        // TODO: calculate bot profit
         return true;
     }
 
     /**
      * @inheritDoc
      */
-    public function increaseUserWallet(string $userId, string $amount): bool
+    public function increaseUserWallet(Bot $bot,string $userId, string $amount): bool
     {
         // TODO: Implement increaseUserWallet() method.
         return true;

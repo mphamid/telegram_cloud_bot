@@ -31,7 +31,9 @@ class BotShowPage extends TelegramPage
             'n' => __('pages.bot_show.prompt.name'),
             'u' => __('pages.bot_show.prompt.username'),
             't' => __('pages.bot_show.prompt.token'),
-            'f' => __('pages.bot_show.prompt.fee_percentage'),
+            'f' => __('pages.bot_show.prompt.create_fee'),
+            'cf' => __('pages.bot_show.prompt.charge_fee'),
+            'cp' => __('pages.bot_show.prompt.create_price'),
         ];
     }
 
@@ -114,7 +116,9 @@ class BotShowPage extends TelegramPage
             $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
             $message .= '<b>' . __('pages.bot_show.server_selection_type') . "</b> : " . $selectedBot->server_selection->title() . "\n";
             $message .= '<b>' . __('pages.bot_show.credit') . "</b> : " . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
-            $message .= '<b>' . __('pages.bot_show.fee_percentage') . "</b> : " . $selectedBot->fee_percentage . " %\n";
+            $message .= '<b>' . __('pages.bot_show.create_fee') . "</b> : " . $selectedBot->create_fee . " %\n";
+            $message .= '<b>' . __('pages.bot_show.charge_fee') . "</b> : " . $selectedBot->charge_fee . " %\n";
+            $message .= '<b>' . __('pages.bot_show.create_price') . "</b> : " . number_format($selectedBot->create_price) . ' ' . $creditCurrency . " \n";
         }
         return $message;
     }
@@ -144,19 +148,25 @@ class BotShowPage extends TelegramPage
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.name'))->setVariableName('n')->render()
                     ),
                     array_merge(
-                        $booleanButton->setTitle(__('pages.change') . __('pages.bot_show.status'))->setVariableName('a')
-                            ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render(),
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.create_price'))->setVariableName('cp')->render(),
                         $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.token'))->setVariableName('t')->render()
                     ),
                     array_merge(
-                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.fee_percentage'))->setVariableName('f')->render(),
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.create_fee'))->setVariableName('f')->render(),
+                        $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.charge_fee'))->setVariableName('cf')->render(),
+                    ),
+                    array_merge(
                         $doActionButton->setTitle(__('pages.change') . __('pages.bot_show.server_selection_type'))->setActionName('sst')
                             ->setValue($this->selectedBot->server_selection->next()->value)->render(),
+                        $booleanButton->setTitle(__('pages.change') . __('pages.bot_show.status'))->setVariableName('a')
+                            ->forceHideValue()->setVariableValue($this->selectedBot->is_active)->render()
                     ),
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.change_welcome_message'))->setPage($botWelcomePage)->render()],
-                    [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render()]
                 ];
-                $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()];
+                $actionButtons[] = [
+                    (new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render(),
+                    (new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()
+                ];
             } else {
                 $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render();
             }
@@ -190,7 +200,7 @@ class BotShowPage extends TelegramPage
         if ($this->selectedBot->id == $receiverBot->id && $variableName != 'n') {
             return $this->SameBotError($receiverBot, $user);
         }
-        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'fee_percentage'];
+        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'create_fee', 'cf' => 'charge_fee', 'cp' => 'create_price'];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
                 $value = boolval($value);

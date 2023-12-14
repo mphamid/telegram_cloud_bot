@@ -18,7 +18,9 @@ return new class extends Migration
             $table->string('username',250);
             $table->string('token',250);
             $table->float('credit', 20, 2)->default(0);
-            $table->float('fee_percentage', 4, 2)->default(0);
+            $table->float('create_fee', 4, 2)->default(0);
+            $table->float('charge_fee', 4, 2)->default(0);
+            $table->float('create_price', 20, 2)->default(0);
             $table->text('welcome_message');
             $table->string('server_selection')->default(ServerSelectionType::Manual->value);
             $table->boolean('is_active')->default(true);

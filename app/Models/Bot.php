@@ -13,14 +13,16 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $token
  * @property bool|integer $is_active
  * @property float $credit
- * @property float $fee_percentage
+ * @property float $create_fee
+ * @property float $charge_fee
+ * @property float $create_price
  * @property string $welcome_message
  */
 class Bot extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'username', 'token', 'credit', 'fee_percentage', 'welcome_message', 'server_selection', 'is_active'];
+    protected $fillable = ['name', 'username', 'token', 'credit', 'create_fee', 'charge_fee', 'create_price', 'welcome_message', 'server_selection', 'is_active'];
     protected $casts = [
         'server_selection' => ServerSelectionType::class
     ];

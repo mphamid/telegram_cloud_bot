@@ -62,7 +62,6 @@ class ConfirmBuyAccountPage extends TelegramPage
         $accountService = resolve(AccountRepository::class);
         $walletService = resolve(WalletRepository::class);
         $accountService->createAccount($requestDto->getId());
-        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
         // TODO : call account services
         // 1. call account service
         //  if account successfully created

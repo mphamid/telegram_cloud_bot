@@ -22,10 +22,15 @@ class AccountService implements AccountRepository
             'link' => 'this is a mock data'
         ]);
         $order->account()->attach($account);
+//        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
 
         return $order->save();
     }
 
+    public function getCreatePrice($botId)
+    {
+
+    }
     /**
      * @param string $orderId
      * @return Order
