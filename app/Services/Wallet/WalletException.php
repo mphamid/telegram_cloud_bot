@@ -7,10 +7,10 @@ use mphamid\ServiceRepository\ServiceException;
 
 class WalletException extends ServiceException
 {
-    public const NEW_ERROR = 'new_error';
+    public const EMPTY_CREDIT_AMOUNT = 'empty_credit_amount';
 
     public function configureExceptions()
     {
-        $this->addException(self::NEW_ERROR, Response::HTTP_BAD_REQUEST, 'this is a test exception');
+        $this->addException(self::EMPTY_CREDIT_AMOUNT, Response::HTTP_BAD_REQUEST, 'empty credit amount');
     }
 }

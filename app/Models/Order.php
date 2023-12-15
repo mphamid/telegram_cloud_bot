@@ -30,6 +30,11 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function bot()
+    {
+        return $this->belongsTo(Bot::class);
+    }
+
     public function account()
     {
         return $this->belongsToMany(Account::class);

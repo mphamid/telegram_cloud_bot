@@ -23,6 +23,8 @@ use App\Telegram\Admin\UserManagement\SearchUserPage;
 use App\Telegram\Admin\UserManagement\UserManagementPage;
 use App\Telegram\Admin\UserManagement\UserPaymentPage;
 use App\Telegram\Admin\UserManagement\UserShowPage;
+use App\Telegram\Client\Account\AccountListPage;
+use App\Telegram\Client\Account\AccountShowPage;
 use App\Telegram\Client\Buy\ConfirmBuyAccountPage;
 use App\Telegram\Client\Buy\SelectServerPage;
 use App\Telegram\Client\ClientMainMenuPage;
@@ -101,6 +103,8 @@ class AppServiceProvider extends ServiceProvider
         TelegramPageManager::register(SelectServerPage::class);
         TelegramPageManager::register(ConfirmBuyAccountPage::class);
         TelegramPageManager::register(UserWalletPage::class);
+        TelegramPageManager::register(AccountListPage::class);
+        TelegramPageManager::register(AccountShowPage::class);
 
         // Reseller Pages
         TelegramPageManager::register(ResellerMainMenuPage::class);

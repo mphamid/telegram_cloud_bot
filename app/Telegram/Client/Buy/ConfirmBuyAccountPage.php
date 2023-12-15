@@ -9,11 +9,12 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
+use App\Enums\OrderStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
+use App\Models\Bot;
 use App\Models\Order;
 use App\Services\Account\AccountRepository;
-use App\Services\Wallet\WalletRepository;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -25,10 +26,10 @@ class ConfirmBuyAccountPage extends TelegramPage
     private bool $insufficientBalance = false;
     private ?string $createPrice = null;
 
-    public function getCreatePrice($receiverBot)
+    public function getCreatePrice(Bot $receiverBot)
     {
         if (empty($this->createPrice)) {
-            $this->createPrice = config('telegram.create_price');
+            $this->createPrice = $receiverBot->create_price;
         }
         return $this->createPrice;
     }
@@ -60,17 +61,8 @@ class ConfirmBuyAccountPage extends TelegramPage
     public function completeOrder(RunActionRequestDto $requestDto): bool
     {
         $accountService = resolve(AccountRepository::class);
-        $walletService = resolve(WalletRepository::class);
         $accountService->createAccount($requestDto->getId());
-        // TODO : call account services
-        // 1. call account service
-        //  if account successfully created
-        //      decrease user wallet
-        //      increase admin wallet
-        //      decrease bot credit
-        //      increase service profit
-        //  else
-        //      set server unavaileble status to order
+        // TODO : move to account detail show
         return true;
     }
 
@@ -85,6 +77,7 @@ class ConfirmBuyAccountPage extends TelegramPage
             ->whereDoesntHave('account')
             ->where('user_id', $requestDto->getUser()->id)
             ->where('bot_id', $requestDto->getReceiverBot()->id)
+            ->where('status', '!=', OrderStatusEnum::Paid->value)
             ->where('id', $requestDto->getId())->first();
         if (is_null($order)) {
             $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([

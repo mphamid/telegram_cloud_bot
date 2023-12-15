@@ -3,7 +3,9 @@
 namespace App\Services\Wallet;
 
 
+use App\Enums\SpentCreditTypeEnum;
 use App\Models\Bot;
+use App\Models\User;
 
 interface WalletRepository
 {
@@ -25,10 +27,13 @@ interface WalletRepository
 
     /**
      * @param Bot $bot
-     * @param string $amount
+     * @param User $user
+     * @param string $serverId
+     * @param SpentCreditTypeEnum $typeEnum
+     * @param string|null $amount
      * @return bool
      */
-    public function decreaseBotCredit(Bot $bot, string $amount): bool;
+    public function decreaseBotCredit(Bot $bot, User $user, string $serverId, SpentCreditTypeEnum $typeEnum, ?string $amount = null): bool;
 
     /**
      * @param Bot $bot
