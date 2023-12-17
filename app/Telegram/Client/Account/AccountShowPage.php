@@ -10,7 +10,7 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
 use App\Telegram\Client\ClientMainMenuPage;
-use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Facades\File;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Telegram\Bot\FileUpload\InputFile;
@@ -38,23 +38,30 @@ class AccountShowPage extends TelegramPage
     public function getQrCode(RunActionRequestDto $requestDto)
     {
         $account = Account::query()->where('id', $requestDto->getId())->first();
-        $filePath = storage_path('app/account/' . Carbon::now()->format('Ymd') . '/' );
-        if (!File::exists( $filePath)) {
+        $filePath = storage_path('app/account/' . $account->created_at->format('Ymd') . '/' );
+        if (!File::exists($filePath)) {
             File::makeDirectory($filePath, 0755, true);
         }
         $filePath .= $account->id . '.png';
-        QrCode::format('png')->size(300)
-            ->generate($account->link, $filePath);
-        /*Telegram::bot($requestDto->getReceiverBot()->username)->deleteMessage([
-            'chat_id' => $requestDto->getUser()->account_id,
-            'message_id' => $requestDto->getReceiverBot()->pivot->menu_message_id
-        ]);*/
+        if(!File::exists($filePath)){
+            QrCode::format('png')->size(300)
+                ->generate($account->link, $filePath);
+        }
+        try{
+            Telegram::bot($requestDto->getReceiverBot()->username)->deleteMessage([
+                'chat_id' => $requestDto->getUser()->account_id,
+                'message_id' => $requestDto->getReceiverBot()->pivot->menu_message_id
+            ]);
+        }catch (Exception $exception){
+
+        }
         Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
             'chat_id' => $requestDto->getUser()->account_id,
             'photo' => (new InputFile($filePath)),
             'caption' => $account->link,
             'protect_content' => true,
         ]);
+        return true;
     }
 
     /**

@@ -35,7 +35,9 @@ class ServerShowPage extends TelegramPage
             'u' => __('pages.server_show.prompt.username'),
             'ps' => __('pages.server_show.prompt.password'),
             'pa' => __('pages.server_show.prompt.panel'),
-            'c' => __('pages.server_show.prompt.connect_to_admin')
+            'c' => __('pages.server_show.prompt.connect_to_admin'),
+            'pc' => __('pages.server_show.prompt.payment_cycle'),
+            'pp' => __('pages.server_show.prompt.payment_price')
         ];
     }
 
@@ -74,7 +76,9 @@ class ServerShowPage extends TelegramPage
             'ps' => 'password',
             'pa' => 'panel',
             'a' => 'is_active',
-            'c' => 'connect_to_admin'
+            'c' => 'connect_to_admin',
+            'pc' => 'payment_cycle',
+            'pp' => 'payment_price'
         ];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
@@ -104,6 +108,8 @@ class ServerShowPage extends TelegramPage
             'password' => 'min:3',
             'panel' => 'in:sanaei,alireza,normal',
             'is_active' => 'bool',
+            'payment_cycle' => 'integer|min:512|max:10240',
+            'payment_price' => 'integer',
         ];
         $validator = Validator::make([$fieldName => $value], [
             array_filter($validateRule, function ($k) use ($fieldName) {
@@ -169,7 +175,9 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : $this->selectedServer->password) . "\n" .
-                '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
+                '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n" .
+                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : $this->selectedServer->payment_cycle . ' MB (' . $this->convertToGig($this->selectedServer->payment_cycle) . ' GB)') . "\n" .
+                '<b>' . __('pages.server_show.payment_price') . '</b> : ' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . "تومان \n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
                 $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
                     (empty($connectedBotUsername) ? '⛔️' : "\n@" . implode("\n@", $connectedBotUsername));
@@ -199,11 +207,16 @@ class ServerShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.username'))->setVariableName('u')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.password'))->setVariableName('ps')->render()
                 ),
-                $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render(),
+                array_merge(
+                    $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))->setVariableName('a')
+                        ->setVariableValue($this->selectedServer->is_active)->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render()
+                ),
 
-                $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))
-                    ->setVariableName('a')
-                    ->setVariableValue($this->selectedServer->is_active)->render(),
+                array_merge(
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()
+                ),
             ];
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);
@@ -237,6 +250,11 @@ class ServerShowPage extends TelegramPage
 
     private function connectToBot(User $user, $receiverBot, Server $selectedServer, ?string $value)
     {
+    }
+
+    private function convertToGig(int $payment_cycle): int
+    {
+        return $payment_cycle / 1024;
     }
 
 }

@@ -38,6 +38,7 @@ class AccountListPage extends TelegramPage
     protected function keyboard()
     {
         $accounts = Account::query()
+            ->with('server')
             ->where('bot_id', $this->receiverBot->id)
             ->where('user_id', $this->user->id)
             ->orderBy('id', 'DESC')
@@ -51,7 +52,7 @@ class AccountListPage extends TelegramPage
             $page->setId($account->id);
 
             $jalaliDate = Jalalian::fromCarbon($account->created_at)->format('m-d H:i');
-            $title = $jalaliDate;
+            $title = $account->server->show_title;
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($page)

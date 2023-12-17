@@ -16,6 +16,9 @@ return new class extends Migration {
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
             $table->text('link');
+            $table->mediumInteger('payment_cycle');
+            $table->mediumInteger('paid_bandwidth');
+            $table->mediumInteger('unpaid_bandwidth');
             $table->timestamps();
         });
         Schema::table('accounts', function (Blueprint $table) {

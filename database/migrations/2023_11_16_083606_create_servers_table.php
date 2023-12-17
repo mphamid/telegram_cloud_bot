@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('username',255);
             $table->string('password',255);
             $table->string('panel',255);
+            $table->mediumInteger('payment_cycle')->default('1024');
+            $table->float('payment_price', 20, 2);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
