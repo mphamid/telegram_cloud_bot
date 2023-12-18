@@ -12,7 +12,6 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
-use App\Telegram\Admin\AdminMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -271,7 +270,7 @@ class BotConnectionPage extends TelegramPage
     protected function replyMessage(): string
     {
         $this->selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
-        return (new BotShowPage())->botDetail($this->selectedBot);
+        return (new BotShowPage())->botDetail($this->selectedBot, $this->user);
     }
 
     protected function keyboard()
@@ -304,7 +303,7 @@ class BotConnectionPage extends TelegramPage
                 [(new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render()]
             );
         }
-        return (new BotShowPage())->appendNavigationButtons($actionButtons);
+        return (new BotShowPage())->appendNavigationButtons($actionButtons, $this->user);
     }
 
     /**

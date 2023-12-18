@@ -6,9 +6,8 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
-use App\Telegram\Client\Buy\SelectServerPage;
-use App\Telegram\Client\UserWalletPage;
 
 class ResellerMainMenuPage extends TelegramPage
 {
@@ -21,24 +20,27 @@ class ResellerMainMenuPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return 'شما به عنوان مدیر به این ربات پیام ارسال کرده اید';
+        $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
+        $serverCount = $this->receiverBot->servers()->where('is_active', true)->count();
+        $userCount = $this->receiverBot->users()->count();
+        $accountCount = $this->receiverBot->account()->count();
+        $message = __('pages.reseller_main.welcome') . "\n" . __('pages.reseller_main.summery_report') . "\n";
+        $message .= '<b>' . __('pages.reseller_main.connected_users') . '</b> : ' . $userCount . "\n";
+        $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : ' . number_format($this->receiverBot->credit) . ' ' . $creditCurrency . "\n";
+        $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : ' . $serverCount . "\n";
+        $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : ' . $accountCount . "\n";
+        $message .= '<b>' . __('pages.bot_show.server_selection_type') . "</b> : " . $this->receiverBot->server_selection->title() . "\n";
+
+        return $message;
     }
 
     protected function keyboard()
     {
-        $selectServerPage = (new PageDto())->setPage(SelectServerPage::class);
-        $manageWalletPage = (new PageDto())->setPage(UserWalletPage::class);
-        $configNumber = $this->receiverBot->serverConfig()->count();
-        $buttonArray[] =
-            [(new ChangePageButton())->setTitle(__('client_pages.manage_wallet'))->setPage($manageWalletPage)->render()];
-        $buttonArray[] =
-            [(new ChangePageButton())->setTitle(__('client_pages.buy_account'))->setPage($selectServerPage)->render()];
-        if ($configNumber > 0) {
-            $buttonArray[] =
-                [(new ChangePageButton())->setTitle(__('client_pages.manage_my_account'))->setPage($selectServerPage)->render()];
-        }
+        $botShowPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->receiverBot->username);
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.admin_main_page.server_list'))
             ->setPage((new PageDto())->setPage(ServerListPage::class))->render()];
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.reseller_main.bot_setting'))
+            ->setPage($botShowPage)->render()];
         return $this->inlineKeyboard($buttonArray);
     }
 }

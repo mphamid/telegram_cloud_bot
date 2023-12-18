@@ -183,7 +183,7 @@ return [
         "size" => "اندازه",
         "file" => "فایل",
         "fullname" => "نام کامل",
-        "bot_username" => "نام کاربری ربات",
+        "bot_username" => "نام کاربری بات",
         "server_title" => "عنوان سرور",
         "user_id" => "شناسه کاربر",
         "amount" => "مبلغ"

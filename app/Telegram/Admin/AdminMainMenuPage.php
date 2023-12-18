@@ -6,6 +6,9 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Models\Bot;
+use App\Models\Server;
+use App\Models\SpentBotCredit;
 use App\Models\User;
 use App\Telegram\Admin\BotManagement\BotListPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
@@ -22,7 +25,19 @@ class AdminMainMenuPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return 'به مدیریت ربات وی پی ان خوش آمدید';
+        $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
+        $botCount = Bot::where('is_active', true)->count();
+        $serverCount = Server::where('is_active', true)->count();
+        $userCount = User::query()->count();
+        $totalCredit = Bot::query()->sum('credit');
+        $totalProfit = SpentBotCredit::where('withdraw_by_admin', false)->sum('profit');
+        $message = __('pages.admin_main_page.welcome') . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.bot_count') . '</b> : ' . $botCount . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.server_count') . '</b> : ' . $serverCount . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.user_count') . '</b> : ' . $userCount . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.total_credit') . '</b> : ' . number_format($totalCredit) . ' ' . $creditCurrency . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.suspend_profit') . '</b> : ' . number_format($totalProfit) . ' ' . $creditCurrency . "\n";
+        return $message;
     }
 
     protected function keyboard()

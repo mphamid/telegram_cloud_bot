@@ -14,7 +14,7 @@ class InitialDataSeeder extends Seeder
     public function run(): void
     {
         Bot::query()->firstOrCreate([
-            'name' => 'ربات ادمین',
+            'name' => 'بات ادمین',
             'username' => config('telegram.admin.bot_username'),
             'token' => config('telegram.admin.bot_token'),
             'is_active' => true

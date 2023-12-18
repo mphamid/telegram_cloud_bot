@@ -10,6 +10,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 
@@ -24,7 +25,7 @@ class BotWelcomeMessagePage extends TelegramPage
 
     public function allowAccessLevel(): array
     {
-        return [AccessLevelEnum::Admin];
+        return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
     }
 
     /**
@@ -68,11 +69,26 @@ class BotWelcomeMessagePage extends TelegramPage
 
     private function navigationButton(): array
     {
+        return ($this->user->accessLevel == AccessLevelEnum::Admin)
+            ? $this->adminNavigationButton()
+            : $this->resellerNavigationButton();
+    }
+    private function adminNavigationButton(): array
+    {
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
         $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->pageDto->getId());
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),
+        ];
+    }
+    private function resellerNavigationButton(): array
+    {
+        $adminMainPage = (new PageDto())->setPage(ResellerMainMenuPage::class);
+        $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->pageDto->getId());
+        return [
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.reseller_main.bot_setting'))->setPage($editBotPage)->render(),
         ];
     }
 }
