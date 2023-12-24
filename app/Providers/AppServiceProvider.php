@@ -2,38 +2,20 @@
 
 namespace App\Providers;
 
+use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\Models\Bot;
 use App\Services\Account\AccountRepository;
 use App\Services\Account\AccountService;
 use App\Services\Wallet\WalletRepository;
 use App\Services\Wallet\WalletService;
-use App\Telegram\Admin\AdminMainMenuPage;
-use App\Telegram\Admin\BotManagement\BotConnectionPage;
-use App\Telegram\Admin\BotManagement\BotConnectToServerPage;
-use App\Telegram\Admin\BotManagement\BotCreditListPage;
-use App\Telegram\Admin\BotManagement\BotDisconnectServerPage;
-use App\Telegram\Admin\BotManagement\BotListPage;
-use App\Telegram\Admin\BotManagement\BotShowCreditPage;
-use App\Telegram\Admin\BotManagement\BotShowPage;
-use App\Telegram\Admin\BotManagement\BotWelcomeMessagePage;
-use App\Telegram\Admin\ServerManagement\ServerListPage;
-use App\Telegram\Admin\ServerManagement\ServerShowPage;
-use App\Telegram\Admin\UserManagement\SearchUserPage;
-use App\Telegram\Admin\UserManagement\UserManagementPage;
-use App\Telegram\Admin\UserManagement\UserPaymentPage;
-use App\Telegram\Admin\UserManagement\UserShowPage;
-use App\Telegram\Client\Account\AccountListPage;
-use App\Telegram\Client\Account\AccountShowPage;
-use App\Telegram\Client\Buy\ConfirmBuyAccountPage;
-use App\Telegram\Client\Buy\SelectServerPage;
-use App\Telegram\Client\ClientMainMenuPage;
-use App\Telegram\Client\UserWalletPage;
-use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use ReflectionClass;
+use Symfony\Component\Finder\Finder;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -81,35 +63,17 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerTelegramPages(): void
     {
-        // Admin Pages
-        TelegramPageManager::register(AdminMainMenuPage::class);
-        TelegramPageManager::register(BotListPage::class);
-        TelegramPageManager::register(BotShowPage::class);
-        TelegramPageManager::register(BotWelcomeMessagePage::class);
-        TelegramPageManager::register(BotConnectionPage::class);
-        TelegramPageManager::register(BotConnectToServerPage::class);
-        TelegramPageManager::register(BotDisconnectServerPage::class);
-        TelegramPageManager::register(BotCreditListPage::class);
-        TelegramPageManager::register(BotShowCreditPage::class);
-        TelegramPageManager::register(ServerListPage::class);
-        TelegramPageManager::register(ServerShowPage::class);
-        TelegramPageManager::register(UserManagementPage::class);
-        TelegramPageManager::register(SearchUserPage::class);
-        TelegramPageManager::register(UserShowPage::class);
-        TelegramPageManager::register(UserPaymentPage::class);
-
-        // Client Pages
-        TelegramPageManager::register(ClientMainMenuPage::class);
-        TelegramPageManager::register(SelectServerPage::class);
-        TelegramPageManager::register(ConfirmBuyAccountPage::class);
-        TelegramPageManager::register(UserWalletPage::class);
-        TelegramPageManager::register(AccountListPage::class);
-        TelegramPageManager::register(AccountShowPage::class);
-
-        // Reseller Pages
-        TelegramPageManager::register(ResellerMainMenuPage::class);
-
+        $namespace = $this->app->getNamespace();
+        foreach ((new Finder)->in(app_path('Telegram'))->files() as $file) {
+            $pageClass = $namespace . str_replace(
+                    ['/', '.php'],
+                    ['\\', ''],
+                    Str::after($file->getRealPath(), realpath(app_path()) . DIRECTORY_SEPARATOR)
+                );
+            if (is_subclass_of($pageClass, TelegramPage::class) &&
+                !(new ReflectionClass($pageClass))->isAbstract()) {
+                TelegramPageManager::register($pageClass);
+            }
+        }
     }
-
-
 }

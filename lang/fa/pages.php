@@ -171,5 +171,10 @@ return [
         'active_server_count' => '🖥 تعداد سرور های فعال',
         'account_count' => '📁 تعداد اکانتها',
         'bot_setting' => '🎚 تنظیمات بات',
+    ],
+    'report' => [
+        'button'=>'گزارش ها',
+        'please_select_report'=>'لطفا گزارش مورد نظر را انتخاب کنید',
+        'profit' => 'گزارش درآمد',
     ]
 ];
