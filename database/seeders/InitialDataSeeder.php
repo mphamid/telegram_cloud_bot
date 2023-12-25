@@ -17,6 +17,7 @@ class InitialDataSeeder extends Seeder
             'name' => 'بات ادمین',
             'username' => config('telegram.admin.bot_username'),
             'token' => config('telegram.admin.bot_token'),
+            'welcome_message' => '',
             'is_active' => true
         ]);
 

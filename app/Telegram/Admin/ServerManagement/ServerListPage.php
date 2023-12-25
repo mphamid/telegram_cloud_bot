@@ -53,7 +53,17 @@ class ServerListPage extends TelegramPage
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
-        $selectedServer = Server::query()->create(['name' => $value, 'ip_address' => '', 'port' => 0, 'username' => '', 'password' => '', 'panel' => '', 'is_active' => false]);
+        $selectedServer = Server::query()->create([
+            'name' => $value,
+            'show_title' => $value,
+            'payment_cycle' => 1024,
+            'payment_price' => 100000,
+            'ip_address' => '',
+            'port' => 0,
+            'username' => '',
+            'password' => '',
+            'panel' => '',
+            'is_active' => false]);
         $botUsername = $this->receiverBot->username;
         if ($botUsername != config('telegram.admin.bot_username')) {
             $selectedBot = Bot::query()->where('username', $botUsername)->first();

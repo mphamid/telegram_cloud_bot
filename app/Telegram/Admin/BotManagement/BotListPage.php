@@ -85,6 +85,6 @@ class BotListPage extends TelegramPage
             throw new Exception($validator->errors()->first());
         }
 
-        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'token' => '', 'is_active' => false]);
+        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'welcome_message'=>'', 'token' => '', 'is_active' => false]);
     }
 }
