@@ -211,7 +211,7 @@ return [
     'bot_credit_currency' => env('BOT_CREDIT_CURRENCY','IRT'),
     'create_price' => env('CREATE_PRICE','50000'),
     'admin' => [
-        'user_ids' => explode(',', env('ADMIN_USER_ID')),
+        'user_ids' => explode(',', env('ADMIN_USER_IDS')),
         'bot_username' => env('ADMIN_BOT_USERNAME'),
         'bot_token' => env('ADMIN_BOT_TOKEN')
     ]
