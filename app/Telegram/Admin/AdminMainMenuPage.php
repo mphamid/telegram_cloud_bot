@@ -11,6 +11,7 @@ use App\Models\Server;
 use App\Models\SpentBotCredit;
 use App\Models\User;
 use App\Telegram\Admin\BotManagement\BotListPage;
+use App\Telegram\Admin\Reports\ReportListPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\UserManagement\UserManagementPage;
 
@@ -50,7 +51,7 @@ class AdminMainMenuPage extends TelegramPage
             [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
                 ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()],
             [(new ChangePageButton())->setTitle(__('pages.report.button'))
-                ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()]
+                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()]
         ]);
     }
 
