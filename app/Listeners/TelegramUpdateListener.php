@@ -194,7 +194,7 @@ class TelegramUpdateListener
             "last_name" => $chat->get('last_name'),
             "username" => $chat->get('username')
         ];
-        $this->user = User::firstOrCreate($userArray, $userArray);
+        $this->user = User::firstOrCreate(["account_id" => $chat->get('id')], $userArray);
         $this->bot = Bot::query()->where('username', $telegramUpdateEvent->botUsername)->first();
         if (!$this->bot->is_active) {
             Telegram::bot($telegramUpdateEvent->botUsername)

@@ -121,7 +121,7 @@ class BotCreditListPage extends TelegramPage
         if(is_null($selectedBot)){
             return __('pages.record_not_found');
         }
-        return (new BotShowPage())->botDetail($selectedBot) . "\n" .
+        return (new BotShowPage())->botDetail($selectedBot, $this->user) . "\n" .
             (($selectedBot->credits_count == 0)
                 ? __('pages.bot_credit.empty_list')
                 : __('pages.bot_credit.transaction_list'));

@@ -76,7 +76,7 @@ class BotShowPage extends TelegramPage
             return false;
         }
 
-        if ($this->selectedBot->id == $receiverBot->id && $variableName != 'n') {
+        if ($this->selectedBot->id == $receiverBot->id && !in_array($variableName, ['n', 'cp'])) {
             return $this->SameBotError($receiverBot, $user);
         }
         $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'create_fee', 'cf' => 'charge_fee', 'cp' => 'create_price'];

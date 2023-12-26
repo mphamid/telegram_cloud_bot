@@ -70,7 +70,7 @@ class BotDisconnectServerPage extends TelegramPage
     protected function replyMessage(): string
     {
         $selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
-        return (new BotShowPage())->botDetail($selectedBot) . "\n" . __('pages.bot_disconnect_server.main');
+        return (new BotShowPage())->botDetail($selectedBot, $this->user) . "\n" . __('pages.bot_disconnect_server.main');
     }
 
     protected function keyboard()

@@ -70,8 +70,11 @@ class SelectServerPage extends TelegramPage
             return $serverQuery->first();
         }
         $latestOrder = Order::query()->whereIn('server_id', $serverQuery->get()->pluck('id'))->latest()->first();
-        $nextSever = (clone $serverQuery)->where('id', '>', $latestOrder->server_id)->first();
-        return is_null($nextSever) ? $serverQuery->first() : $nextSever;
+        $nextSever = (clone $serverQuery);
+        if (!is_null($latestOrder)) {
+            $nextSever->where('id', '>', $latestOrder->server_id);
+        }
+        return is_null($nextSever) ? $serverQuery->first() : $nextSever->first();
     }
 
     /**

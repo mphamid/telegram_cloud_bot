@@ -55,7 +55,7 @@ class BotWelcomeMessagePage extends TelegramPage
         if (is_null($selectedBot)) {
             return __('pages.record_not_found');
         }
-        return $selectedBot->welcome_message;
+        return empty($selectedBot->welcome_message) ? '---' : $selectedBot->welcome_message;
     }
 
     protected function keyboard()

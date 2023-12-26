@@ -24,7 +24,7 @@ class ClientMainMenuPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return $this->receiverBot->welcome_message;
+        return empty($this->receiverBot->welcome_message) ? __('pages.client_main.welcome') : $this->receiverBot->welcome_message;
     }
 
     protected function keyboard()
