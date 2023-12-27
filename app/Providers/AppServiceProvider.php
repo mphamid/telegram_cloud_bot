@@ -36,28 +36,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->booted(function () {
-            $this->loadBotConfiguration();
+            loadBotConfiguration();
             $this->registerTelegramPages();
         });
-    }
-
-    /**
-     * @return void
-     */
-    private function loadBotConfiguration(): void
-    {
-        if (!Schema::hasTable('bots')) {
-            return;
-        }
-        $allBots = Bot::all();
-        $botArray = [];
-        foreach ($allBots as $bot) {
-            $botArray[$bot->username] = [
-                'token' => $bot->token,
-            ];
-            Log::debug('register configuration bot '.$bot->username);
-        }
-        Config::set('telegram.bots', $botArray);
     }
 
     /**

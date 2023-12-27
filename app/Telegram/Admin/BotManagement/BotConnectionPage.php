@@ -151,6 +151,7 @@ class BotConnectionPage extends TelegramPage
      */
     public function connectToTelegram(RunActionRequestDto $request): bool
     {
+        loadBotConfiguration();
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
         if ($selectedBot->id == $request->getReceiverBot()->id) {
             return $this->SameBotError($request->getReceiverBot(), $request->getUser());
