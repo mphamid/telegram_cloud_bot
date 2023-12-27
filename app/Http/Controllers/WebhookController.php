@@ -17,11 +17,15 @@ class WebhookController extends Controller
             $botRow = Bot::query()->find($botId);
             return is_null($botRow) ? null : $botRow->username;
         });
+        Log::debug('call webhook in bot '.$botUsername,[request()]);
         if (is_null($botUsername)) {
             Log::debug('Bot not found '.$botId);
             return 'access denied';
         }
-        TelegramUpdateEvent::dispatch($botUsername, Telegram::bot($botUsername)->getWebhookUpdate());
+        $webhookUpdate = Telegram::bot($botUsername)->getWebhookUpdate();
+        Log::debug('call webhook in bot '.$botUsername,[request()]);
+
+        TelegramUpdateEvent::dispatch($botUsername, $webhookUpdate);
         return 'ok';
     }
 }

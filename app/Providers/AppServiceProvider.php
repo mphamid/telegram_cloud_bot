@@ -11,6 +11,7 @@ use App\Services\Wallet\WalletRepository;
 use App\Services\Wallet\WalletService;
 use Exception;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -34,8 +35,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->loadBotConfiguration();
-        $this->registerTelegramPages();
+        $this->app->booted(function () {
+            $this->loadBotConfiguration();
+            $this->registerTelegramPages();
+        });
     }
 
     /**
@@ -51,8 +54,8 @@ class AppServiceProvider extends ServiceProvider
         foreach ($allBots as $bot) {
             $botArray[$bot->username] = [
                 'token' => $bot->token,
-                'certificate_path' => config('telegram.certificate_path'),
             ];
+            Log::debug('register configuration bot '.$bot->username);
         }
         Config::set('telegram.bots', $botArray);
     }
