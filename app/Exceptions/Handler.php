@@ -7,6 +7,7 @@ use App\Models\Bot;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use mphamid\ServiceRepository\ServiceException;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Telegram\Bot\Objects\Update as UpdateObject;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -36,7 +37,10 @@ class Handler extends ExceptionHandler
     {
         if ($request->routeIs('telegram.webhook')) {
             $bot = Bot::query()->findOrFail($request->bot);
-            $webhookUpdate = Telegram::bot($bot->username)->getWebhookUpdate();
+            $webhookUpdate = new UpdateObject($request->json());
+            if (empty($webhookUpdate)){
+                return;
+            }
             $errorMessage = ($e instanceof ServiceException) ?
                 $e->getMessage() :
                 __('telegram.exception_message');

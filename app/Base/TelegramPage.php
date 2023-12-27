@@ -7,11 +7,11 @@ use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
-use Exception;
 use Illuminate\Pagination\Paginator;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Update;
+use Telegram\Bot\Objects\Update as UpdateObject;
 
 abstract class TelegramPage
 {
@@ -49,7 +49,7 @@ abstract class TelegramPage
      */
     protected function getWebhookUpdate($botUsername): void
     {
-        $this->update = Telegram::bot($botUsername)->getWebhookUpdate();
+        $this->update = new UpdateObject(request()->json());
     }
 
     /**

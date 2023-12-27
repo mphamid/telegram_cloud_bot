@@ -180,6 +180,7 @@ class TelegramUpdateListener
         if($chat->isEmpty()){
             return false;
         }
+
         if ($chat->get('type') != 'private') {
             Telegram::bot($telegramUpdateEvent->botUsername)
                 ->sendMessage([
