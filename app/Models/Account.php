@@ -10,6 +10,9 @@ class Account extends Model
     use HasUlids;
 
     protected $fillable = [
+        'id',
+        'key',
+        'inbound_id',
         'server_id',
         'bot_id',
         'user_id',

@@ -32,4 +32,9 @@ class Server extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function inbounds()
+    {
+        return $this->hasMany(ServerInbound::class);
+    }
 }

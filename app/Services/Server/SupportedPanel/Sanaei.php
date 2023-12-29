@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Services\Server\SupportedPanel;
+
+use App\Models\Account;
+use App\Models\AccountUsageLog;
+use App\Models\Server;
+use App\Models\ServerInbound;
+use App\Services\Server\PanelAbstract;
+use App\Services\Server\ServerException;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+class Sanaei extends PanelAbstract
+{
+    public function disable()
+    {
+//        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
+        /*id: 1
+        settings: {"clients": [{
+          "id": "3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b",
+          "flow": "",
+          "email": "grmuh5rz",
+          "limitIp": 0,
+          "totalGB": 0,
+          "expiryTime": 0,
+          "enable": false,
+          "tgId": "",
+          "subId": "r2i4quc04hnbolv4",
+          "reset": 0
+        }]}*/
+    }
+
+    public function delete()
+    {
+//        http://143.110.216.68:1443/panel/inbound/2/delClient/19ba76f0-195b-4d61-9619-9250e1a7411b
+
+    }
+
+    public function active()
+    {
+//        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
+        /*id: 1
+        settings: {"clients": [{
+          "id": "3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b",
+          "flow": "",
+          "email": "grmuh5rz",
+          "limitIp": 0,
+          "totalGB": 0,
+          "expiryTime": 0,
+          "enable": false,
+          "tgId": "",
+          "subId": "r2i4quc04hnbolv4",
+          "reset": 0
+        }]}*/
+    }
+
+    public function resetBandwidth()
+    {
+
+    }
+
+    public function getBandwidth(string $accountId)
+    {
+        $account = Account::query()->where('id', $accountId)->first();
+        //TODO : get account object and get account email
+        $clientTraffic = $this->getClient()->get('/panel/api/inbounds/getClientTraffics/' . $account->key);
+        if (!$clientTraffic->json('success')) {
+            return false;
+        }
+        $trafficObject = $clientTraffic->json('obj');
+        AccountUsageLog::query()->create([
+            'account_id' => $account->id,
+            'upload_bandwidth' => $trafficObject['up'],
+            'download_bandwidth' => $trafficObject['down'],
+            'checked_timestamp' => time()
+        ]);
+        //TODO : calculate remaining bandwidth
+        return true;
+    }
+
+    /**
+     * @param bool $withCookie
+     * @return PendingRequest
+     * @throws ServerException
+     */
+    private function getClient(bool $withCookie = true): PendingRequest
+    {
+        $httpClient = Http::asForm()->baseUrl($this->serverInfo->getBaseUrl());
+        if (!$withCookie) {
+            return $httpClient;
+        }
+        $cookieData = $this->getCookies();
+        if (empty($cookieData)) {
+            throw new ServerException(ServerException::CANT_LOGIN_TO_SERVER);
+        }
+        return $httpClient->withCookies(...$cookieData);
+    }
+
+    private function getCookies()
+    {
+        $cacheData = Cache::get($this->getSessionCacheKey());
+        if (empty($cacheData)) {
+            $this->login();
+            $cacheData = Cache::get($this->getSessionCacheKey());
+            if (empty($cacheData)) {
+                return null;
+            }
+        }
+        return [[$cacheData['Name'] => $cacheData['Value']], $cacheData['Domain']];
+    }
+
+    /**
+     * @return string
+     */
+    private function getSessionCacheKey(): string
+    {
+        return 'Server' . $this->serverInfo->getId();
+    }
+
+    /**
+     * @return bool
+     * @throws ServerException
+     */
+    private function login()
+    {
+        $formData = [
+            'username' => $this->serverInfo->getUsername(),
+            'password' => $this->serverInfo->getPassword()
+        ];
+        $response = $this->getClient(false)->post('/login', $formData);
+        if (!$response->json('success')) {
+            return false;
+        }
+        $sessionCookie = $response->cookies()->getCookieByName('session');
+        $cacheTtl = Carbon::parse($sessionCookie->getExpires())->diffInSeconds(now());
+        Cache::remember($this->getSessionCacheKey(), $cacheTtl, function () use ($sessionCookie) {
+            return $sessionCookie->toArray();
+        });
+        return true;
+    }
+
+    /**
+     * @param string $botId
+     * @param string $userId
+     * @return Account|false
+     * @throws ServerException
+     */
+    public function create(string $botId, string $userId): Account|false
+    {
+        $accountId = Str::uuid();
+        $accountKey = $this->getNewKey();
+        $clientArray = [
+            "id" => $accountId,
+            "flow" => "",
+            "email" => $accountKey,
+            "limitIp" => 0,
+            "totalGB" => $this->serverInfo->getAccountBandwidth(),
+            "expiryTime" => 0,
+            "enable" => true,
+            "tgId" => "",
+            "subId" => $this->getNewSubId(),
+            "reset" => 0
+        ];
+        $requestArray = ['id' => $this->serverInfo->getInboundId(), 'clients' => [$clientArray]];
+
+        $response = $this->getClient()->post('/panel/inbound/addClient', $requestArray);
+        if (!$response->successful()) {
+            return false;
+        }
+        if (!$response->json('success')) {
+            return false;
+        }
+        $inboundData = $this->getInboundData($this->serverInfo->getInboundId());
+        return Account::create([
+            'id' => $accountId,
+            'key' => $accountKey,
+            'inbound_id' => $this->serverInfo->getInboundId(),
+            'server_id' => $this->serverInfo->getId(),
+            'bot_id' => $botId,
+            'user_id' => $userId,
+            'link' => ''
+        ]);
+    }
+
+    private function convertToLink(ServerInbound $inboundData)
+    {
+        $streamSetting = $inboundData->stream_settings;
+
+    }
+
+    /**
+     * @param int $inboundId
+     * @return false|Model
+     * @throws ServerException
+     */
+    private function getInboundData(int $inboundId): ?Model
+    {
+        $response = $this->getClient()->get('/panel/api/inbounds/get/' . $inboundId);
+        if (!$response->successful()) {
+            return false;
+        }
+        if (!$response->json('success')) {
+            return false;
+        }
+        $inboundObject = $response->json('obj');
+        $server = Server::find($this->serverInfo->getId());
+        return $server->inbounds()->firstOrCreate([
+            'inbound_id' => $inboundId
+        ], [
+            'inbound_id' => $inboundId,
+            'remark' => $inboundObject['remark'],
+            'enable' => $inboundObject['enable'],
+            'listen' => $inboundObject['listen'],
+            'port' => $inboundObject['port'],
+            'protocol' => $inboundObject['protocol'],
+            'stream_settings' => $inboundObject['stream_settings'],
+            'sniffing' => $inboundObject['sniffing'],
+        ]);
+    }
+}

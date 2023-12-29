@@ -13,6 +13,7 @@ return new class extends Migration {
         Schema::create('accounts', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('key')->unique();
+            $table->unsignedInteger('inbound_id');
             $table->foreignUlid('server_id');
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
