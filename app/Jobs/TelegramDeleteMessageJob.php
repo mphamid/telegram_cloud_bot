@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -33,7 +34,6 @@ class TelegramDeleteMessageJob implements ShouldQueue
                 'chat_id' => $this->chatId,
                 'message_id' => $this->messageId
             ]);
-
         } catch (Exception $exception) {
 
         }

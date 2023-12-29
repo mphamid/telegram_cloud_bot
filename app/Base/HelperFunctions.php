@@ -9,7 +9,7 @@ function loadBotConfiguration(): void
     if (!Schema::hasTable('bots')) {
         return;
     }
-    $allBots = Bot::query()->where('token', '<>', '');
+    $allBots = Bot::query()->where('token', '<>', '')->get();
     $botArray = [];
     foreach ($allBots as $bot) {
         $botArray[$bot->username] = [

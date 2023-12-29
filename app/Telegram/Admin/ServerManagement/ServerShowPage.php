@@ -30,14 +30,15 @@ class ServerShowPage extends TelegramPage
         $this->variableMessage = [
             'n' => __('pages.server_show.prompt.name'),
             'st' => __('pages.server_show.prompt.show_title'),
-            'ip' => __('pages.server_show.prompt.ip_address'),
+            'ad' => __('pages.server_show.prompt.address'),
             'po' => __('pages.server_show.prompt.port'),
             'u' => __('pages.server_show.prompt.username'),
             'ps' => __('pages.server_show.prompt.password'),
             'pa' => __('pages.server_show.prompt.panel'),
             'c' => __('pages.server_show.prompt.connect_to_admin'),
             'pc' => __('pages.server_show.prompt.payment_cycle'),
-            'pp' => __('pages.server_show.prompt.payment_price')
+            'pp' => __('pages.server_show.prompt.payment_price'),
+            'ii' => __('pages.server_show.prompt.inbound_id')
         ];
     }
 
@@ -70,7 +71,7 @@ class ServerShowPage extends TelegramPage
         $variables = [
             'n' => 'name',
             'st' => 'show_title',
-            'ip' => 'ip_address',
+            'ad' => 'address',
             'po' => 'port',
             'u' => 'username',
             'ps' => 'password',
@@ -78,7 +79,8 @@ class ServerShowPage extends TelegramPage
             'a' => 'is_active',
             'c' => 'connect_to_admin',
             'pc' => 'payment_cycle',
-            'pp' => 'payment_price'
+            'pp' => 'payment_price',
+            'ii' => 'inbound_id'
         ];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
@@ -102,7 +104,7 @@ class ServerShowPage extends TelegramPage
         $validateRule = [
             'name' => 'min:3',
             'show_title' => 'min:3',
-            'ip_address' => 'ip',
+            'address' => 'string',
             'port' => 'int',
             'username' => 'min:3',
             'password' => 'min:3',
@@ -110,6 +112,7 @@ class ServerShowPage extends TelegramPage
             'is_active' => 'bool',
             'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',
+            'inbound_id' => 'integer',
         ];
         $validator = Validator::make([$fieldName => $value], [
             array_filter($validateRule, function ($k) use ($fieldName) {
@@ -170,7 +173,8 @@ class ServerShowPage extends TelegramPage
             $message =
                 '<b>' . __('pages.server_show.name') . '</b> : ' . (empty($this->selectedServer->name) ? '⛔️' : $this->selectedServer->name) . "\n" .
                 '<b>' . __('pages.server_show.show_title') . '</b> : ' . (empty($this->selectedServer->show_title) ? '⛔️' : $this->selectedServer->show_title) . "\n" .
-                '<b>' . __('pages.server_show.ip_address') . '</b> : ' . (empty($this->selectedServer->ip_address) ? '⛔️' : $this->selectedServer->ip_address) . "\n" .
+                '<b>' . __('pages.server_show.inbound_id') . '</b> : ' . (empty($this->selectedServer->inbound_id) ? '⛔️' : $this->selectedServer->inbound_id) . "\n" .
+                '<b>' . __('pages.server_show.address') . '</b> : ' . (empty($this->selectedServer->address) ? '⛔️' : $this->selectedServer->address) . "\n" .
                 '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
@@ -197,7 +201,7 @@ class ServerShowPage extends TelegramPage
             $actionButtons = [
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.name'))->setVariableName('n')->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.ip_address'))->setVariableName('ip')->render()
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.address'))->setVariableName('ad')->render()
                 ),
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.port'))->setVariableName('po')->render(),
@@ -207,11 +211,14 @@ class ServerShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.username'))->setVariableName('u')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.password'))->setVariableName('ps')->render()
                 ),
+
                 array_merge(
-                    $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))->setVariableName('a')
-                        ->setVariableValue($this->selectedServer->is_active)->render(),
+                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.inbound_id'))->setVariableName('ii')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render()
                 ),
+
+                $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))->setVariableName('a')
+                    ->setVariableValue($this->selectedServer->is_active)->render(),
 
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),

@@ -88,6 +88,9 @@ class TelegramPageManager
                 ->delay(now()->addSeconds(15))->onQueue('telegram');
             return;
         }
+        if($receiverBot->pivot->last_state==$data){
+            return;
+        }
         $user->bot()->syncWithPivotValues($receiverBot->id, [
             'last_state' => $data,
             'menu_message_id' => $messageId
@@ -147,6 +150,10 @@ class TelegramPageManager
                 }
                 break;
             case CallbackTypeEnum::ChangePage->value:
+                if(!is_null($receiverBot->pivot->prompt_message_id)){
+                    dispatch_sync(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $receiverBot->pivot->prompt_message_id));
+                    $user->bot()->syncWithPivotValues($receiverBot->id, ['prompt_message_id' => null]);
+                }
                 $pageClass->process(user: $user,
                     receiverBot: $receiverBot,
                     pageDto: $dto,

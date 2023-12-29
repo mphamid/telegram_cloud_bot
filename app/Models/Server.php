@@ -12,12 +12,13 @@ class Server extends Model
     protected $fillable = [
         'name',
         'show_title',
-        'ip_address',
+        'address',
         'port',
         'username',
         'password',
         'panel',
         'is_active',
+        'inbound_id',
         'payment_cycle',
         'payment_price'
     ];

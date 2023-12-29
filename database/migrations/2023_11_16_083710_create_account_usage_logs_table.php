@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('account_usage_logs', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('account_id');
-            $table->unsignedBigInteger('consumed_bandwidth');
+            $table->unsignedBigInteger('upload_bandwidth');
+            $table->unsignedBigInteger('download_bandwidth');
             $table->integer('checked_timestamp')->index();
             $table->timestamps();
         });

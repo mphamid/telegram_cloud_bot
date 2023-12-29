@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class AccountUsageLog extends Model
 {
     use HasUlids;
+
+    protected $fillable = [
+        'account_id',
+        'upload_bandwidth',
+        'download_bandwidth',
+        'checked_timestamp'
+    ];
 }
