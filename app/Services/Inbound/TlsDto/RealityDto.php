@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Services\Inbound\NetworkDto;
+namespace App\Services\Inbound\TlsDto;
+
+use mphamid\ServiceRepository\BaseDto;
 
 /**
  * @method $this setFingerprint(string $fingerprint)
@@ -14,7 +16,7 @@ namespace App\Services\Inbound\NetworkDto;
  * @method string getSni()
  * @method string getSid()
  */
-class TcpRealityDto extends TcpDto
+class RealityDto extends BaseDto
 {
     protected string $fingerprint;
     protected string $spiderX;
