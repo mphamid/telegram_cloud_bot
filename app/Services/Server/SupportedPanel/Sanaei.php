@@ -152,10 +152,10 @@ class Sanaei extends PanelAbstract
      */
     public function create(string $botId, string $userId): Account|false
     {
-        $accountId = Str::uuid();
+        $clientId = Str::uuid()->toString();
         $accountKey = $this->getNewKey();
         $clientArray = [
-            "id" => $accountId,
+            "id" => $clientId,
             "flow" => "",
             "email" => $accountKey,
             "limitIp" => 0,
@@ -166,8 +166,10 @@ class Sanaei extends PanelAbstract
             "subId" => $this->getNewSubId(),
             "reset" => 0
         ];
-        $requestArray = ['id' => $this->serverInfo->getInboundId(), 'clients' => [$clientArray]];
-
+        $requestArray = [
+            'id' => $this->serverInfo->getInboundId(),
+            'settings' => json_encode(['clients' => [$clientArray]])
+        ];
         $response = $this->getClient()->post('/panel/inbound/addClient', $requestArray);
         if (!$response->successful()) {
             return false;
@@ -177,13 +179,16 @@ class Sanaei extends PanelAbstract
         }
         $inboundData = $this->getInboundData($this->serverInfo->getInboundId());
         return Account::create([
-            'id' => $accountId,
+            'client_id' => $clientId,
             'key' => $accountKey,
             'inbound_id' => $this->serverInfo->getInboundId(),
             'server_id' => $this->serverInfo->getId(),
             'bot_id' => $botId,
             'user_id' => $userId,
-            'link' => ''
+            'link' => '',
+            'payment_cycle' => $this->serverInfo->getPaymentCycle(),
+            'paid_bandwidth' => 0,
+            'unpaid_bandwidth' => 0
         ]);
     }
 

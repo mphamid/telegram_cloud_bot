@@ -4,19 +4,37 @@ namespace App\Services\Server;
 
 use App\DTO\Telegram\ServerInfoDto;
 use App\Models\Account;
+use App\Models\Server;
 use Illuminate\Support\Str;
 
 abstract class PanelAbstract
 {
     protected ServerInfoDto $serverInfo;
 
-    public function setServer(ServerInfoDto $serverInfo): static
+    /**
+     * @param ServerInfoDto $serverInfo
+     * @return $this
+     */
+    public function setServerInfo(ServerInfoDto $serverInfo): static
     {
         $this->serverInfo = $serverInfo;
         return $this;
     }
 
-    protected function getNewKey()
+    /**
+     * @param Server $server
+     * @return $this
+     */
+    public function setServer(Server $server): static
+    {
+        $this->serverInfo = (new ServerInfoDto())->setServer($server);
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    protected function getNewKey(): string
     {
         do {
             $key = Str::random(10);
@@ -24,7 +42,10 @@ abstract class PanelAbstract
         return $key;
     }
 
-    protected function getNewSubId()
+    /**
+     * @return string
+     */
+    protected function getNewSubId(): string
     {
         return Str::random(16);
     }

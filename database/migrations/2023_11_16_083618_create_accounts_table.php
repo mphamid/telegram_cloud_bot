@@ -12,6 +12,7 @@ return new class extends Migration {
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->string('client_id');
             $table->string('key')->unique();
             $table->unsignedInteger('inbound_id');
             $table->foreignUlid('server_id');
@@ -19,8 +20,8 @@ return new class extends Migration {
             $table->foreignUlid('user_id');
             $table->text('link');
             $table->mediumInteger('payment_cycle');
-            $table->mediumInteger('paid_bandwidth');
-            $table->mediumInteger('unpaid_bandwidth');
+            $table->mediumInteger('paid_bandwidth')->default(0);
+            $table->mediumInteger('unpaid_bandwidth')->default(0);
             $table->timestamps();
         });
         Schema::table('accounts', function (Blueprint $table) {

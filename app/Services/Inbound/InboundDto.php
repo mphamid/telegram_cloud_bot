@@ -3,7 +3,9 @@
 namespace App\Services\Inbound;
 
 
+use App\Models\Account;
 use App\Models\Server;
+use App\Models\ServerInbound;
 use App\Services\Inbound\Enums\ProtocolEnum;
 use App\Services\Inbound\Enums\SecurityEnum;
 use App\Services\Inbound\Enums\TransmissionEnum;
@@ -14,6 +16,7 @@ use App\Services\Inbound\TransmissionDto\GrpcDto;
 use App\Services\Inbound\TransmissionDto\KcpDto;
 use App\Services\Inbound\TransmissionDto\TcpDto;
 use App\Services\Inbound\TransmissionDto\WsDto;
+use Exception;
 use mphamid\ServiceRepository\BaseDto;
 
 /**
@@ -48,25 +51,43 @@ class InboundDto extends BaseDto
     private Server $server;
     private ?TransmissionEnum $transmissionEnum;
     private ?SecurityEnum $securityEnum;
+    private ServerInbound $inbound;
+    private ?Account $account;
+    /**
+     * @var mixed|string|null
+     */
+    private mixed $uniqId;
 
+    /**
+     * @param array|null $dataArray
+     * @param bool $throwException
+     * @throws Exception
+     */
     public function __construct(array $dataArray = null, bool $throwException = false)
     {
-        $this->remark = $dataArray['remark'];
-        $this->enable = $dataArray['enable'];
-        $this->listen = $dataArray['listen'];
-        $this->port = $dataArray['port'];
-        $this->protocol = (ProtocolEnum::from($dataArray['protocol']));
-        $this->setStreamSettings($dataArray['stream_settings']);
+        if (!is_null($dataArray)) {
+            $this->remark = $dataArray['remark'];
+            $this->enable = $dataArray['enable'];
+            $this->listen = $dataArray['listen'];
+            $this->port = $dataArray['port'];
+            $this->protocol = (ProtocolEnum::from($dataArray['protocol']));
+            $this->setStreamSettings($dataArray['stream_settings']);
+        }
     }
 
-    public function setStreamSettings(string $streamSettings)
+    /**
+     * @param string $streamSettings
+     * @return $this
+     * @throws Exception
+     */
+    public function setStreamSettings(string $streamSettings): static
     {
         $this->streamSettings = $streamSettings;
         $streamSettingsJson = json_decode($streamSettings, true);
 
         $this->transmissionEnum = TransmissionEnum::tryFrom($streamSettingsJson['network']);
         if (is_null($this->transmissionEnum)) {
-            throw new \Exception('transmission ' . $streamSettingsJson['network'] . ' not supported');
+            throw new Exception('transmission ' . $streamSettingsJson['network'] . ' not supported');
         }
         $transmissionNameSpace = $this->transmissionEnum->getDtoClass();
         $this->transmission = new $transmissionNameSpace($streamSettingsJson[$this->transmissionEnum->value . 'Settings']);
@@ -76,7 +97,7 @@ class InboundDto extends BaseDto
 
         $this->securityEnum = SecurityEnum::tryFrom($streamSettingsJson['security']);
         if (is_null($this->securityEnum)) {
-            throw new \Exception('security protocol ' . $streamSettingsJson['security'] . ' not supported');
+            throw new Exception('security protocol ' . $streamSettingsJson['security'] . ' not supported');
         }
         $securityNameSpace = $this->securityEnum->getDtoClass();
         $this->security = is_null($securityNameSpace) ? $securityNameSpace :
@@ -85,62 +106,93 @@ class InboundDto extends BaseDto
         return $this;
     }
 
-    public function makeLink($uniqId, string $remark = null): ?string
+    /**
+     * @param string|null $uniqId
+     * @param string|null $remark
+     * @return string|null
+     * @throws Exception
+     */
+    public function makeLink(?string $uniqId = null, ?string $remark = null): ?string
     {
-        if (!isset($this->protocol) || is_null($this->protocol)) {
+        if (is_null($uniqId) && is_null($this->account)) {
+            throw new Exception('please set account or enter uniq id');
+        }
+        $this->uniqId = !is_null($this->account) ? $this->account->key : $uniqId;
+        if (!empty($remark)) {
+            $this->remark = $remark;
+        }
+        if (!isset($this->protocol)) {
             return null;
         }
-        switch ($this->protocol) {
-            case ProtocolEnum::Trojan:
-                return $this->trojanLinkMaker($uniqId, $remark);
-            case ProtocolEnum::Vless:
-                return $this->vlessLinkMaker($uniqId, $remark);
-            case ProtocolEnum::Vmess:
-                return $this->vmessLinkMaker($uniqId, $remark);
+        return match ($this->protocol) {
+            ProtocolEnum::Trojan => $this->trojanLinkMaker(),
+            ProtocolEnum::Vless => $this->vlessLinkMaker(),
+            ProtocolEnum::Vmess => $this->vmessLinkMaker(),
+            default => null,
         };
-        return null;
     }
 
-    private function decodeLink($uniqId, array $parameters, $remark): string
+    /**
+     * @param array $parameters
+     * @return string
+     */
+    private function decodeLink(array $parameters): string
     {
         $generalQuery = [
             'type' => $this->transmissionEnum->value,
             'security' => $this->securityEnum->value
         ];
         $host = $this->server->address . ':' . $this->server->port;
-        return $this->protocol->value . '://' . $uniqId . '@' . $host . http_build_query(array_merge($generalQuery, $parameters)) . '#' . $remark;
+        return $this->protocol->value . '://' . $this->uniqId . '@' . $host . http_build_query(array_merge($generalQuery, $parameters)) . '#' . $this->remark;
     }
 
+    /**
+     * @param array $parameters
+     * @return string
+     */
     private function encodeLink(array $parameters): string
     {
         return $this->protocol->value . '://' .base64_encode(json_encode($parameters, JSON_UNESCAPED_SLASHES, JSON_PRETTY_PRINT));
     }
 
-    public function trojanLinkMaker($uniqId, $remark): string
+    /**
+     * @return string
+     */
+    public function trojanLinkMaker(): string
     {
         $returnArray = [];
-        return $this->decodeLink($uniqId, $returnArray, $remark);
+        return $this->decodeLink($returnArray);
     }
 
-    public function vlessLinkMaker($uniqId, $remark): string
+    /**
+     * @return string
+     */
+    public function vlessLinkMaker(): string
     {
         $returnArray = [];
-        return $this->decodeLink($uniqId, $returnArray, $remark);
+        return $this->decodeLink($returnArray);
     }
 
-    public function vmessLinkMaker($uniqId, $remark): string
+    /**
+     * @return string
+     */
+    public function vmessLinkMaker(): string
     {
         $returnArray = [
             "v" => "2",
-            "ps" => $remark,
-            "add" => $this->server->address,
-            "port" => $this->server->port,
-            "id" => $uniqId,
-            "aid" => 0,
+            "ps" => $this->remark.'-'.$this->uniqId,
+            "add" => $this->listen,
+            "port" => $this->port,
+            "id" => $this->account->client_id,
             "net" => $this->transmissionEnum->value,
-            "type" => $this->transmissionEnum == TransmissionEnum::KCP ? $this->transmission->getType() : "none",
-            "host" => $this->server->address,
-            "path" => empty($this->transmission->getPath()) ? '/' : $this->transmission->getPath(),
+            "type" => $this->transmissionEnum == TransmissionEnum::KCP
+                ? $this->transmission->getType()
+                : ((empty($this->transmission->getMultiMode())) ? "none" : 'multi'),
+            "path" => empty($this->transmission->getPath())
+                ? empty($this->transmission->getServiceName())
+                    ? '/'
+                    : $this->transmission->getServiceName()
+                : $this->transmission->getPath(),
             "tls" => $this->securityEnum->value
         ];
         if ($this->transmission->getHeaderType() == 'http') {
@@ -157,7 +209,7 @@ class InboundDto extends BaseDto
                     $returnArray['path'] = $this->security->getServerName();
                 }
             }
-            $returnArray['type'] = $this->transmission->getGrpcSecurity();
+            $returnArray['type'] = (empty($this->transmission->getMultiMode())) ? "none" : 'multi';
             $returnArray['scy'] = 'auto';
         }
         if ($this->transmissionEnum == TransmissionEnum::KCP && !empty($this->transmission->getSeed())) {
@@ -170,8 +222,42 @@ class InboundDto extends BaseDto
         return $this->encodeLink($returnArray);
     }
 
-    public function setServer(Server $server)
+    /**
+     * @param Server $server
+     * @return $this
+     */
+    public function setServer(Server $server): static
     {
         $this->server = $server;
+        return $this;
+    }
+
+    /**
+     * @param ServerInbound $inbound
+     * @return $this
+     * @throws Exception
+     */
+    public function setInbound(ServerInbound $inbound): static
+    {
+        $this->inbound = $inbound;
+        $this->remark = $inbound->remark;
+        $this->enable = $inbound->enable;
+        $this->listen = $inbound->listen;
+        $this->port = $inbound->port;
+        $this->protocol = (ProtocolEnum::from($inbound->protocol));
+        $this->setStreamSettings($inbound->stream_settings);
+        $this->setServer($this->inbound->server);
+        return $this;
+    }
+
+    /**
+     * @param Account $account
+     * @return $this
+     * @throws Exception
+     */
+    public function setAccount(Account $account): static
+    {
+        $this->account = $account;
+        return $this->setInbound($account->inbound);
     }
 }

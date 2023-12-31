@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Events\TelegramUpdateEvent;
+use App\Models\Account;
 use App\Models\Bot;
-use App\Models\ServerInbound;
+use App\Models\Server;
 use App\Services\Inbound\InboundService;
+use App\Services\Server\SupportedPanel\Sanaei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -47,8 +49,12 @@ class WebhookController extends Controller
             $inboundService = (new InboundService())->setInbound($inbound);
             $inboundService->getLink();
         }*/
-        $inbound = ServerInbound::where('inbound_id', 4)->first();
-        $inboundService = (new InboundService())->setInbound($inbound);
+        /*$server = Server::find('01hjy6q4cpqbjxp3a86cmzzrpt');
+        $sanaei = (new Sanaei())->setServer($server);
+        $account = $sanaei->create('01hjy6q4cct8zswe3bsbwakzk0', '01hjy6q4ce3fmbjx29s7t65jhx');
+        dd($account->toArray());*/
+        $account = Account::find('01hk0yq51rd6wrdgvspm98jtd7');
+        $inboundService = (new InboundService())->setAccount($account);
         $inboundService->getLink();
     }
 }

@@ -2,27 +2,28 @@
 
 namespace App\Services\Inbound;
 
-use App\Models\ServerInbound;
+use App\Models\Account;
+use Exception;
 
 class InboundService
 {
-    private ServerInbound $inbound;
 
-    public function setInbound(ServerInbound $inboundData)
+    private Account $account;
+
+    public function setAccount(Account $account): static
     {
-        $this->inbound = $inboundData;
+        $this->account = $account;
         return $this;
     }
 
     /**
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function getLink()
     {
-        $inboundDto = new InboundDto($this->inbound->toArray());
-        $inboundDto->setServer($this->inbound->server);
-        dump($inboundDto->makeLink('hamid-hamid-hamid','testRemark'));
+        $inboundDto = (new InboundDto())->setAccount($this->account);
+        dump($inboundDto->makeLink());
 //        $streamSetting->network
     }
 

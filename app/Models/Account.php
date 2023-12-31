@@ -10,13 +10,16 @@ class Account extends Model
     use HasUlids;
 
     protected $fillable = [
-        'id',
+        'client_id',
         'key',
         'inbound_id',
         'server_id',
         'bot_id',
         'user_id',
-        'link'
+        'link',
+        'payment_cycle',
+        'paid_bandwidth',
+        'unpaid_bandwidth'
     ];
     public function server()
     {
@@ -33,4 +36,9 @@ class Account extends Model
         return $this->belongsTo(Bot::class);
     }
 
+    public function inbound()
+    {
+        return $this->belongsTo(ServerInbound::class, 'inbound_id', 'inbound_id')
+            ->where('server_id', $this->server_id);
+    }
 }
