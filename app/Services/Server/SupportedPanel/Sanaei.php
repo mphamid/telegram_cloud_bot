@@ -198,7 +198,7 @@ class Sanaei extends PanelAbstract
      * @return false|Model
      * @throws ServerException
      */
-    private function getInboundData(int $inboundId): ?Model
+    public function getInboundData(int $inboundId): ?Model
     {
         $response = $this->getClient()->get('/panel/api/inbounds/get/' . $inboundId);
         if (!$response->successful()) {
@@ -209,6 +209,10 @@ class Sanaei extends PanelAbstract
         }
         $inboundObject = $response->json('obj');
         $server = Server::find($this->serverInfo->getId());
+        if(is_null($server)){
+            // TODO : change exception
+            throw new \Exception('serverNotFound');
+        }
         return $server->inbounds()->firstOrCreate([
             'inbound_id' => $inboundId
         ], [
@@ -218,7 +222,7 @@ class Sanaei extends PanelAbstract
             'listen' => $inboundObject['listen'],
             'port' => $inboundObject['port'],
             'protocol' => $inboundObject['protocol'],
-            'stream_settings' => $inboundObject['stream_settings'],
+            'stream_settings' => $inboundObject['streamSettings'],
             'sniffing' => $inboundObject['sniffing'],
         ]);
     }

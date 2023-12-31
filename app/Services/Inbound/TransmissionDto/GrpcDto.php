@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Inbound\NetworkDto;
+namespace App\Services\Inbound\TransmissionDto;
 
 use mphamid\ServiceRepository\BaseDto;
 
@@ -14,4 +14,9 @@ class GrpcDto extends BaseDto
 {
     protected string $grpcSecurity;
     protected string $serviceName;
+
+    public function __construct(array $dataArray = null, bool $throwException = false)
+    {
+        $this->serviceName = $dataArray['serviceName'];
+    }
 }

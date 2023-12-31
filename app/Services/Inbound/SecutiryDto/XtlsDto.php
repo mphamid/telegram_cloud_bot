@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Inbound\TlsDto;
+namespace App\Services\Inbound\SecutiryDto;
 
 
 use mphamid\ServiceRepository\BaseDto;

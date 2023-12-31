@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Services\Inbound\TlsDto;
+namespace App\Services\Inbound\SecutiryDto;
 
+use Illuminate\Support\Arr;
 use mphamid\ServiceRepository\BaseDto;
 
 /**
@@ -23,4 +24,13 @@ class RealityDto extends BaseDto
     protected string $publicKey;
     protected string $sni;
     protected string $sid;
+
+    public function __construct(array $dataArray = null, bool $throwException = false)
+    {
+        $this->fingerprint = $dataArray['settings']['fingerprint'];
+        $this->spiderX = $dataArray['settings']['spiderX'];
+        $this->publicKey = $dataArray['settings']['publicKey'];
+        $this->sni = Arr::first($dataArray['serverNames']);
+        $this->sid = Arr::first($dataArray['shortIds']);
+    }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Inbound\NetworkDto;
+namespace App\Services\Inbound\TransmissionDto;
 
 use mphamid\ServiceRepository\BaseDto;
 
@@ -14,4 +14,10 @@ class KcpDto extends BaseDto
 {
     protected string $type;
     protected string $seed;
+
+    public function __construct(array $dataArray = null, bool $throwException = false)
+    {
+        $this->type = $dataArray['header']['type'];
+        $this->seed = $dataArray['seed'];
+    }
 }

@@ -14,9 +14,15 @@ class InboundService
         return $this;
     }
 
+    /**
+     * @return void
+     * @throws \Exception
+     */
     public function getLink()
     {
-        $streamSetting = json_decode($this->inbound->stream_settings);
+        $inboundDto = new InboundDto($this->inbound->toArray());
+        $inboundDto->setServer($this->inbound->server);
+        dump($inboundDto->makeLink('hamid-hamid-hamid','testRemark'));
 //        $streamSetting->network
     }
 
