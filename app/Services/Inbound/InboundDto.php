@@ -142,8 +142,9 @@ class InboundDto extends BaseDto
             'type' => $this->transmissionEnum->value,
             'security' => $this->securityEnum->value
         ];
-        $host = $this->server->address . ':' . $this->server->port;
-        return $this->protocol->value . '://' . $this->uniqId . '@' . $host . http_build_query(array_merge($generalQuery, $parameters)) . '#' . $this->remark;
+        $hostPathInfo = pathinfo($this->server->address);
+        $host = $hostPathInfo['basename'] . ':' . $this->port;
+        return $this->protocol->value . '://' . $this->account->client_id . '@' . $host . '?' . http_build_query(array_merge($parameters, $generalQuery)) . '#' . $this->remark . '-' . $this->uniqId;
     }
 
     /**
@@ -170,6 +171,14 @@ class InboundDto extends BaseDto
     public function vlessLinkMaker(): string
     {
         $returnArray = [];
+        if ($this->transmissionEnum == TransmissionEnum::WS && !empty($this->transmission->getHost())) {
+            $returnArray['headerType'] = 'http';
+            $returnArray['path'] = '/';
+            $returnArray['host'] = $this->transmission->getHost();
+        }
+        if ($this->transmission->getHeaderType() == 'http') {
+            $returnArray['headerType'] = 'http';
+        }
         return $this->decodeLink($returnArray);
     }
 
