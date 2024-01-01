@@ -171,7 +171,22 @@ class InboundDto extends BaseDto
         if ($this->transmission->getHeaderType() == 'http') {
             $returnArray['headerType'] = 'http';
         }
+        if ($this->securityEnum == SecurityEnum::Xtls && $this->transmission == TransmissionEnum::TCP) {
+            $returnArray['flow'] = 'xtls-rprx-direct';
+        }
+        if ($this->securityEnum == SecurityEnum::Reality) {
+            $returnArray['fp'] = $this->security->getFingerprint();
+            $returnArray['pbk'] = $this->security->getPublicKey();
+            $returnArray['sni'] = $this->security->getSni();
+//            if ($this->security->get)
+            $returnArray['sid'] = $this->security->getSid();
+            $returnArray['spx'] = $this->security->getSpiderX();
+        }
+        if ($this->transmission == TransmissionEnum::TCP && $this->transmission->getHeaderType() == 'http') {
+            $returnArray['headerType'] = 'http';
+        }
 
+//        dd($this);
         return $this->decodeLink($returnArray);
     }
 

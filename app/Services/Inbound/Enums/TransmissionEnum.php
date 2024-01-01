@@ -20,7 +20,7 @@ enum TransmissionEnum: string
             self::TCP => TcpDto::class,
             self::WS => WsDto::class,
             self::GRPC => GrpcDto::class,
-            self::KCP => KcpDto::class
+            self::KCP => KcpDto::class,
         };
     }
 }
