@@ -18,7 +18,7 @@ class UserWalletPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return __('client_pages.user_wallet.wallet_amount').': 2500000';
+        return __('client_pages.user_wallet.wallet_amount') . ': 2500000';
     }
 
     protected function keyboard()
@@ -30,8 +30,6 @@ class UserWalletPage extends TelegramPage
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
 
-
         return $this->inlineKeyboard(array_values($botButton));
     }
-
 }

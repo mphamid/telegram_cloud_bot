@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Validator;
 
 class UserManagementPage extends TelegramPage
 {
-    public string $callBackKey = "UM";
+    public string $callBackKey = 'UM';
 
     public function __construct()
     {
@@ -37,6 +37,7 @@ class UserManagementPage extends TelegramPage
     {
         $this->user = $user;
         $this->receiverBot = $receiverBot;
+
         return match ($variableName) {
             'search' => $this->search($value),
             default => false
@@ -44,14 +45,12 @@ class UserManagementPage extends TelegramPage
     }
 
     /**
-     * @param string|null $value
-     * @return bool
      * @throws Exception
      */
     public function search(?string $value): bool
     {
         $validator = Validator::make(['user_id' => $value], [
-            'user_id' => "string|min:3"
+            'user_id' => 'string|min:3',
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
@@ -61,7 +60,9 @@ class UserManagementPage extends TelegramPage
                 user: $this->user,
                 receiverBot: $this->receiverBot,
                 pageDto: (new ChangePageDto())->setPage(SearchUserPage::class)->setId($value),
-                messageId: $this->receiverBot->pivot->menu_message_id);
+                messageId: $this->receiverBot->pivot->menu_message_id
+            );
+
         return false;
     }
 
@@ -72,6 +73,7 @@ class UserManagementPage extends TelegramPage
         } else {
             $countOfUser = $this->receiverBot->users()->count();
         }
+
         return __('pages.user_management.count_of_connected_user') . ' : ' . $countOfUser . "\n" .
             __('pages.user_management.search_description');
     }

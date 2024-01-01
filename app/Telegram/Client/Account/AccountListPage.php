@@ -15,20 +15,15 @@ class AccountListPage extends TelegramPage
 {
     public string $callBackKey = 'CAL';
 
-    /**
-     * @return array
-     */
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
     }
 
-    /**
-     * @return string
-     */
     protected function replyMessage(): string
     {
         $message = 'لیست اکانت ها در زیر آورده شده';
+
         return $message;
     }
 
@@ -61,7 +56,7 @@ class AccountListPage extends TelegramPage
                 $arrayIndex++;
             }
         }
-        ++$arrayIndex;
+        $arrayIndex++;
         $page = (new PageDto())->setPage(self::class);
         $paginationKey = $this->getPaginateKey($accounts, $page);
         if (!empty($paginationKey)) {
@@ -71,7 +66,6 @@ class AccountListPage extends TelegramPage
 
         return $this->inlineKeyboard(array_values($buttonArray));
     }
-
 
     private function navigationButton(): array
     {

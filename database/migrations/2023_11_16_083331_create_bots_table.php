@@ -5,8 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('bots', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->string('name',250);
-            $table->string('username',250);
-            $table->string('token',250);
+            $table->string('name', 250);
+            $table->string('username', 250);
+            $table->string('token', 250);
             $table->float('credit', 20, 2)->default(0);
             $table->float('create_fee', 4, 2)->default(0);
             $table->float('charge_fee', 4, 2)->default(0);

@@ -23,29 +23,16 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 class ConfirmBuyAccountPage extends TelegramPage
 {
     public string $callBackKey = 'CBA';
+
     private bool $insufficientBalance = false;
+
     private ?string $createPrice = null;
 
-    public function getCreatePrice(Bot $receiverBot)
-    {
-        if (empty($this->createPrice)) {
-            $this->createPrice = $receiverBot->create_price;
-        }
-        return $this->createPrice;
-    }
-
-    /**
-     * @return array
-     */
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
     }
 
-    /**
-     * @param string $getActionName
-     * @return string
-     */
     public function getActionMethodName(string $getActionName): string
     {
         return match ($getActionName) {
@@ -54,21 +41,16 @@ class ConfirmBuyAccountPage extends TelegramPage
         };
     }
 
-    /**
-     * @param RunActionRequestDto $requestDto
-     * @return bool
-     */
     public function completeOrder(RunActionRequestDto $requestDto): bool
     {
         $accountService = resolve(AccountRepository::class);
         $accountService->createAccount($requestDto->getId());
+
         // TODO : move to account detail show
         return true;
     }
 
     /**
-     * @param RunActionRequestDto $requestDto
-     * @return bool
      * @throws TelegramSDKException
      */
     public function rejectOrder(RunActionRequestDto $requestDto): bool
@@ -83,13 +65,14 @@ class ConfirmBuyAccountPage extends TelegramPage
             $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([
                 'chat_id' => $requestDto->getUser()->account_id,
                 'parse_mode' => 'HTML',
-                'text' => __('client_pages.confirm_buy_account.can_not_cancel')
+                'text' => __('client_pages.confirm_buy_account.can_not_cancel'),
             ]);
             dispatch(new TelegramDeleteMessageJob(
                 $requestDto->getReceiverBot()->username,
                 $requestDto->getUser()->account_id,
                 $message->get('message_id')
             ))->delay(now()->addSeconds(15))->onQueue('telegram');
+
             return true;
         }
         $order->delete();
@@ -98,13 +81,12 @@ class ConfirmBuyAccountPage extends TelegramPage
                 user: $requestDto->getUser(),
                 receiverBot: $requestDto->getReceiverBot(),
                 pageDto: (new ChangePageDto())->setPage(ClientMainMenuPage::class),
-                messageId: $requestDto->getReceiverBot()->pivot->menu_message_id);
+                messageId: $requestDto->getReceiverBot()->pivot->menu_message_id
+            );
+
         return false;
     }
 
-    /**
-     * @return string
-     */
     protected function replyMessage(): string
     {
         $order = Order::query()
@@ -127,7 +109,17 @@ class ConfirmBuyAccountPage extends TelegramPage
             $this->insufficientBalance = true;
             $message .= __('client_pages.confirm_buy_account.need_to_charge') . "\n";
         }
+
         return $message;
+    }
+
+    public function getCreatePrice(Bot $receiverBot)
+    {
+        if (empty($this->createPrice)) {
+            $this->createPrice = $receiverBot->create_price;
+        }
+
+        return $this->createPrice;
     }
 
     /**

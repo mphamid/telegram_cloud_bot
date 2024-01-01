@@ -9,10 +9,8 @@ use App\Models\User;
 
 class WalletService implements WalletRepository
 {
-
     /**
      * @inheritDoc
-     * @throws WalletException
      */
     public function decreaseBotCredit(Bot $bot, User $user, string $serverId, SpentCreditTypeEnum $typeEnum, ?string $amount = null): bool
     {
@@ -34,8 +32,9 @@ class WalletService implements WalletRepository
             'credit' => $amount,
             'profit' => $profit,
             'type' => $typeEnum,
-            'withdraw_by_admin' => false
+            'withdraw_by_admin' => false,
         ]);
+
         return true;
     }
 
@@ -51,7 +50,7 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function decreaseUserWallet(Bot $bot,string $userId, string $amount): bool
+    public function decreaseUserWallet(Bot $bot, string $userId, string $amount): bool
     {
         // TODO: Implement decreaseUserWallet() method.
         // TODO: calculate bot profit
@@ -61,7 +60,7 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function increaseUserWallet(Bot $bot,string $userId, string $amount): bool
+    public function increaseUserWallet(Bot $bot, string $userId, string $amount): bool
     {
         // TODO: Implement increaseUserWallet() method.
         return true;

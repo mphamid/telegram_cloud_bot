@@ -2,7 +2,6 @@
 
 namespace App\Services\Wallet;
 
-
 use App\Enums\SpentCreditTypeEnum;
 use App\Models\Bot;
 use App\Models\User;

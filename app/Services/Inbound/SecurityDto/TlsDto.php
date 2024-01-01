@@ -1,9 +1,7 @@
 <?php
 
-namespace App\Services\Inbound\SecutiryDto;
+namespace App\Services\Inbound\SecurityDto;
 
-
-use Illuminate\Support\Arr;
 use mphamid\ServiceRepository\BaseDto;
 
 /**
@@ -17,19 +15,20 @@ use mphamid\ServiceRepository\BaseDto;
 class TlsDto extends BaseDto
 {
     protected ?string $serverName = null;
+
     protected ?string $alpn = null;
+
     protected ?string $sni = null;
 
-
-    public function __construct(array $dataArray = null, bool $throwException = false)
+    public function __construct(?array $dataArray = null, bool $throwException = false)
     {
-        if(isset($dataArray['serverName'])){
+        if (isset($dataArray['serverName'])) {
             $this->serverName = $dataArray['serverName'];
         }
-        if(isset($dataArray['alpn'])){
+        if (isset($dataArray['alpn'])) {
             $this->alpn = $dataArray['alpn'];
         }
-        if(isset($dataArray['settings']['serverName'])){
+        if (isset($dataArray['settings']['serverName'])) {
             $this->sni = $dataArray['settings']['serverName'];
         }
     }

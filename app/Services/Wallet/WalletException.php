@@ -2,8 +2,8 @@
 
 namespace App\Services\Wallet;
 
-use Symfony\Component\HttpFoundation\Response;
 use mphamid\ServiceRepository\ServiceException;
+use Symfony\Component\HttpFoundation\Response;
 
 class WalletException extends ServiceException
 {

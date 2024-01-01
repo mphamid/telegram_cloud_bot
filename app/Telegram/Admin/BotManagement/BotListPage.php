@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
 
 class BotListPage extends TelegramPage
 {
-    public string $callBackKey = "BL";
+    public string $callBackKey = 'BL';
 
     public function __construct()
     {
@@ -25,6 +25,32 @@ class BotListPage extends TelegramPage
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Admin];
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
+    {
+        return match ($variableName) {
+            'add_new_bot' => $this->addNewBot($value),
+            default => false
+        };
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function addNewBot(?string $value): bool
+    {
+        $validator = Validator::make(['bot_username' => $value], [
+            'bot_username' => "regex:/[\w]*bot/i",
+        ]);
+        if ($validator->fails()) {
+            throw new Exception($validator->errors()->first());
+        }
+
+        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'welcome_message' => '', 'token' => '', 'is_active' => false]);
     }
 
     protected function replyMessage(): string
@@ -55,36 +81,9 @@ class BotListPage extends TelegramPage
         }
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
 
-        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(BotListPage::class))->setTitle(__('pages.bot_list.add_new_bot'))->setVariableName('add_new_bot')->render();;
+        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(BotListPage::class))->setTitle(__('pages.bot_list.add_new_bot'))->setVariableName('add_new_bot')->render();
         $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()];
 
-
         return $this->inlineKeyboard(array_values($botButton));
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
-    {
-        return match ($variableName) {
-            'add_new_bot' => $this->addNewBot($value),
-            default => false
-        };
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function addNewBot(?string $value): bool
-    {
-        $validator = Validator::make(['bot_username' => $value], [
-            'bot_username' => "regex:/[\w]*bot/i"
-        ]);
-        if ($validator->fails()) {
-            throw new Exception($validator->errors()->first());
-        }
-
-        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'welcome_message'=>'', 'token' => '', 'is_active' => false]);
     }
 }

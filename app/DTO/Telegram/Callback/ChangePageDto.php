@@ -5,14 +5,11 @@ namespace App\DTO\Telegram\Callback;
 use App\DTO\Telegram\PageDto;
 use Exception;
 
-
 class ChangePageDto extends PageDto
 {
-
     /**
-     * @param array $data
-     * @param bool $throwException
      * @return $this
+     *
      * @throws Exception
      */
     public function fromArray(array $data, bool $throwException = false): static
@@ -24,6 +21,7 @@ class ChangePageDto extends PageDto
             $this->setPageNumber((int)$pageNumber);
         }
         $this->setId($data[2]);
+
         return $this;
     }
 

@@ -21,10 +21,6 @@ enum CallbackTypeEnum: string
     case RunAction = 'ra';
     case ChainQuestion = 'cq';
 
-    /**
-     * @param PageDto $dto
-     * @return TelegramPage|null
-     */
     public function getPageClass(PageDto $dto): ?TelegramPage
     {
         $pageClass = TelegramPageManager::getPageClass($dto->getPageKey());
@@ -36,8 +32,6 @@ enum CallbackTypeEnum: string
     }
 
     /**
-     * @param array $dtoArray
-     * @return PageDto
      * @throws Exception
      */
     public function getDtoClass(array $dtoArray): PageDto

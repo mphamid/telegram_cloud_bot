@@ -15,10 +15,12 @@ use mphamid\ServiceRepository\BaseDto;
 class GrpcDto extends BaseDto
 {
     protected string $grpcSecurity;
+
     protected string $serviceName;
+
     protected ?bool $multiMode = null;
 
-    public function __construct(array $dataArray = null, bool $throwException = false)
+    public function __construct(?array $dataArray = null, bool $throwException = false)
     {
         $this->serviceName = $dataArray['serviceName'];
         if (isset($dataArray['multiMode'])) {

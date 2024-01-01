@@ -7,24 +7,24 @@ use Exception;
 
 class InboundService
 {
-
     private Account $account;
-
-    public function setAccount(Account $account): static
-    {
-        $this->account = $account;
-        return $this;
-    }
 
     /**
      * @return void
+     *
      * @throws Exception
      */
     public function getLink()
     {
         $inboundDto = (new InboundDto())->setAccount($this->account);
         dump($inboundDto->makeLink());
-//        $streamSetting->network
+        //        $streamSetting->network
     }
 
+    public function setAccount(Account $account): static
+    {
+        $this->account = $account;
+
+        return $this;
+    }
 }

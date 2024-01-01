@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,13 +12,13 @@ return new class extends Migration
     {
         Schema::create('servers', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->string('name',255);
-            $table->string('show_title',255);
-            $table->string('address',255);
+            $table->string('name', 255);
+            $table->string('show_title', 255);
+            $table->string('address', 255);
             $table->unsignedSmallInteger('port');
-            $table->string('username',255);
-            $table->string('password',255);
-            $table->string('panel',255);
+            $table->string('username', 255);
+            $table->string('password', 255);
+            $table->string('panel', 255);
             $table->unsignedInteger('inbound_id');
             $table->mediumInteger('payment_cycle')->default('1024');
             $table->float('payment_price', 20, 2);
@@ -27,6 +26,7 @@ return new class extends Migration
             $table->timestamps();
         });
     }
+
     /**
      * Reverse the migrations.
      */

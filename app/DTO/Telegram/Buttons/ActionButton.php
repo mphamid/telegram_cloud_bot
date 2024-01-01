@@ -2,7 +2,6 @@
 
 namespace App\DTO\Telegram\Buttons;
 
-
 use App\DTO\Telegram\Callback\RunActionDto;
 use App\DTO\Telegram\PageDto;
 use mphamid\ServiceRepository\BaseDto;
@@ -20,9 +19,12 @@ use mphamid\ServiceRepository\BaseDto;
 class ActionButton extends BaseDto
 {
     protected string $title;
+
     protected PageDto $page;
+
     protected string $actionName;
-    protected ?string $value=null;
+
+    protected ?string $value = null;
 
     public function render(): array
     {
@@ -31,7 +33,8 @@ class ActionButton extends BaseDto
             ->setId($this->page->getId())
             ->setActionName($this->actionName)
             ->setValue($this->value);
-        $returnArray[] = ['text' => $this->title, "callback_data" => $dto->toCallbackData()];
+        $returnArray[] = ['text' => $this->title, 'callback_data' => $dto->toCallbackData()];
+
         return $returnArray;
     }
 }

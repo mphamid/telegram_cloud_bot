@@ -5,6 +5,7 @@ namespace App\DTO\Telegram;
 use App\Base\TelegramPageManager;
 use Illuminate\Support\Facades\Log;
 use mphamid\ServiceRepository\BaseDto;
+use ReflectionClass;
 
 /**
  * @method $this setId(string $id)
@@ -15,60 +16,39 @@ use mphamid\ServiceRepository\BaseDto;
  */
 class PageDto extends BaseDto
 {
-    private array $replaceArray = ['pageKey' => 'pk'];
-
     protected string $pageKey;
     protected ?string $id = null;
     protected ?int $pageNumber = null;
+    private array $replaceArray = ['pageKey' => 'pk'];
 
-    protected function appendReplaceArray(array $newReplaceArray): void
-    {
-        $this->replaceArray = array_merge($this->replaceArray, $newReplaceArray);
-    }
-
-    /**
-     * @return string
-     */
     public function toCallbackData(): string
     {
-        $callbackType = preg_replace("/(?![A-Z])./", "", str_replace('Dto', '', (new \ReflectionClass(get_called_class()))->getShortName()));
+        $callbackType = preg_replace('/(?![A-Z])./', '', str_replace('Dto', '', (new ReflectionClass(get_called_class()))->getShortName()));
         $callbackString = strtolower($callbackType) . '|' . $this->toData();
         if (strlen($callbackString) > 64) {
             Log::critical('Invalid Callback data : ' . $callbackString);
             $callbackString = 'disable';
         }
+
         return $callbackString;
     }
 
-    /**
-     * @return string
-     */
     public function toData(): string
     {
         return implode('|', $this->toArray());
     }
 
-    public function toJson(): string
-    {
-        return json_encode($this->toArray());
-    }
-
-    /**
-     * @return array
-     */
     public function toArray(): array
     {
         $pageArray = parent::toArray();
         $pageArray['pageKey'] = $pageArray['pageKey'] . (!is_null($pageArray['pageNumber']) ? $pageArray['pageNumber'] : '');
         unset($pageArray['pageNumber']);
+
         return array_filter($this->array_replace_keys($pageArray, $this->replaceArray));
     }
 
     /**
-     * @param array $array
-     * @param array $replacements
-     * @param boolean $override
-     * @return array
+     * @param bool $override
      */
     private function array_replace_keys(array $array, array $replacements, $override = false): array
     {
@@ -83,11 +63,16 @@ class PageDto extends BaseDto
                 }
             }
         }
+
         return $array;
     }
 
+    public function toJson(): string
+    {
+        return json_encode($this->toArray());
+    }
+
     /**
-     * @param string $classNameSpace
      * @return $this
      */
     public function setPage(string $classNameSpace): static
@@ -98,21 +83,27 @@ class PageDto extends BaseDto
             $callBackKey = 'MainMenu';
         }
         $this->pageKey = $callBackKey;
+
         return $this;
     }
 
     /**
-     * @param string $callBackKey
      * @return $this
      */
     public function setPageKey(string $callBackKey): static
     {
         $this->pageKey = $callBackKey;
+
         return $this;
     }
 
     public function getPageKeyWithPageNumber(): string
     {
         return $this->pageKey . (!is_null($this->pageNumber) ? $this->pageNumber : '');
+    }
+
+    protected function appendReplaceArray(array $newReplaceArray): void
+    {
+        $this->replaceArray = array_merge($this->replaceArray, $newReplaceArray);
     }
 }

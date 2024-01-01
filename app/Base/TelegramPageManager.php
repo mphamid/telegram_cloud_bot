@@ -17,8 +17,6 @@ class TelegramPageManager
     public static array $pages;
 
     /**
-     * @param string $classNameSpace
-     * @return void
      * @throws Exception
      */
     public static function register(string $classNameSpace): void
@@ -41,59 +39,41 @@ class TelegramPageManager
     }
 
     /**
-     * @param string $callbackData
-     * @return array
-     * @throws Exception
-     */
-    public static function parseCallbackData(string $callbackData): array
-    {
-        $dataArray = explode('|', $callbackData);
-        $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
-        unset($dataArray[0]);
-        $dto = $callbackTypeEnum->getDtoClass($dataArray);
-        $pageClass = $callbackTypeEnum->getPageClass($dto);
-        return [$dto, $pageClass, $callbackTypeEnum];
-    }
-
-    /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|CallbackQuery $callbackQuery
-     * @param string|null $messageId
-     * @return void
      * @throws TelegramSDKException
      * @throws Exception
      */
-    public static function processCallBackQuery(User $user, $receiverBot, string|CallbackQuery $callbackQuery, string $messageId = null): void
+    public static function processCallBackQuery(User $user, $receiverBot, string|CallbackQuery $callbackQuery, ?string $messageId = null): void
     {
         $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
         /** @var TelegramPage $pageClass */
-        list($dto, $pageClass, $callbackTypeEnum) = self::parseCallbackData($data);
+        [$dto, $pageClass, $callbackTypeEnum] = self::parseCallbackData($data);
         if (is_null($pageClass)) {
             $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
-                'text' => __('telegram.please_register_page')
+                'text' => __('telegram.please_register_page'),
             ]);
             dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
                 ->delay(now()->addSeconds(10))->onQueue('telegram');
+
             return;
         }
-        if(!in_array($user->accessLevel ,$pageClass->allowAccessLevel())){
-            Log::critical('Access Denied : '.$user->accessLevel->value.' : '.class_basename($pageClass));
+        if (!in_array($user->accessLevel, $pageClass->allowAccessLevel())) {
+            Log::critical('Access Denied : ' . $user->accessLevel->value . ' : ' . class_basename($pageClass));
             $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
-                'text' => __('telegram.access_denied')
+                'text' => __('telegram.access_denied'),
             ]);
             dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
                 ->delay(now()->addSeconds(15))->onQueue('telegram');
+
             return;
         }
-        if($receiverBot->pivot->last_state==$data){
+        if ($receiverBot->pivot->last_state == $data) {
             return;
         }
         $user->bot()->syncWithPivotValues($receiverBot->id, [
             'last_state' => $data,
-            'menu_message_id' => $messageId
+            'menu_message_id' => $messageId,
         ]);
         switch ($callbackTypeEnum->value) {
             case CallbackTypeEnum::PromptQuestion->value:
@@ -101,14 +81,14 @@ class TelegramPageManager
                     'chat_id' => $user->account_id,
                     'text' => $pageClass->getVariableMessage($dto->getVariableName()),
                     'reply_markup' => json_encode(['keyboard' => [
-                        [['text' => __('telegram.cancel_button')]]
-                    ], 'resize_keyboard' => true])
+                        [['text' => __('telegram.cancel_button')]],
+                    ], 'resize_keyboard' => true]),
                 ];
                 $sendMessage = Telegram::bot($receiverBot->username)->sendMessage($params);
                 $user->bot()->syncWithPivotValues($receiverBot->id, [
                     'last_state' => $data,
                     'prompt_message_id' => $sendMessage->get('message_id'),
-                    'menu_message_id' => $messageId
+                    'menu_message_id' => $messageId,
                 ]);
                 break;
             case CallbackTypeEnum::ChangeStatus->value:
@@ -119,20 +99,21 @@ class TelegramPageManager
                     Telegram::bot($receiverBot->username)->answerCallbackQuery([
                         'callback_query_id' => $callbackQueryId,
                         'text' => $alertMessage,
-                        'show_alert' => false
+                        'show_alert' => false,
                     ]);
                 }
                 $pageClass->process(
                     user: $user,
                     receiverBot: $receiverBot,
                     pageDto: $dto,
-                    messageId: $messageId);
+                    messageId: $messageId
+                );
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
                 $user->bot()->syncWithPivotValues($receiverBot->id, [
                     'last_state' => $data,
-                    'menu_message_id' => $messageId
+                    'menu_message_id' => $messageId,
                 ]);
                 $request = (new RunActionRequestDto())
                     ->setUser($user)
@@ -146,26 +127,39 @@ class TelegramPageManager
                         user: $user,
                         receiverBot: $receiverBot,
                         pageDto: $dto,
-                        messageId: $messageId);
+                        messageId: $messageId
+                    );
                 }
                 break;
             case CallbackTypeEnum::ChangePage->value:
-                if(!is_null($receiverBot->pivot->prompt_message_id)){
+                if (!is_null($receiverBot->pivot->prompt_message_id)) {
                     dispatch_sync(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $receiverBot->pivot->prompt_message_id));
                     $user->bot()->syncWithPivotValues($receiverBot->id, ['prompt_message_id' => null]);
                 }
-                $pageClass->process(user: $user,
+                $pageClass->process(
+                    user: $user,
                     receiverBot: $receiverBot,
                     pageDto: $dto,
-                    messageId: $messageId);
+                    messageId: $messageId
+                );
                 break;
         }
     }
 
     /**
-     * @param string $callBackKey
-     * @return TelegramPage|null
+     * @throws Exception
      */
+    public static function parseCallbackData(string $callbackData): array
+    {
+        $dataArray = explode('|', $callbackData);
+        $callbackTypeEnum = CallbackTypeEnum::from($dataArray[0]);
+        unset($dataArray[0]);
+        $dto = $callbackTypeEnum->getDtoClass($dataArray);
+        $pageClass = $callbackTypeEnum->getPageClass($dto);
+
+        return [$dto, $pageClass, $callbackTypeEnum];
+    }
+
     public static function getPageClass(string $callBackKey): ?TelegramPage
     {
         $isset = !isset(self::$pages[$callBackKey]);
@@ -175,5 +169,4 @@ class TelegramPageManager
 
         return resolve(self::$pages[$callBackKey]);
     }
-
 }

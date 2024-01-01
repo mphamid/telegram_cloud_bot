@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Validator;
 
 class BotWelcomeMessagePage extends TelegramPage
 {
-    public string $callBackKey = "BWM";
+    public string $callBackKey = 'BWM';
 
     public function __construct()
     {
@@ -29,23 +29,18 @@ class BotWelcomeMessagePage extends TelegramPage
     }
 
     /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|null $id
-     * @param string $variableName
-     * @param string|null $value
-     * @return bool
      * @throws Exception
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $validator = Validator::make(['description' => $value], [
-            'description' => "required|string|min:20"
+            'description' => 'required|string|min:20',
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
         $selectedBot = Bot::query()->with('servers')->where('username', $id)->first();
+
         return $selectedBot->update(['welcome_message' => $value]);
     }
 
@@ -55,6 +50,7 @@ class BotWelcomeMessagePage extends TelegramPage
         if (is_null($selectedBot)) {
             return __('pages.record_not_found');
         }
+
         return empty($selectedBot->welcome_message) ? '---' : $selectedBot->welcome_message;
     }
 
@@ -73,19 +69,23 @@ class BotWelcomeMessagePage extends TelegramPage
             ? $this->adminNavigationButton()
             : $this->resellerNavigationButton();
     }
+
     private function adminNavigationButton(): array
     {
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
         $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->pageDto->getId());
+
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),
         ];
     }
+
     private function resellerNavigationButton(): array
     {
         $adminMainPage = (new PageDto())->setPage(ResellerMainMenuPage::class);
         $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->pageDto->getId());
+
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.reseller_main.bot_setting'))->setPage($editBotPage)->render(),

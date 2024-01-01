@@ -32,7 +32,6 @@ return [
     */
     'bots' => [
 
-
         //        'mySecondBot' => [
         //            'token' => '123456:abc',
         //        ],
@@ -208,11 +207,11 @@ return [
     'certificate_path' => env('TELEGRAM_CERTIFICATE_PATH', 'YOUR-CERTIFICATE-PATH'),
     'base_url' => env('BASE_URL'),
     'default_fee' => env('DEFAULT_FEE', 5),
-    'bot_credit_currency' => env('BOT_CREDIT_CURRENCY','IRT'),
-    'create_price' => env('CREATE_PRICE','50000'),
+    'bot_credit_currency' => env('BOT_CREDIT_CURRENCY', 'IRT'),
+    'create_price' => env('CREATE_PRICE', '50000'),
     'admin' => [
         'user_ids' => explode(',', env('ADMIN_USER_IDS')),
         'bot_username' => env('ADMIN_BOT_USERNAME'),
-        'bot_token' => env('ADMIN_BOT_TOKEN')
-    ]
+        'bot_token' => env('ADMIN_BOT_TOKEN'),
+    ],
 ];

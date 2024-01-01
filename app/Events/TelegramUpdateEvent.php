@@ -9,12 +9,14 @@ use Telegram\Bot\Objects\Update;
 
 class TelegramUpdateEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable;
+    use InteractsWithSockets;
+    use SerializesModels;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(public string $botUsername ,public Update $update)
+    public function __construct(public string $botUsername, public Update $update)
     {
     }
 }

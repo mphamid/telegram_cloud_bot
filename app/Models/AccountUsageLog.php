@@ -13,6 +13,6 @@ class AccountUsageLog extends Model
         'account_id',
         'upload_bandwidth',
         'download_bandwidth',
-        'checked_timestamp'
+        'checked_timestamp',
     ];
 }

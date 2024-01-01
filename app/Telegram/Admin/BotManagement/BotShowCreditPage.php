@@ -22,7 +22,8 @@ use Throwable;
 
 class BotShowCreditPage extends TelegramPage
 {
-    public string $callBackKey = "BSC";
+    public string $callBackKey = 'BSC';
+
     private ?string $id;
 
     public function __construct()
@@ -35,7 +36,7 @@ class BotShowCreditPage extends TelegramPage
         return [AccessLevelEnum::Admin];
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -46,23 +47,18 @@ class BotShowCreditPage extends TelegramPage
     }
 
     /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|null $id
-     * @param string $variableName
-     * @param string|null $value
-     * @return bool
      * @throws Exception
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $validator = Validator::make(['description' => $value], [
-            'description' => "required|string"
+            'description' => 'required|string',
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
         $this->id = $id;
+
         return match ($variableName) {
             'd' => $this->editDescription($value),
             default => false
@@ -70,8 +66,6 @@ class BotShowCreditPage extends TelegramPage
     }
 
     /**
-     * @param string $value
-     * @return bool
      * @throws Throwable
      */
     private function editDescription(string $value): bool
@@ -80,6 +74,7 @@ class BotShowCreditPage extends TelegramPage
         if (is_null($credit)) {
             return false;
         }
+
         return $credit->update(['description' => $value]);
     }
 
@@ -95,10 +90,11 @@ class BotShowCreditPage extends TelegramPage
         $message = Telegram::bot($request->getReceiverBot()->username)->sendMessage([
             'chat_id' => $request->getUser()->account_id,
             'parse_mode' => 'HTML',
-            'text' => __('pages.disable_future')
+            'text' => __('pages.disable_future'),
         ]);
         dispatch(new TelegramDeleteMessageJob($request->getReceiverBot()->username, $request->getUser()->account_id, $message->get('message_id')))
             ->delay(now()->addSeconds(15))->onQueue('telegram');
+
         return false;
     }
 
@@ -111,8 +107,9 @@ class BotShowCreditPage extends TelegramPage
             '<b>' . __('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name) . "\n" .
             '<b>' . __('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n" .
             '<b>' . __('pages.bot_show_credit.transaction_at') . "</b> : \n" . Jalalian::fromCarbon($credit->created_at)->format('Y-m-d H:i:s') . "\n" .
-            '<b>' . __('pages.bot_show_credit.amount') . " ( " . $creditCurrency . " )</b> : \n" . number_format($credit->credit) . "\n" .
+            '<b>' . __('pages.bot_show_credit.amount') . ' ( ' . $creditCurrency . " )</b> : \n" . number_format($credit->credit) . "\n" .
             '<b>' . __('pages.bot_show_credit.description') . "</b> : \n" . (empty($credit->description) ? '⛔️' : $credit->description) . "\n";
+
         return $message;
     }
 

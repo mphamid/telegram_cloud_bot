@@ -25,8 +25,8 @@ return [
         OrderStatusEnum::InsufficientBalance->value => 'در انتظار تامین اعتبار',
         OrderStatusEnum::Paid->value => 'پرداخت شده',
     ],
-    'server_selection_type'=>[
-        ServerSelectionType::Manual->value=>'انتخاب توسط کاربر',
-        ServerSelectionType::RoundRobin->value=>'انتخاب چرخشی(در صورت وجود چند سرور)',
-    ]
+    'server_selection_type' => [
+        ServerSelectionType::Manual->value => 'انتخاب توسط کاربر',
+        ServerSelectionType::RoundRobin->value => 'انتخاب چرخشی(در صورت وجود چند سرور)',
+    ],
 ];

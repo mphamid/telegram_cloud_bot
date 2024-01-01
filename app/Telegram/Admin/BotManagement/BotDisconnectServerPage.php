@@ -17,7 +17,8 @@ use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class BotDisconnectServerPage extends TelegramPage
 {
-    public string $callBackKey = "BDS";
+    public string $callBackKey = 'BDS';
+
     private ?string $id;
 
     public function allowAccessLevel(): array
@@ -33,8 +34,6 @@ class BotDisconnectServerPage extends TelegramPage
     }
 
     /**
-     * @param RunActionRequestDto $request
-     * @return bool
      * @throws TelegramSDKException
      */
     public function selectServer(RunActionRequestDto $request): bool
@@ -53,11 +52,13 @@ class BotDisconnectServerPage extends TelegramPage
                 user: $request->getUser(),
                 receiverBot: $request->getReceiverBot(),
                 pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($request->getId()),
-                messageId: $request->getReceiverBot()->pivot->menu_message_id);
+                messageId: $request->getReceiverBot()->pivot->menu_message_id
+            );
+
         return false;
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -70,6 +71,7 @@ class BotDisconnectServerPage extends TelegramPage
     protected function replyMessage(): string
     {
         $selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
+
         return (new BotShowPage())->botDetail($selectedBot, $this->user) . "\n" . __('pages.bot_disconnect_server.main');
     }
 

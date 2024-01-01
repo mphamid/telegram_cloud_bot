@@ -7,7 +7,6 @@ use App\Listeners\TelegramUpdateListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Telegram\Bot\Events\UpdateEvent;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -21,8 +20,8 @@ class EventServiceProvider extends ServiceProvider
             SendEmailVerificationNotification::class,
         ],
         TelegramUpdateEvent::class => [
-            TelegramUpdateListener::class
-        ]
+            TelegramUpdateListener::class,
+        ],
     ];
 
     /**

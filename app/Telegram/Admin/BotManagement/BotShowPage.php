@@ -22,8 +22,10 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 
 class BotShowPage extends TelegramPage
 {
-    public string $callBackKey = "BS";
+    public string $callBackKey = 'BS';
+
     private ?bot $selectedBot;
+
     private ?string $id;
 
     public function __construct()
@@ -43,7 +45,7 @@ class BotShowPage extends TelegramPage
         return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -63,6 +65,7 @@ class BotShowPage extends TelegramPage
     {
         $bot = Bot::query()->where('username', $requestDto->getId())->first();
         $bot->server_selection = ServerSelectionType::from($requestDto->getValue());
+
         return $bot->save();
     }
 
@@ -91,14 +94,14 @@ class BotShowPage extends TelegramPage
                 Cache::delete('bot' . $this->selectedBot->id);
             }
             $this->selectedBot->update([$variables[$variableName] => $value]);
+
             return true;
         }
+
         return false;
     }
 
     /**
-     * @param $receiverBot
-     * @param User $user
      * @return false
      */
     public function SameBotError($receiverBot, User $user): bool
@@ -106,27 +109,24 @@ class BotShowPage extends TelegramPage
         try {
             $message = Telegram::bot($receiverBot->username)->sendMessage([
                 'chat_id' => $user->account_id,
-                'text' => __('pages.bot_show.can_not_edit_current_bot')
+                'text' => __('pages.bot_show.can_not_edit_current_bot'),
             ]);
             dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
                 ->delay(now()->addSeconds(10))->onQueue('telegram');
         } catch (Exception $exception) {
 
         }
+
         return false;
     }
 
     protected function replyMessage(): string
     {
         $this->selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
+
         return $this->botDetail($this->selectedBot);
     }
 
-    /**
-     * @param Bot|null $selectedBot
-     * @param User|null $user
-     * @return string
-     */
     public function botDetail(?Bot $selectedBot, ?User $user = null): string
     {
         if (!is_null($user)) {
@@ -152,15 +152,16 @@ class BotShowPage extends TelegramPage
             $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
             $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
             $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.connected_server') . "</b> : " . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.server_selection_type') . "</b> : " . $selectedBot->server_selection->title() . "\n";
-            $message .= '<b>' . __('pages.bot_show.credit') . "</b> : " . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
+            $message .= '<b>' . __('pages.bot_show.connected_server') . '</b> : ' . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : ' . $selectedBot->server_selection->title() . "\n";
+            $message .= '<b>' . __('pages.bot_show.credit') . '</b> : ' . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-                $message .= '<b>' . __('pages.bot_show.create_fee') . "</b> : " . $selectedBot->create_fee . " %\n";
-                $message .= '<b>' . __('pages.bot_show.charge_fee') . "</b> : " . $selectedBot->charge_fee . " %\n";
+                $message .= '<b>' . __('pages.bot_show.create_fee') . '</b> : ' . $selectedBot->create_fee . " %\n";
+                $message .= '<b>' . __('pages.bot_show.charge_fee') . '</b> : ' . $selectedBot->charge_fee . " %\n";
             }
-            $message .= '<b>' . __('pages.bot_show.create_price') . "</b> : " . number_format($selectedBot->create_price) . ' ' . $creditCurrency . " \n";
+            $message .= '<b>' . __('pages.bot_show.create_price') . '</b> : ' . number_format($selectedBot->create_price) . ' ' . $creditCurrency . " \n";
         }
+
         return $message;
     }
 
@@ -209,26 +210,23 @@ class BotShowPage extends TelegramPage
                 if ($this->user->accessLevel == AccessLevelEnum::Admin) {
                     $actionButtons[] = [
                         (new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render(),
-                        (new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render()
+                        (new ChangePageButton())->setTitle(__('pages.bot_show.manage_connection'))->setPage($botConnectionPage)->render(),
                     ];
                 }
             } else {
                 $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.username'))->setVariableName('u')->render();
             }
         }
+
         return $this->appendNavigationButtons($actionButtons);
     }
 
-    /**
-     * @param array $actionButtons
-     * @param User|null $user
-     * @return bool|string
-     */
     public function appendNavigationButtons(array $actionButtons, ?User $user = null): string|bool
     {
         if (!is_null($user)) {
             $this->user = $user;
         }
+
         return ($this->user->accessLevel == AccessLevelEnum::Admin)
             ? $this->adminNavigationButton($actionButtons)
             : $this->resellerNavigationButton($actionButtons);
@@ -246,6 +244,7 @@ class BotShowPage extends TelegramPage
                 (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_list'))->setPage($botListPage)->render(),
             ],
         ];
+
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
 
@@ -253,9 +252,9 @@ class BotShowPage extends TelegramPage
     {
         $mainPage = (new PageDto())->setPage(ResellerMainMenuPage::class);
         $navigationButton = [
-            [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()]
+            [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()],
         ];
+
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
-
 }

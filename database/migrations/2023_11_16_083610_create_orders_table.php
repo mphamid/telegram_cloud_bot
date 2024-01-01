@@ -5,8 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -17,7 +16,7 @@ return new class extends Migration
             $table->foreignUlid('server_id');
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
-            $table->string('status',50)->default(OrderStatusEnum::Pending->value);
+            $table->string('status', 50)->default(OrderStatusEnum::Pending->value);
             $table->timestamps();
         });
         Schema::table('orders', function (Blueprint $table) {

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string $username
  * @property string $token
- * @property bool|integer $is_active
+ * @property bool|int $is_active
  * @property float $credit
  * @property float $create_fee
  * @property float $charge_fee
@@ -23,9 +23,11 @@ class Bot extends Model
     use HasUlids;
 
     protected $fillable = ['name', 'username', 'token', 'credit', 'create_fee', 'charge_fee', 'create_price', 'welcome_message', 'server_selection', 'is_active'];
+
     protected $casts = [
-        'server_selection' => ServerSelectionType::class
+        'server_selection' => ServerSelectionType::class,
     ];
+
     public function users()
     {
         return $this->belongsToMany(User::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');

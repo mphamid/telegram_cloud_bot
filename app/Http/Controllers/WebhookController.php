@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\TelegramUpdateEvent;
 use App\Models\Account;
 use App\Models\Bot;
-use App\Models\Server;
 use App\Services\Inbound\InboundService;
-use App\Services\Server\SupportedPanel\Sanaei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -15,19 +13,21 @@ use Telegram\Bot\Objects\Update as UpdateObject;
 
 class WebhookController extends Controller
 {
-
     public function webhook(Request $request, $botId)
     {
         $botUsername = Cache::rememberForever('bot' . $botId, function () use ($botId) {
             $botRow = Bot::query()->find($botId);
+
             return is_null($botRow) ? null : $botRow->username;
         });
         if (is_null($botUsername)) {
-            Log::debug('Bot not found '.$botId);
+            Log::debug('Bot not found ' . $botId);
+
             return 'access denied';
         }
         $webhookUpdate = new UpdateObject($request->json());
         TelegramUpdateEvent::dispatch($botUsername, $webhookUpdate);
+
         return 'ok';
     }
 
@@ -53,7 +53,7 @@ class WebhookController extends Controller
         $sanaei = (new Sanaei())->setServer($server);
         $account = $sanaei->create('01hjy6q4cct8zswe3bsbwakzk0', '01hjy6q4ce3fmbjx29s7t65jhx');
         dd($account->toArray());*/
-        $account = Account::find('01hk0yq51rd6wrdgvspm98jtd7');
+        $account = Account::find('01hk0xs9hngeqtm3qq9tjeanhn');
         $inboundService = (new InboundService())->setAccount($account);
         $inboundService->getLink();
     }

@@ -17,11 +17,16 @@ use App\Telegram\Admin\UserManagement\UserManagementPage;
 
 class AdminMainMenuPage extends TelegramPage
 {
-    public string $callBackKey = "AMM";
+    public string $callBackKey = 'AMM';
 
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Admin];
+    }
+
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
+    {
+        return true;
     }
 
     protected function replyMessage(): string
@@ -38,6 +43,7 @@ class AdminMainMenuPage extends TelegramPage
         $message .= '<b>' . __('pages.admin_main_page.user_count') . '</b> : ' . $userCount . "\n";
         $message .= '<b>' . __('pages.admin_main_page.total_credit') . '</b> : ' . number_format($totalCredit) . ' ' . $creditCurrency . "\n";
         $message .= '<b>' . __('pages.admin_main_page.suspend_profit') . '</b> : ' . number_format($totalProfit) . ' ' . $creditCurrency . "\n";
+
         return $message;
     }
 
@@ -51,12 +57,7 @@ class AdminMainMenuPage extends TelegramPage
             [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
                 ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()],
             [(new ChangePageButton())->setTitle(__('pages.report.button'))
-                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()]
+                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()],
         ]);
-    }
-
-    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
-    {
-        return true;
     }
 }
