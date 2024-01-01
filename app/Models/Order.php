@@ -16,8 +16,9 @@ class Order extends Model
         'user_id',
         'status',
     ];
+
     protected $casts = [
-        'status' => OrderStatusEnum::class
+        'status' => OrderStatusEnum::class,
     ];
 
     public function server()

@@ -28,6 +28,6 @@ class CheckWebhookCommand extends Command
     {
         $webhookInfo = Telegram::bot(config('telegram.admin.bot_username'))->getWebhookInfo();
         dd($webhookInfo->toArray());
-//        $this->table(array_keys($webhookInfo->toArray()),[$webhookInfo->toArray()]);
+        //        $this->table(array_keys($webhookInfo->toArray()),[$webhookInfo->toArray()]);
     }
 }

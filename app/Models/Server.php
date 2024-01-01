@@ -20,7 +20,7 @@ class Server extends Model
         'is_active',
         'inbound_id',
         'payment_cycle',
-        'payment_price'
+        'payment_price',
     ];
 
     public function bots()

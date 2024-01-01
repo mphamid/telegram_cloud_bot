@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Bot;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class InitialDataSeeder extends Seeder
@@ -18,7 +17,7 @@ class InitialDataSeeder extends Seeder
             'username' => config('telegram.admin.bot_username'),
             'token' => config('telegram.admin.bot_token'),
             'welcome_message' => '',
-            'is_active' => true
+            'is_active' => true,
         ]);
 
     }

@@ -2,9 +2,9 @@
 
 namespace App\Services\Inbound\Enums;
 
-use App\Services\Inbound\SecutiryDto\RealityDto;
-use App\Services\Inbound\SecutiryDto\TlsDto;
-use App\Services\Inbound\SecutiryDto\XtlsDto;
+use App\Services\Inbound\SecurityDto\RealityDto;
+use App\Services\Inbound\SecurityDto\TlsDto;
+use App\Services\Inbound\SecurityDto\XtlsDto;
 
 enum SecurityEnum: string
 {

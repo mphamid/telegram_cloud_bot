@@ -24,7 +24,9 @@ use Telegram\Bot\Objects\Message;
 class TelegramUpdateListener
 {
     private User $user;
-    private Model|null $bot;
+
+    private ?Model $bot;
+
     private Bot $receiverBot;
 
     /**
@@ -35,8 +37,6 @@ class TelegramUpdateListener
     }
 
     /**
-     * @param TelegramUpdateEvent $telegramUpdateEvent
-     * @return void
      * @throws TelegramSDKException
      * @throws Exception
      */
@@ -89,7 +89,7 @@ class TelegramUpdateListener
         if (!is_null($message->get('text'))) {
             $this->deleteMessage($botUsername, $chatId, $message->get('message_id')); // delete enter message
             $this->deleteMessage($botUsername, $chatId, $this->receiverBot->pivot->prompt_message_id); // delete prompt message
-            list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
+            [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
             $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
 
             // Click Cancel Button
@@ -103,7 +103,7 @@ class TelegramUpdateListener
             }
             // Response prompt
             if (!empty($this->receiverBot->pivot->last_state)) {
-                list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
+                [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
                 $result = false;
                 try {
                     $result = $pageClass->setVariable($this->user, $this->receiverBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
@@ -112,10 +112,11 @@ class TelegramUpdateListener
                         ->sendMessage([
                             'chat_id' => $chatId,
                             'parse_mode' => 'HTML',
-                            'text' => '❗️ <b>' . $exception->getMessage() . '</b> ❗️'
+                            'text' => '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
                         ]);
                     dispatch(new TelegramDeleteMessageJob($botUsername, $chatId, $error_message->get('message_id')))
                         ->delay(now()->addSeconds(5))->onQueue('telegram');
+
                     // you can track user message in this block
                     return;
                 }
@@ -128,8 +129,63 @@ class TelegramUpdateListener
     }
 
     /**
-     * @param TelegramUpdateEvent $telegramUpdateEvent
-     * @return bool
+     * @throws TelegramSDKException
+     */
+    private function checkUserAndBot(TelegramUpdateEvent $telegramUpdateEvent): bool
+    {
+        $chat = $telegramUpdateEvent->update?->getChat();
+        if ($chat->isEmpty()) {
+            return false;
+        }
+
+        if ($chat->get('type') != 'private') {
+            Telegram::bot($telegramUpdateEvent->botUsername)
+                ->sendMessage([
+                    'chat_id' => $chat->get('id'),
+                    'text' => __('telegram.only_private_message'),
+                ]);
+
+            return false;
+        }
+        $userArray = [
+            'account_id' => $chat->get('id'),
+            'first_name' => $chat->get('first_name'),
+            'last_name' => $chat->get('last_name'),
+            'username' => $chat->get('username'),
+        ];
+        $this->user = User::firstOrCreate(['account_id' => $chat->get('id')], $userArray);
+        $this->bot = Bot::query()->where('username', $telegramUpdateEvent->botUsername)->first();
+        if (!$this->bot->is_active) {
+            Telegram::bot($telegramUpdateEvent->botUsername)
+                ->sendMessage([
+                    'chat_id' => $chat->get('id'),
+                    'text' => __('telegram.disable_bot'),
+                ]);
+
+            return false;
+        }
+        $receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
+        if (is_null($receiverBot)) {
+            $this->user->bot()->syncWithoutDetaching($this->bot->id, ['is_active' => true]);
+            $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
+
+            return true;
+        }
+        $this->receiverBot = $receiverBot;
+        if (!$this->receiverBot->pivot->is_active) {
+            Telegram::bot($telegramUpdateEvent->botUsername)
+                ->sendMessage([
+                    'chat_id' => $chat->get('id'),
+                    'text' => __('telegram.user_deactivate'),
+                ]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * @throws TelegramSDKException
      */
     public function checkAdminPermission(TelegramUpdateEvent $telegramUpdateEvent): bool
@@ -139,7 +195,7 @@ class TelegramUpdateListener
             Telegram::bot($telegramUpdateEvent->botUsername)
                 ->sendMessage([
                     'chat_id' => $chat->get('id'),
-                    'text' => __('telegram.admin_access_denied')
+                    'text' => __('telegram.admin_access_denied'),
                 ]);
 
             return false;
@@ -148,128 +204,6 @@ class TelegramUpdateListener
         return true;
     }
 
-    /**
-     * @param $botUsername
-     * @param TelegramUpdateEvent $telegramUpdateEvent
-     * @return void
-     */
-    public function deleteLatestMessage($botUsername, TelegramUpdateEvent $telegramUpdateEvent): void
-    {
-        $chat = $telegramUpdateEvent->update->getChat();
-        $message = $telegramUpdateEvent->update->getMessage();
-        if (!empty($chat) && !empty($message)) {
-            try {
-                Telegram::bot($botUsername)->deleteMessage([
-                    'chat_id' => $chat->get('id'),
-                    'message_id' => $message->get('message_id')
-                ]);
-            } catch (Exception $exception) {
-
-            }
-        }
-    }
-
-    /**
-     * @param TelegramUpdateEvent $telegramUpdateEvent
-     * @return bool
-     * @throws TelegramSDKException
-     */
-    private function checkUserAndBot(TelegramUpdateEvent $telegramUpdateEvent): bool
-    {
-        $chat = $telegramUpdateEvent->update?->getChat();
-        if($chat->isEmpty()){
-            return false;
-        }
-
-        if ($chat->get('type') != 'private') {
-            Telegram::bot($telegramUpdateEvent->botUsername)
-                ->sendMessage([
-                    'chat_id' => $chat->get('id'),
-                    'text' => __('telegram.only_private_message')
-                ]);
-            return false;
-        }
-        $userArray = [
-            "account_id" => $chat->get('id'),
-            "first_name" => $chat->get('first_name'),
-            "last_name" => $chat->get('last_name'),
-            "username" => $chat->get('username')
-        ];
-        $this->user = User::firstOrCreate(["account_id" => $chat->get('id')], $userArray);
-        $this->bot = Bot::query()->where('username', $telegramUpdateEvent->botUsername)->first();
-        if (!$this->bot->is_active) {
-            Telegram::bot($telegramUpdateEvent->botUsername)
-                ->sendMessage([
-                    'chat_id' => $chat->get('id'),
-                    'text' => __('telegram.disable_bot')
-                ]);
-
-            return false;
-        }
-        $receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
-        if (is_null($receiverBot)) {
-            $this->user->bot()->syncWithoutDetaching($this->bot->id, ['is_active' => true]);
-            $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
-            return true;
-        }
-        $this->receiverBot = $receiverBot;
-        if (!$this->receiverBot->pivot->is_active) {
-            Telegram::bot($telegramUpdateEvent->botUsername)
-                ->sendMessage([
-                    'chat_id' => $chat->get('id'),
-                    'text' => __('telegram.user_deactivate')
-                ]);
-
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * @param string $botUsername
-     * @param string $chatId
-     * @param string|null $messageId
-     * @param bool $logException
-     * @return void
-     */
-    private function deleteMessage(string $botUsername, string $chatId, ?string $messageId, bool $logException = false): void
-    {
-        if (is_null($messageId)) {
-            return;
-        }
-        try {
-            Telegram::bot($botUsername)->deleteMessage([
-                'chat_id' => $chatId,
-                'message_id' => $messageId
-            ]);
-        } catch (Exception $exception) {
-            if ($logException) {
-                Log::critical('exception in delete message : ' . $exception->getMessage());
-            }
-        }
-    }
-
-    /**
-     * @param string $botUsername
-     * @param int $chatId
-     * @return Message
-     * @throws TelegramSDKException
-     */
-    public function removeKeyboard(string $botUsername, int $chatId): Message
-    {
-        return Telegram::bot($botUsername)
-            ->sendMessage([
-                'chat_id' => $chatId,
-                'text' => __('telegram.back_to_menu'),
-                'reply_markup' => json_encode(['remove_keyboard' => true])
-            ]);
-    }
-
-    /**
-     * @param TelegramUpdateEvent $telegramUpdateEvent
-     * @return bool
-     */
     private function isResellerUser(TelegramUpdateEvent $telegramUpdateEvent): bool
     {
         $chat = $telegramUpdateEvent->update->getChat();
@@ -283,5 +217,51 @@ class TelegramUpdateListener
         }
 
         return false;
+    }
+
+    private function deleteMessage(string $botUsername, string $chatId, ?string $messageId, bool $logException = false): void
+    {
+        if (is_null($messageId)) {
+            return;
+        }
+        try {
+            Telegram::bot($botUsername)->deleteMessage([
+                'chat_id' => $chatId,
+                'message_id' => $messageId,
+            ]);
+        } catch (Exception $exception) {
+            if ($logException) {
+                Log::critical('exception in delete message : ' . $exception->getMessage());
+            }
+        }
+    }
+
+    /**
+     * @throws TelegramSDKException
+     */
+    public function removeKeyboard(string $botUsername, int $chatId): Message
+    {
+        return Telegram::bot($botUsername)
+            ->sendMessage([
+                'chat_id' => $chatId,
+                'text' => __('telegram.back_to_menu'),
+                'reply_markup' => json_encode(['remove_keyboard' => true]),
+            ]);
+    }
+
+    public function deleteLatestMessage($botUsername, TelegramUpdateEvent $telegramUpdateEvent): void
+    {
+        $chat = $telegramUpdateEvent->update->getChat();
+        $message = $telegramUpdateEvent->update->getMessage();
+        if (!empty($chat) && !empty($message)) {
+            try {
+                Telegram::bot($botUsername)->deleteMessage([
+                    'chat_id' => $chat->get('id'),
+                    'message_id' => $message->get('message_id'),
+                ]);
+            } catch (Exception $exception) {
+
+            }
+        }
     }
 }

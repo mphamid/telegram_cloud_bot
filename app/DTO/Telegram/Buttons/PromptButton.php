@@ -2,7 +2,6 @@
 
 namespace App\DTO\Telegram\Buttons;
 
-
 use App\DTO\Telegram\Callback\PromptQuestionDto;
 use App\DTO\Telegram\PageDto;
 use mphamid\ServiceRepository\BaseDto;
@@ -20,14 +19,19 @@ use mphamid\ServiceRepository\BaseDto;
 class PromptButton extends BaseDto
 {
     protected string $title;
+
     protected PageDto $page;
+
     protected string $variableName;
+
     protected ?string $variableValue = null;
+
     private bool $forceShowValueButton = false;
 
     public function forceShowValue($is_force = true): static
     {
         $this->forceShowValueButton = $is_force;
+
         return $this;
     }
 
@@ -39,9 +43,10 @@ class PromptButton extends BaseDto
             ->setVariableName($this->variableName);
         if (!is_null($this->variableValue) || $this->forceShowValueButton) {
             $text = empty($this->variableValue) ? '---' : $this->variableValue;
-            $returnArray[] = ['text' => $text, "callback_data" => $dto->toCallbackData()];
+            $returnArray[] = ['text' => $text, 'callback_data' => $dto->toCallbackData()];
         }
-        $returnArray[] = ['text' => $this->title . (!is_null($this->variableValue) ? " :" : ""), "callback_data" => $dto->toCallbackData()];
+        $returnArray[] = ['text' => $this->title . (!is_null($this->variableValue) ? ' :' : ''), 'callback_data' => $dto->toCallbackData()];
+
         return $returnArray;
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class BotCreditLog extends Model
 {
     use HasFactory;
+
     protected $fillable = ['bot_id', 'credit', 'description'];
 
     public function bot()

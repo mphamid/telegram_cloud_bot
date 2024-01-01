@@ -11,7 +11,7 @@ use App\Telegram\Admin\ServerManagement\ServerListPage;
 
 class ResellerMainMenuPage extends TelegramPage
 {
-    public string $callBackKey = "RMM";
+    public string $callBackKey = 'RMM';
 
     public function allowAccessLevel(): array
     {
@@ -29,7 +29,7 @@ class ResellerMainMenuPage extends TelegramPage
         $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : ' . number_format($this->receiverBot->credit) . ' ' . $creditCurrency . "\n";
         $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : ' . $serverCount . "\n";
         $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : ' . $accountCount . "\n";
-        $message .= '<b>' . __('pages.bot_show.server_selection_type') . "</b> : " . $this->receiverBot->server_selection->title() . "\n";
+        $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : ' . $this->receiverBot->server_selection->title() . "\n";
 
         return $message;
     }
@@ -41,6 +41,7 @@ class ResellerMainMenuPage extends TelegramPage
             ->setPage((new PageDto())->setPage(ServerListPage::class))->render()];
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.reseller_main.bot_setting'))
             ->setPage($botShowPage)->render()];
+
         return $this->inlineKeyboard($buttonArray);
     }
 }

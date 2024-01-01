@@ -17,7 +17,8 @@ use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class BotConnectToServerPage extends TelegramPage
 {
-    public string $callBackKey = "BCS";
+    public string $callBackKey = 'BCS';
+
     private ?string $id;
 
     public function allowAccessLevel(): array
@@ -33,8 +34,6 @@ class BotConnectToServerPage extends TelegramPage
     }
 
     /**
-     * @param RunActionRequestDto $request
-     * @return bool
      * @throws TelegramSDKException
      */
     public function selectServer(RunActionRequestDto $request): bool
@@ -53,11 +52,13 @@ class BotConnectToServerPage extends TelegramPage
                 user: $request->getUser(),
                 receiverBot: $request->getReceiverBot(),
                 pageDto: (new ChangePageDto())->setPage(BotConnectionPage::class)->setId($request->getId()),
-                messageId: $request->getReceiverBot()->pivot->menu_message_id);
+                messageId: $request->getReceiverBot()->pivot->menu_message_id
+            );
+
         return false;
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -70,6 +71,7 @@ class BotConnectToServerPage extends TelegramPage
     protected function replyMessage(): string
     {
         $selectedBot = Bot::query()->with('servers')->withCount('users')->where('username', $this->id)->first();
+
         return (new BotShowPage())->botDetail($selectedBot, $this->user) . "\n" . __('pages.bot_connect_to_server.main');
     }
 
@@ -98,7 +100,7 @@ class BotConnectToServerPage extends TelegramPage
                 $arrayIndex++;
             }
         }
-        ++$arrayIndex;
+        $arrayIndex++;
         $page = (new PageDto())->setPage(self::class)->setId($this->id);
         $paginationKey = $this->getPaginateKey($allActiveServer, $page);
         if (!empty($paginationKey)) {

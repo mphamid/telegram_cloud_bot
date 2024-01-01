@@ -19,8 +19,9 @@ class Account extends Model
         'link',
         'payment_cycle',
         'paid_bandwidth',
-        'unpaid_bandwidth'
+        'unpaid_bandwidth',
     ];
+
     public function server()
     {
         return $this->belongsTo(Server::class);

@@ -20,9 +20,6 @@ class AccountShowPage extends TelegramPage
 {
     public string $callBackKey = 'CAS';
 
-    /**
-     * @return array
-     */
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
@@ -38,21 +35,21 @@ class AccountShowPage extends TelegramPage
     public function getQrCode(RunActionRequestDto $requestDto)
     {
         $account = Account::query()->where('id', $requestDto->getId())->first();
-        $filePath = storage_path('app/account/' . $account->created_at->format('Ymd') . '/' );
+        $filePath = storage_path('app/account/' . $account->created_at->format('Ymd') . '/');
         if (!File::exists($filePath)) {
             File::makeDirectory($filePath, 0755, true);
         }
         $filePath .= $account->id . '.png';
-        if(!File::exists($filePath)){
+        if (!File::exists($filePath)) {
             QrCode::format('png')->size(300)
                 ->generate($account->link, $filePath);
         }
-        try{
+        try {
             Telegram::bot($requestDto->getReceiverBot()->username)->deleteMessage([
                 'chat_id' => $requestDto->getUser()->account_id,
-                'message_id' => $requestDto->getReceiverBot()->pivot->menu_message_id
+                'message_id' => $requestDto->getReceiverBot()->pivot->menu_message_id,
             ]);
-        }catch (Exception $exception){
+        } catch (Exception $exception) {
 
         }
         Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
@@ -61,15 +58,14 @@ class AccountShowPage extends TelegramPage
             'caption' => $account->link,
             'protect_content' => true,
         ]);
+
         return true;
     }
 
-    /**
-     * @return string
-     */
     protected function replyMessage(): string
     {
         $message = 'توضیحات اکانت';
+
         return $message;
     }
 
@@ -81,7 +77,6 @@ class AccountShowPage extends TelegramPage
         $actionButton = (new ActionButton())->setPage($this->pageDto);
 
         $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
-
 
         $buttonArray[] = $this->navigationButton();
 

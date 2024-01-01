@@ -18,8 +18,9 @@ class ServerInbound extends Model
         'port',
         'protocol',
         'stream_settings',
-        'sniffing'
+        'sniffing',
     ];
+
     public function server()
     {
         return $this->belongsTo(Server::class);

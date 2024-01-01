@@ -16,10 +16,12 @@ use mphamid\ServiceRepository\BaseDto;
 class TcpDto extends BaseDto
 {
     protected string $headerType;
+
     protected ?string $path;
+
     protected ?string $host;
 
-    public function __construct(array $dataArray = null, bool $throwException = false)
+    public function __construct(?array $dataArray = null, bool $throwException = false)
     {
         $this->headerType = $dataArray['header']['type'];
         if ($this->headerType != 'none') {

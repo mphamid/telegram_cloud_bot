@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 class AccountException extends ServiceException
 {
     public const INVALID_ORDER_STATUS = 'invalid_order_status';
+
     public const ORDER_NOT_FOUND = 'order_not_found';
 
     public function configureExceptions(): void

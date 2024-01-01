@@ -22,11 +22,17 @@ use mphamid\ServiceRepository\BaseDto;
 class ServerInfoDto extends BaseDto
 {
     protected string $id;
+
     protected string $baseUrl;
+
     protected string $username;
+
     protected string $password;
+
     protected int $accountBandwidth;
+
     protected int $paymentCycle;
+
     protected int $inboundId;
 
     public function setServer(Server $server): static
@@ -41,9 +47,11 @@ class ServerInfoDto extends BaseDto
 
         return $this;
     }
+
     public function setAccountBandwidth($bandwidth): static
     {
         $this->accountBandwidth = $bandwidth * 1024 * 1024;
+
         return $this;
     }
 }

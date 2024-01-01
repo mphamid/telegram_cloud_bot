@@ -12,7 +12,10 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 
 class TelegramDeleteMessageJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -32,7 +35,7 @@ class TelegramDeleteMessageJob implements ShouldQueue
         try {
             Telegram::bot($this->botUsername)->deleteMessage([
                 'chat_id' => $this->chatId,
-                'message_id' => $this->messageId
+                'message_id' => $this->messageId,
             ]);
         } catch (Exception $exception) {
 

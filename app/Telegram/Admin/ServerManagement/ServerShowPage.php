@@ -17,12 +17,15 @@ use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 use Telegram\Bot\Laravel\Facades\Telegram;
+
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
 {
-    public string $callBackKey = "SSh";
+    public string $callBackKey = 'SSh';
+
     private ?Server $selectedServer;
+
     private ?string $id;
 
     public function __construct()
@@ -38,7 +41,7 @@ class ServerShowPage extends TelegramPage
             'c' => __('pages.server_show.prompt.connect_to_admin'),
             'pc' => __('pages.server_show.prompt.payment_cycle'),
             'pp' => __('pages.server_show.prompt.payment_price'),
-            'ii' => __('pages.server_show.prompt.inbound_id')
+            'ii' => __('pages.server_show.prompt.inbound_id'),
         ];
     }
 
@@ -47,7 +50,7 @@ class ServerShowPage extends TelegramPage
         return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -80,7 +83,7 @@ class ServerShowPage extends TelegramPage
             'c' => 'connect_to_admin',
             'pc' => 'payment_cycle',
             'pp' => 'payment_price',
-            'ii' => 'inbound_id'
+            'ii' => 'inbound_id',
         ];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
@@ -88,15 +91,18 @@ class ServerShowPage extends TelegramPage
             }
             $this->validate($variables[$variableName], $value);
             $this->selectedServer->update([$variables[$variableName] => $value]);
+
             return true;
         }
+
         return false;
     }
 
+    private function connectToBot(User $user, $receiverBot, Server $selectedServer, ?string $value)
+    {
+    }
+
     /**
-     * @param $fieldName
-     * @param $value
-     * @return void
      * @throws Exception
      */
     private function validate($fieldName, $value): void
@@ -117,7 +123,7 @@ class ServerShowPage extends TelegramPage
         $validator = Validator::make([$fieldName => $value], [
             array_filter($validateRule, function ($k) use ($fieldName) {
                 return $k == $fieldName;
-            }, ARRAY_FILTER_USE_KEY)
+            }, ARRAY_FILTER_USE_KEY),
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
@@ -133,10 +139,6 @@ class ServerShowPage extends TelegramPage
     }
 
     /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|null $id
-     * @param $callbackQueryId
      * @return true
      */
     public function deleteServer(User $user, $receiverBot, ?string $id, $callbackQueryId): bool
@@ -147,7 +149,7 @@ class ServerShowPage extends TelegramPage
                 $message = Telegram::bot($receiverBot->username)->sendMessage([
                     'chat_id' => $user->account_id,
                     'parse_mode' => 'HTML',
-                    'text' => __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count])
+                    'text' => __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count]),
                 ]);
                 dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
                     ->delay(now()->addSeconds(15))->onQueue('telegram');
@@ -155,10 +157,12 @@ class ServerShowPage extends TelegramPage
                 return false;
             }
             $selectedBot->delete();
+
             return true;
         } catch (Exception $exception) {
 
         }
+
         return true;
     }
 
@@ -189,6 +193,11 @@ class ServerShowPage extends TelegramPage
 
             return $message;
         }
+    }
+
+    private function convertToGig(int $payment_cycle): int
+    {
+        return $payment_cycle / 1024;
     }
 
     protected function keyboard()
@@ -237,6 +246,7 @@ class ServerShowPage extends TelegramPage
             [(new ChangePageButton())->setTitle(__('pages.server_show.back_to_server_list'))->setPage($botListPage)->render()],
             [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()],
         ];
+
         return $this->inlineKeyboard(array_merge($actionButtons, $navigationButton));
     }
 
@@ -252,16 +262,7 @@ class ServerShowPage extends TelegramPage
                 }
             }
         }
+
         return $retStr;
     }
-
-    private function connectToBot(User $user, $receiverBot, Server $selectedServer, ?string $value)
-    {
-    }
-
-    private function convertToGig(int $payment_cycle): int
-    {
-        return $payment_cycle / 1024;
-    }
-
 }

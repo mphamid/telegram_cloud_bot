@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Inbound\SecutiryDto;
+namespace App\Services\Inbound\SecurityDto;
 
 use Illuminate\Support\Arr;
 use mphamid\ServiceRepository\BaseDto;
@@ -20,12 +20,16 @@ use mphamid\ServiceRepository\BaseDto;
 class RealityDto extends BaseDto
 {
     protected string $fingerprint;
+
     protected string $spiderX;
+
     protected string $publicKey;
+
     protected string $sni;
+
     protected string $sid;
 
-    public function __construct(array $dataArray = null, bool $throwException = false)
+    public function __construct(?array $dataArray = null, bool $throwException = false)
     {
         $this->fingerprint = $dataArray['settings']['fingerprint'];
         $this->spiderX = $dataArray['settings']['spiderX'];

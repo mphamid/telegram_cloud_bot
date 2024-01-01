@@ -19,7 +19,8 @@ use Throwable;
 
 class BotCreditListPage extends TelegramPage
 {
-    public string $callBackKey = "BCL";
+    public string $callBackKey = 'BCL';
+
     private ?string $id;
 
     public function __construct()
@@ -34,7 +35,7 @@ class BotCreditListPage extends TelegramPage
         return [AccessLevelEnum::Admin];
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         $this->id = $pageDto->getId();
         $this->user = $user;
@@ -45,23 +46,18 @@ class BotCreditListPage extends TelegramPage
     }
 
     /**
-     * @param User $user
-     * @param $receiverBot
-     * @param string|null $id
-     * @param string $variableName
-     * @param string|null $value
-     * @return bool
      * @throws Exception
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $validator = Validator::make(['amount' => $value], [
-            'amount' => "required|numeric|min:1|max:100000000"
+            'amount' => 'required|numeric|min:1|max:100000000',
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
         $this->id = $id;
+
         return match ($variableName) {
             'i' => $this->increaseCredit($value),
             'd' => $this->decreaseCredit($value),
@@ -70,8 +66,6 @@ class BotCreditListPage extends TelegramPage
     }
 
     /**
-     * @param int $value
-     * @return bool
      * @throws Throwable
      */
     private function increaseCredit(int $value): bool
@@ -93,8 +87,6 @@ class BotCreditListPage extends TelegramPage
     }
 
     /**
-     * @param int $value
-     * @return bool
      * @throws Throwable
      */
     private function decreaseCredit(int $value): bool
@@ -118,9 +110,10 @@ class BotCreditListPage extends TelegramPage
     protected function replyMessage(): string
     {
         $selectedBot = Bot::query()->with('servers')->withCount(['users', 'credits'])->where('username', $this->id)->first();
-        if(is_null($selectedBot)){
+        if (is_null($selectedBot)) {
             return __('pages.record_not_found');
         }
+
         return (new BotShowPage())->botDetail($selectedBot, $this->user) . "\n" .
             (($selectedBot->credits_count == 0)
                 ? __('pages.bot_credit.empty_list')
@@ -131,7 +124,7 @@ class BotCreditListPage extends TelegramPage
     {
         $botUsername = $this->id;
         $bot = Bot::query()->where('username', $botUsername)->first();
-        if(is_null($bot)){
+        if (is_null($bot)) {
             return $this->inlineKeyboard([$this->navigationButton()]);
         }
         $botCredits = BotCreditLog::query()
@@ -156,7 +149,7 @@ class BotCreditListPage extends TelegramPage
                 $arrayIndex++;
             }
         }
-        ++$arrayIndex;
+        $arrayIndex++;
         $page = (new PageDto())->setPage(self::class)->setId($this->id);
         $paginationKey = $this->getPaginateKey($botCredits, $page);
         if (!empty($paginationKey)) {
@@ -179,6 +172,7 @@ class BotCreditListPage extends TelegramPage
     {
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
         $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
+
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class ServerListPage extends TelegramPage
 {
-    public string $callBackKey = "SL";
+    public string $callBackKey = 'SL';
 
     public function __construct()
     {
@@ -36,6 +36,7 @@ class ServerListPage extends TelegramPage
     {
         $this->user = $user;
         $this->receiverBot = $receiverBot;
+
         return match ($variableName) {
             'add_new_server' => $this->addNewServer($value),
             default => false
@@ -48,7 +49,7 @@ class ServerListPage extends TelegramPage
     public function addNewServer(?string $value): bool
     {
         $validator = Validator::make(['server_title' => $value], [
-            'server_title' => "string|min:3"
+            'server_title' => 'string|min:3',
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
@@ -96,10 +97,10 @@ class ServerListPage extends TelegramPage
         /** @var Server $server */
         foreach ($allServer->get() as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($server->name . " " . ($server->is_active ? '✅' : '❌'))
+                ->setTitle($server->name . ' ' . ($server->is_active ? '✅' : '❌'))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
-            if (fmod($index+1, $numberOfBotInRow) == 0) {
+            if (fmod($index + 1, $numberOfBotInRow) == 0) {
                 $arrayIndex++;
             }
         }
@@ -109,9 +110,8 @@ class ServerListPage extends TelegramPage
             $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
         }
 
-        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(ServerListPage::class))->setTitle(__('pages.server_list.add_new_server'))->setVariableName('add_new_server')->render();;
+        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(ServerListPage::class))->setTitle(__('pages.server_list.add_new_server'))->setVariableName('add_new_server')->render();
         $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()];
-
 
         return $this->inlineKeyboard(array_values($botButton));
     }

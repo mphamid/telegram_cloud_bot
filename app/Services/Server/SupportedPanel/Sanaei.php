@@ -9,6 +9,7 @@ use App\Models\ServerInbound;
 use App\Services\Server\PanelAbstract;
 use App\Services\Server\ServerException;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
@@ -19,7 +20,7 @@ class Sanaei extends PanelAbstract
 {
     public function disable()
     {
-//        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
+        //        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
         /*id: 1
         settings: {"clients": [{
           "id": "3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b",
@@ -37,13 +38,13 @@ class Sanaei extends PanelAbstract
 
     public function delete()
     {
-//        http://143.110.216.68:1443/panel/inbound/2/delClient/19ba76f0-195b-4d61-9619-9250e1a7411b
+        //        http://143.110.216.68:1443/panel/inbound/2/delClient/19ba76f0-195b-4d61-9619-9250e1a7411b
 
     }
 
     public function active()
     {
-//        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
+        //        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
         /*id: 1
         settings: {"clients": [{
           "id": "3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b",
@@ -77,15 +78,14 @@ class Sanaei extends PanelAbstract
             'account_id' => $account->id,
             'upload_bandwidth' => $trafficObject['up'],
             'download_bandwidth' => $trafficObject['down'],
-            'checked_timestamp' => time()
+            'checked_timestamp' => time(),
         ]);
+
         //TODO : calculate remaining bandwidth
         return true;
     }
 
     /**
-     * @param bool $withCookie
-     * @return PendingRequest
      * @throws ServerException
      */
     private function getClient(bool $withCookie = true): PendingRequest
@@ -98,6 +98,7 @@ class Sanaei extends PanelAbstract
         if (empty($cookieData)) {
             throw new ServerException(ServerException::CANT_LOGIN_TO_SERVER);
         }
+
         return $httpClient->withCookies(...$cookieData);
     }
 
@@ -111,12 +112,10 @@ class Sanaei extends PanelAbstract
                 return null;
             }
         }
+
         return [[$cacheData['Name'] => $cacheData['Value']], $cacheData['Domain']];
     }
 
-    /**
-     * @return string
-     */
     private function getSessionCacheKey(): string
     {
         return 'Server' . $this->serverInfo->getId();
@@ -124,13 +123,14 @@ class Sanaei extends PanelAbstract
 
     /**
      * @return bool
+     *
      * @throws ServerException
      */
     private function login()
     {
         $formData = [
             'username' => $this->serverInfo->getUsername(),
-            'password' => $this->serverInfo->getPassword()
+            'password' => $this->serverInfo->getPassword(),
         ];
         $response = $this->getClient(false)->post('/login', $formData);
         if (!$response->json('success')) {
@@ -141,13 +141,11 @@ class Sanaei extends PanelAbstract
         Cache::remember($this->getSessionCacheKey(), $cacheTtl, function () use ($sessionCookie) {
             return $sessionCookie->toArray();
         });
+
         return true;
     }
 
     /**
-     * @param string $botId
-     * @param string $userId
-     * @return Account|false
      * @throws ServerException
      */
     public function create(string $botId, string $userId): Account|false
@@ -155,20 +153,20 @@ class Sanaei extends PanelAbstract
         $clientId = Str::uuid()->toString();
         $accountKey = $this->getNewKey();
         $clientArray = [
-            "id" => $clientId,
-            "flow" => "",
-            "email" => $accountKey,
-            "limitIp" => 0,
-            "totalGB" => $this->serverInfo->getAccountBandwidth(),
-            "expiryTime" => 0,
-            "enable" => true,
-            "tgId" => "",
-            "subId" => $this->getNewSubId(),
-            "reset" => 0
+            'id' => $clientId,
+            'flow' => '',
+            'email' => $accountKey,
+            'limitIp' => 0,
+            'totalGB' => $this->serverInfo->getAccountBandwidth(),
+            'expiryTime' => 0,
+            'enable' => true,
+            'tgId' => '',
+            'subId' => $this->getNewSubId(),
+            'reset' => 0,
         ];
         $requestArray = [
             'id' => $this->serverInfo->getInboundId(),
-            'settings' => json_encode(['clients' => [$clientArray]])
+            'settings' => json_encode(['clients' => [$clientArray]]),
         ];
         $response = $this->getClient()->post('/panel/inbound/addClient', $requestArray);
         if (!$response->successful()) {
@@ -178,6 +176,7 @@ class Sanaei extends PanelAbstract
             return false;
         }
         $inboundData = $this->getInboundData($this->serverInfo->getInboundId());
+
         return Account::create([
             'client_id' => $clientId,
             'key' => $accountKey,
@@ -188,19 +187,13 @@ class Sanaei extends PanelAbstract
             'link' => '',
             'payment_cycle' => $this->serverInfo->getPaymentCycle(),
             'paid_bandwidth' => 0,
-            'unpaid_bandwidth' => 0
+            'unpaid_bandwidth' => 0,
         ]);
     }
 
-    private function convertToLink(ServerInbound $inboundData)
-    {
-        $streamSetting = $inboundData->stream_settings;
-
-    }
-
     /**
-     * @param int $inboundId
      * @return false|Model
+     *
      * @throws ServerException
      */
     public function getInboundData(int $inboundId): ?Model
@@ -214,12 +207,13 @@ class Sanaei extends PanelAbstract
         }
         $inboundObject = $response->json('obj');
         $server = Server::find($this->serverInfo->getId());
-        if(is_null($server)){
+        if (is_null($server)) {
             // TODO : change exception
-            throw new \Exception('serverNotFound');
+            throw new Exception('serverNotFound');
         }
+
         return $server->inbounds()->firstOrCreate([
-            'inbound_id' => $inboundId
+            'inbound_id' => $inboundId,
         ], [
             'inbound_id' => $inboundId,
             'remark' => $inboundObject['remark'],
@@ -230,5 +224,11 @@ class Sanaei extends PanelAbstract
             'stream_settings' => $inboundObject['streamSettings'],
             'sniffing' => $inboundObject['sniffing'],
         ]);
+    }
+
+    private function convertToLink(ServerInbound $inboundData)
+    {
+        $streamSetting = $inboundData->stream_settings;
+
     }
 }

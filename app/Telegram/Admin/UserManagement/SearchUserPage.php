@@ -13,7 +13,8 @@ use App\Telegram\Reseller\ResellerMainMenuPage;
 
 class SearchUserPage extends TelegramPage
 {
-    public string $callBackKey = "SU";
+    public string $callBackKey = 'SU';
+
     private $findUsers;
 
     public function allowAccessLevel(): array
@@ -21,7 +22,7 @@ class SearchUserPage extends TelegramPage
         return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
     }
 
-    public function process(User $user, Bot $receiverBot, PageDto $pageDto, string $messageId = null): void
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         if ($receiverBot->username == config('telegram.admin.bot_username')) {
             $userQuery = User::query();
@@ -37,6 +38,7 @@ class SearchUserPage extends TelegramPage
     protected function replyMessage(): string
     {
         $userCount = $this->findUsers->count();
+
         return $userCount == 0
             ? __('pages.user_management.search_notfound')
             : __('pages.user_management.search_success', ['num' => $userCount]);
@@ -49,7 +51,7 @@ class SearchUserPage extends TelegramPage
         /** @var User $user */
         foreach ($foundUsers as $index => $user) {
             $buttonArray[] = [(new ChangePageButton())
-                ->setTitle(" @" . $user->username . '(' . $user->account_id . ')')
+                ->setTitle(' @' . $user->username . '(' . $user->account_id . ')')
                 ->setPage((new PageDto())->setPage(UserShowPage::class)->setId($user->id))
                 ->render()];
         }

@@ -13,7 +13,7 @@ class SpentBotCredit extends Model
     protected $fillable = ['server_id', 'bot_id', 'user_id', 'credit', 'profit', 'type', 'withdraw_by_admin'];
 
     protected $casts = [
-        'type' => SpentCreditTypeEnum::class
+        'type' => SpentCreditTypeEnum::class,
     ];
 
     public function server()

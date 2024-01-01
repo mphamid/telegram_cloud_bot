@@ -15,7 +15,7 @@ use App\Telegram\Client\Buy\SelectServerPage;
 
 class ClientMainMenuPage extends TelegramPage
 {
-    public string $callBackKey = "CMM";
+    public string $callBackKey = 'CMM';
 
     public function allowAccessLevel(): array
     {
@@ -52,6 +52,7 @@ class ClientMainMenuPage extends TelegramPage
             $buttonArray[] =
                 [(new ChangePageButton())->setTitle(__('client_pages.manage_my_account'))->setPage($accountListPage)->render()];
         }
+
         return $this->inlineKeyboard($buttonArray);
     }
 }

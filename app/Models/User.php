@@ -25,7 +25,7 @@ class User extends Model
         'first_name',
         'last_name',
         'mobile',
-        'email'
+        'email',
     ];
 
     public function bot()

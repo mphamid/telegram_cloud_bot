@@ -2,16 +2,15 @@
 
 namespace App\Services\Inbound;
 
-
 use App\Models\Account;
 use App\Models\Server;
 use App\Models\ServerInbound;
 use App\Services\Inbound\Enums\ProtocolEnum;
 use App\Services\Inbound\Enums\SecurityEnum;
 use App\Services\Inbound\Enums\TransmissionEnum;
-use App\Services\Inbound\SecutiryDto\RealityDto;
-use App\Services\Inbound\SecutiryDto\TlsDto;
-use App\Services\Inbound\SecutiryDto\XtlsDto;
+use App\Services\Inbound\SecurityDto\RealityDto;
+use App\Services\Inbound\SecurityDto\TlsDto;
+use App\Services\Inbound\SecurityDto\XtlsDto;
 use App\Services\Inbound\TransmissionDto\GrpcDto;
 use App\Services\Inbound\TransmissionDto\KcpDto;
 use App\Services\Inbound\TransmissionDto\TcpDto;
@@ -40,30 +39,42 @@ use mphamid\ServiceRepository\BaseDto;
 class InboundDto extends BaseDto
 {
     protected string $remark;
+
     protected bool $enable;
+
     protected ?string $clientStats;
+
     protected string $listen;
+
     protected int $port;
+
     protected ProtocolEnum $protocol;
+
     protected string $streamSettings;
+
     protected GrpcDto|KcpDto|TcpDto|WsDto $transmission;
+
     protected null|RealityDto|TlsDto|XtlsDto $security;
+
     private Server $server;
+
     private ?TransmissionEnum $transmissionEnum;
+
     private ?SecurityEnum $securityEnum;
+
     private ServerInbound $inbound;
+
     private ?Account $account;
+
     /**
      * @var mixed|string|null
      */
     private mixed $uniqId;
 
     /**
-     * @param array|null $dataArray
-     * @param bool $throwException
      * @throws Exception
      */
-    public function __construct(array $dataArray = null, bool $throwException = false)
+    public function __construct(?array $dataArray = null, bool $throwException = false)
     {
         if (!is_null($dataArray)) {
             $this->remark = $dataArray['remark'];
@@ -76,8 +87,8 @@ class InboundDto extends BaseDto
     }
 
     /**
-     * @param string $streamSettings
      * @return $this
+     *
      * @throws Exception
      */
     public function setStreamSettings(string $streamSettings): static
@@ -107,9 +118,6 @@ class InboundDto extends BaseDto
     }
 
     /**
-     * @param string|null $uniqId
-     * @param string|null $remark
-     * @return string|null
      * @throws Exception
      */
     public function makeLink(?string $uniqId = null, ?string $remark = null): ?string
@@ -124,6 +132,7 @@ class InboundDto extends BaseDto
         if (!isset($this->protocol)) {
             return null;
         }
+
         return match ($this->protocol) {
             ProtocolEnum::Trojan => $this->trojanLinkMaker(),
             ProtocolEnum::Vless => $this->vlessLinkMaker(),
@@ -132,42 +141,25 @@ class InboundDto extends BaseDto
         };
     }
 
-    /**
-     * @param array $parameters
-     * @return string
-     */
+    public function trojanLinkMaker(): string
+    {
+        $returnArray = [];
+
+        return $this->decodeLink($returnArray);
+    }
+
     private function decodeLink(array $parameters): string
     {
         $generalQuery = [
             'type' => $this->transmissionEnum->value,
-            'security' => $this->securityEnum->value
+            'security' => $this->securityEnum->value,
         ];
         $hostPathInfo = pathinfo($this->server->address);
         $host = $hostPathInfo['basename'] . ':' . $this->port;
+
         return $this->protocol->value . '://' . $this->account->client_id . '@' . $host . '?' . http_build_query(array_merge($parameters, $generalQuery)) . '#' . $this->remark . '-' . $this->uniqId;
     }
 
-    /**
-     * @param array $parameters
-     * @return string
-     */
-    private function encodeLink(array $parameters): string
-    {
-        return $this->protocol->value . '://' .base64_encode(json_encode($parameters, JSON_UNESCAPED_SLASHES, JSON_PRETTY_PRINT));
-    }
-
-    /**
-     * @return string
-     */
-    public function trojanLinkMaker(): string
-    {
-        $returnArray = [];
-        return $this->decodeLink($returnArray);
-    }
-
-    /**
-     * @return string
-     */
     public function vlessLinkMaker(): string
     {
         $returnArray = [];
@@ -179,38 +171,36 @@ class InboundDto extends BaseDto
         if ($this->transmission->getHeaderType() == 'http') {
             $returnArray['headerType'] = 'http';
         }
+
         return $this->decodeLink($returnArray);
     }
 
-    /**
-     * @return string
-     */
     public function vmessLinkMaker(): string
     {
         $returnArray = [
-            "v" => "2",
-            "ps" => $this->remark.'-'.$this->uniqId,
-            "add" => $this->listen,
-            "port" => $this->port,
-            "id" => $this->account->client_id,
-            "net" => $this->transmissionEnum->value,
-            "type" => $this->transmissionEnum == TransmissionEnum::KCP
+            'v' => '2',
+            'ps' => $this->remark . '-' . $this->uniqId,
+            'add' => $this->listen,
+            'port' => $this->port,
+            'id' => $this->account->client_id,
+            'net' => $this->transmissionEnum->value,
+            'type' => $this->transmissionEnum == TransmissionEnum::KCP
                 ? $this->transmission->getType()
-                : ((empty($this->transmission->getMultiMode())) ? "none" : 'multi'),
-            "path" => empty($this->transmission->getPath())
+                : ((empty($this->transmission->getMultiMode())) ? 'none' : 'multi'),
+            'path' => empty($this->transmission->getPath())
                 ? empty($this->transmission->getServiceName())
                     ? '/'
                     : $this->transmission->getServiceName()
                 : $this->transmission->getPath(),
-            "tls" => $this->securityEnum->value
+            'tls' => $this->securityEnum->value,
         ];
         if ($this->transmission->getHeaderType() == 'http') {
-            $returnArray['path'] = "/";
+            $returnArray['path'] = '/';
             $returnArray['type'] = 'http';
             $returnArray['host'] = $this->server->address;
         }
         if ($this->transmissionEnum == TransmissionEnum::GRPC) {
-            if(!is_null($this->security)){
+            if (!is_null($this->security)) {
                 if (!empty($this->security->getAlpn())) {
                     $returnArray['alpn'] = $this->security->getAlpn();
                 }
@@ -218,7 +208,7 @@ class InboundDto extends BaseDto
                     $returnArray['path'] = $this->security->getServerName();
                 }
             }
-            $returnArray['type'] = (empty($this->transmission->getMultiMode())) ? "none" : 'multi';
+            $returnArray['type'] = (empty($this->transmission->getMultiMode())) ? 'none' : 'multi';
             $returnArray['scy'] = 'auto';
         }
         if ($this->transmissionEnum == TransmissionEnum::KCP && !empty($this->transmission->getSeed())) {
@@ -231,19 +221,26 @@ class InboundDto extends BaseDto
         return $this->encodeLink($returnArray);
     }
 
-    /**
-     * @param Server $server
-     * @return $this
-     */
-    public function setServer(Server $server): static
+    private function encodeLink(array $parameters): string
     {
-        $this->server = $server;
-        return $this;
+        return $this->protocol->value . '://' . base64_encode(json_encode($parameters, JSON_UNESCAPED_SLASHES, JSON_PRETTY_PRINT));
     }
 
     /**
-     * @param ServerInbound $inbound
      * @return $this
+     *
+     * @throws Exception
+     */
+    public function setAccount(Account $account): static
+    {
+        $this->account = $account;
+
+        return $this->setInbound($account->inbound);
+    }
+
+    /**
+     * @return $this
+     *
      * @throws Exception
      */
     public function setInbound(ServerInbound $inbound): static
@@ -256,17 +253,17 @@ class InboundDto extends BaseDto
         $this->protocol = (ProtocolEnum::from($inbound->protocol));
         $this->setStreamSettings($inbound->stream_settings);
         $this->setServer($this->inbound->server);
+
         return $this;
     }
 
     /**
-     * @param Account $account
      * @return $this
-     * @throws Exception
      */
-    public function setAccount(Account $account): static
+    public function setServer(Server $server): static
     {
-        $this->account = $account;
-        return $this->setInbound($account->inbound);
+        $this->server = $server;
+
+        return $this;
     }
 }
