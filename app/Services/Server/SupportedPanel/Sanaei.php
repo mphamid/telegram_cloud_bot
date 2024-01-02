@@ -5,7 +5,7 @@ namespace App\Services\Server\SupportedPanel;
 use App\Models\Account;
 use App\Models\AccountUsageLog;
 use App\Models\Server;
-use App\Models\ServerInbound;
+use App\Services\Inbound\InboundService;
 use App\Services\Server\PanelAbstract;
 use App\Services\Server\ServerException;
 use Carbon\Carbon;
@@ -176,8 +176,7 @@ class Sanaei extends PanelAbstract
             return false;
         }
         $inboundData = $this->getInboundData($this->serverInfo->getInboundId());
-
-        return Account::create([
+        $account = Account::create([
             'client_id' => $clientId,
             'key' => $accountKey,
             'inbound_id' => $this->serverInfo->getInboundId(),
@@ -189,6 +188,9 @@ class Sanaei extends PanelAbstract
             'paid_bandwidth' => 0,
             'unpaid_bandwidth' => 0,
         ]);
+        $link = (new InboundService())->setAccount($account)->getLink();
+        $account->link = $link;
+        return $account;
     }
 
     /**
@@ -224,11 +226,5 @@ class Sanaei extends PanelAbstract
             'stream_settings' => $inboundObject['streamSettings'],
             'sniffing' => $inboundObject['sniffing'],
         ]);
-    }
-
-    private function convertToLink(ServerInbound $inboundData)
-    {
-        $streamSetting = $inboundData->stream_settings;
-
     }
 }

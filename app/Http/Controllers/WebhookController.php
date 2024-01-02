@@ -55,8 +55,8 @@ class WebhookController extends Controller
         $sanaei = (new Sanaei())->setServer($server);
         $account = $sanaei->create('01hjy6q4cct8zswe3bsbwakzk0', '01hjy6q4ce3fmbjx29s7t65jhx');
         dd($account->toArray());*/
-        $account = Account::find('01hk38kysbfj8t3hfx140e8jef');
+        /*$account = Account::find('01hk6317wvpwtk5yw11c362trh');
         $inboundService = (new InboundService())->setAccount($account);
-        $inboundService->getLink();
+        $inboundService->getLink();*/
     }
 }

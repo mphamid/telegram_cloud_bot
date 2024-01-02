@@ -10,15 +10,16 @@ class InboundService
     private Account $account;
 
     /**
-     * @return void
-     *
+     * @return string
      * @throws Exception
      */
-    public function getLink()
+    public function getLink(): string
     {
         $inboundDto = (new InboundDto())->setAccount($this->account);
-        dump($inboundDto->makeLink());
-        //        $streamSetting->network
+        $this->account->link = $inboundDto->makeLink();
+        $this->account->save();
+
+        return $this->account->link;
     }
 
     public function setAccount(Account $account): static

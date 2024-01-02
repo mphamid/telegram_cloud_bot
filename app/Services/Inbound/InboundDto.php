@@ -12,7 +12,9 @@ use App\Services\Inbound\SecurityDto\RealityDto;
 use App\Services\Inbound\SecurityDto\TlsDto;
 use App\Services\Inbound\SecurityDto\XtlsDto;
 use App\Services\Inbound\TransmissionDto\GrpcDto;
+use App\Services\Inbound\TransmissionDto\HttpDto;
 use App\Services\Inbound\TransmissionDto\KcpDto;
+use App\Services\Inbound\TransmissionDto\QuicDto;
 use App\Services\Inbound\TransmissionDto\TcpDto;
 use App\Services\Inbound\TransmissionDto\WsDto;
 use Exception;
@@ -52,7 +54,7 @@ class InboundDto extends BaseDto
 
     protected string $streamSettings;
 
-    protected GrpcDto|KcpDto|TcpDto|WsDto $transmission;
+    protected GrpcDto|KcpDto|TcpDto|WsDto|QuicDto|HttpDto $transmission;
 
     protected null|RealityDto|TlsDto|XtlsDto $security;
 
@@ -102,9 +104,6 @@ class InboundDto extends BaseDto
         }
         $transmissionNameSpace = $this->transmissionEnum->getDtoClass();
         $this->transmission = new $transmissionNameSpace($streamSettingsJson[$this->transmissionEnum->value . 'Settings']);
-        if ($this->transmissionEnum == TransmissionEnum::GRPC) {
-            $this->transmission->setGrpcSecurity($streamSettingsJson['security']);
-        }
 
         $this->securityEnum = SecurityEnum::tryFrom($streamSettingsJson['security']);
         if (is_null($this->securityEnum)) {
@@ -143,7 +142,31 @@ class InboundDto extends BaseDto
 
     public function trojanLinkMaker(): string
     {
-        $returnArray = [];
+        $returnArray = [
+            'type' => $this->transmissionEnum->value,
+            'security' => $this->securityEnum->value,
+        ];
+        $returnArray = array_merge($returnArray, $this->transmission->toArray());
+
+        if ($this->transmission == TransmissionEnum::GRPC) {
+            $returnArray['serviceName'] = $this->transmission->getServiceName();
+            if ($this->securityEnum == SecurityEnum::Tls) {
+                $returnArray['sni'] = $this->security?->getSni();
+            }
+
+            return $this->decodeLink($returnArray);
+        }
+
+        if ($this->transmission->getHeaderType() == 'http') {
+            $returnArray['path'] = '/';
+            $returnArray['host'] = $this->transmission->getHost();
+        }
+        if ($this->transmission == TransmissionEnum::TCP && $this->transmission->getHeaderType() == 'http') {
+            $returnArray['headerType'] = 'http';
+        }
+        if (!empty($this->security?->getSni())) {
+            $returnArray['sni'] = $this->security->getSni();
+        }
 
         return $this->decodeLink($returnArray);
     }
@@ -154,7 +177,7 @@ class InboundDto extends BaseDto
             'type' => $this->transmissionEnum->value,
             'security' => $this->securityEnum->value,
         ];
-        $hostPathInfo = pathinfo($this->server->address);
+        $hostPathInfo = pathinfo(empty($this->listen) ? $this->server->address : $this->listen);
         $host = $hostPathInfo['basename'] . ':' . $this->port;
 
         return $this->protocol->value . '://' . $this->account->client_id . '@' . $host . '?' . http_build_query(array_merge($parameters, $generalQuery)) . '#' . $this->remark . '-' . $this->uniqId;
@@ -162,13 +185,28 @@ class InboundDto extends BaseDto
 
     public function vlessLinkMaker(): string
     {
-        $returnArray = [];
-        if ($this->transmissionEnum == TransmissionEnum::WS && !empty($this->transmission->getHost())) {
-            $returnArray['headerType'] = 'http';
+        $returnArray = [
+            'type' => $this->transmissionEnum->value,
+            'security' => $this->securityEnum->value,
+        ];
+        $returnArray = array_merge($returnArray, $this->transmission->toArray());
+
+        if ($this->transmission == TransmissionEnum::GRPC && $this->securityEnum != SecurityEnum::Reality) {
+            $returnArray['serviceName'] = $this->transmission->getServiceName();
+            if ($this->securityEnum == SecurityEnum::Tls) {
+                $returnArray['sni'] = $this->security->getSni();
+            }
+
+            return $this->decodeLink($returnArray);
+        }
+        if (($this->transmission->getHeaderType() == 'http' && $this->transmission == TransmissionEnum::GRPC) ||
+            ($this->transmissionEnum == TransmissionEnum::WS && !empty($this->transmission->getHost()))
+        ) {
             $returnArray['path'] = '/';
             $returnArray['host'] = $this->transmission->getHost();
         }
         if ($this->transmission->getHeaderType() == 'http') {
+            $returnArray['path'] = '/';
             $returnArray['headerType'] = 'http';
         }
         if ($this->securityEnum == SecurityEnum::Xtls && $this->transmission == TransmissionEnum::TCP) {
@@ -178,7 +216,6 @@ class InboundDto extends BaseDto
             $returnArray['fp'] = $this->security->getFingerprint();
             $returnArray['pbk'] = $this->security->getPublicKey();
             $returnArray['sni'] = $this->security->getSni();
-//            if ($this->security->get)
             $returnArray['sid'] = $this->security->getSid();
             $returnArray['spx'] = $this->security->getSpiderX();
         }
@@ -186,7 +223,6 @@ class InboundDto extends BaseDto
             $returnArray['headerType'] = 'http';
         }
 
-//        dd($this);
         return $this->decodeLink($returnArray);
     }
 

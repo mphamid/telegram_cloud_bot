@@ -6,6 +6,7 @@ use App\Enums\OrderStatusEnum;
 use App\Enums\SpentCreditTypeEnum;
 use App\Models\Account;
 use App\Models\Order;
+use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -22,12 +23,8 @@ class AccountService implements AccountRepository
         try {
             DB::beginTransaction();
             $order = $this->getOrder($orderId);
-            $account = Account::query()->create([
-                'server_id' => $order->server_id,
-                'bot_id' => $order->bot_id,
-                'user_id' => $order->user_id,
-                'link' => 'this is a mock data',
-            ]);
+            $sanaei = (new Sanaei())->setServer($order->server);
+            $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);
             $walletService = resolve(WalletRepository::class);
             $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
