@@ -199,7 +199,7 @@ class InboundDto extends BaseDto
 
             return $this->decodeLink($returnArray);
         }
-        if (($this->transmission->getHeaderType() == 'http' && $this->transmission == TransmissionEnum::GRPC) ||
+        /*if (($this->transmission->getHeaderType() == 'http' && $this->transmission == TransmissionEnum::GRPC) ||
             ($this->transmissionEnum == TransmissionEnum::WS && !empty($this->transmission->getHost()))
         ) {
             $returnArray['path'] = '/';
@@ -208,7 +208,7 @@ class InboundDto extends BaseDto
         if ($this->transmission->getHeaderType() == 'http') {
             $returnArray['path'] = '/';
             $returnArray['headerType'] = 'http';
-        }
+        }*/
         if ($this->securityEnum == SecurityEnum::Xtls && $this->transmission == TransmissionEnum::TCP) {
             $returnArray['flow'] = 'xtls-rprx-direct';
         }

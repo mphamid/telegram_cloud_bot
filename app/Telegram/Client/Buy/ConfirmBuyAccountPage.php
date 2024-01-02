@@ -15,6 +15,7 @@ use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Order;
 use App\Services\Account\AccountRepository;
+use App\Telegram\Client\Account\AccountShowPage;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -44,10 +45,15 @@ class ConfirmBuyAccountPage extends TelegramPage
     public function completeOrder(RunActionRequestDto $requestDto): bool
     {
         $accountService = resolve(AccountRepository::class);
-        $accountService->createAccount($requestDto->getId());
-
-        // TODO : move to account detail show
-        return true;
+        $account = $accountService->createAccount($requestDto->getId());
+        TelegramPageManager::getPageClass((new AccountShowPage())->callBackKey)
+            ->process(
+                user: $requestDto->getUser(),
+                receiverBot: $requestDto->getReceiverBot(),
+                pageDto: (new ChangePageDto())->setPage(AccountShowPage::class)->setId($account->id),
+                messageId: $requestDto->getReceiverBot()->pivot->menu_message_id
+            );
+        return false;
     }
 
     /**

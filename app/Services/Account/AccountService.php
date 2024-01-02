@@ -6,6 +6,7 @@ use App\Enums\OrderStatusEnum;
 use App\Enums\SpentCreditTypeEnum;
 use App\Models\Account;
 use App\Models\Order;
+use App\Services\Server\ServerException;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
@@ -15,10 +16,8 @@ class AccountService implements AccountRepository
 {
     /**
      * @inheritDoc
-     *
-     * @throws AccountException
      */
-    public function createAccount(string $orderId): bool
+    public function createAccount(string $orderId): Account
     {
         try {
             DB::beginTransaction();
@@ -27,14 +26,14 @@ class AccountService implements AccountRepository
             $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);
             $walletService = resolve(WalletRepository::class);
-            $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
+//            $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
             //        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
             $result = $order->save();
             $order->status = OrderStatusEnum::Paid;
             $order->save();
             DB::commit();
 
-            return $result;
+            return $account;
         } catch (Exception $exception) {
             DB::rollBack();
             throw $exception;

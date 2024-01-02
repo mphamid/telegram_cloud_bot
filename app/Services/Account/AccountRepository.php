@@ -3,10 +3,18 @@
 namespace App\Services\Account;
 
 use App\Enums\OrderStatusEnum;
+use App\Models\Account;
+use App\Services\Server\ServerException;
 
 interface AccountRepository
 {
-    public function createAccount(string $orderId): bool;
+    /**
+     * @param string $orderId
+     * @return Account
+     * @throws AccountException
+     * @throws ServerException
+     */
+    public function createAccount(string $orderId): Account;
 
     public function changeOrderStatus(string $orderId, OrderStatusEnum $statusEnum): bool;
 }
