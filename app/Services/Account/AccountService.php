@@ -3,10 +3,8 @@
 namespace App\Services\Account;
 
 use App\Enums\OrderStatusEnum;
-use App\Enums\SpentCreditTypeEnum;
 use App\Models\Account;
 use App\Models\Order;
-use App\Services\Server\ServerException;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
@@ -17,11 +15,14 @@ class AccountService implements AccountRepository
     /**
      * @inheritDoc
      */
-    public function createAccount(string $orderId): Account
+    public function createAccount(string $orderId): ?Account
     {
+        $order = $this->getOrder($orderId);
+        if ($order->bot->credit <= ($order->bot->create_price * ($order->bot->create_fee / 100))) {
+            return null;
+        }
         try {
             DB::beginTransaction();
-            $order = $this->getOrder($orderId);
             $sanaei = (new Sanaei())->setServer($order->server);
             $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);

@@ -29,9 +29,22 @@ class SelectServerPage extends TelegramPage
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
     }
-
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
+        if ($receiverBot->credit <= ($receiverBot->create_price * ($receiverBot->create_fee / 100))) {
+            $message = Telegram::bot($receiverBot->username)->sendMessage([
+                'chat_id' => $user->account_id,
+                'parse_mode' => 'HTML',
+                'text' => __('client_pages.select_server.credit_not_enough'),
+            ]);
+            dispatch(new TelegramDeleteMessageJob(
+                $receiverBot->username,
+                $user->account_id,
+                $message->get('message_id')
+            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+
+            return;
+        }
         if ($receiverBot->server_selection == ServerSelectionType::RoundRobin) {
             $nextServer = $this->selectNextServer($receiverBot);
             Log::debug('next server', [$nextServer]);
@@ -62,7 +75,8 @@ class SelectServerPage extends TelegramPage
     }
 
     /**
-     * @return ?Server
+     * @param Bot $receiverBot
+     * @return Server|null
      */
     public function selectNextServer(Bot $receiverBot): ?Server
     {

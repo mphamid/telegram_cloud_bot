@@ -10,11 +10,11 @@ interface AccountRepository
 {
     /**
      * @param string $orderId
-     * @return Account
+     * @return Account|null
      * @throws AccountException
      * @throws ServerException
      */
-    public function createAccount(string $orderId): Account;
+    public function createAccount(string $orderId): ?Account;
 
     public function changeOrderStatus(string $orderId, OrderStatusEnum $statusEnum): bool;
 }

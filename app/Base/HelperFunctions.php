@@ -19,3 +19,12 @@ function loadBotConfiguration(): void
     \Illuminate\Support\Facades\Log::info('register Bot Configurations ' . implode(' , ', array_keys($botArray)));
     Config::set('telegram.bots', $botArray);
 }
+
+function humanReadableBandwidth($bandwidth, $unit = "MB")
+{
+    if ($unit == 'MB') {
+        return ($bandwidth < 1024)
+            ? $bandwidth . ' MB'
+            : ($bandwidth / 1024) . ' GB';
+    }
+}

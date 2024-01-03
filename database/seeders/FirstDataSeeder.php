@@ -6,6 +6,7 @@ use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Telegram\Bot\Laravel\Facades\Telegram;
 
 class FirstDataSeeder extends Seeder
 {
@@ -26,6 +27,8 @@ class FirstDataSeeder extends Seeder
             'welcome_message' => '',
             'is_active' => true,
         ]);
+       Telegram::bot(config('telegram.admin.bot_username'))
+            ->setWebhook(['url' => config('telegram.base_url') . '/' . $adminBot->id . '/webhook']);
         $shopBot = Bot::query()->firstOrCreate([
             'name' => 'فروشگاه',
             'username' => 'ShopBasket_bot',
@@ -33,6 +36,8 @@ class FirstDataSeeder extends Seeder
             'welcome_message' => $welcomeMessage,
             'is_active' => true,
         ]);
+        Telegram::bot(config('telegram.admin.bot_username'))
+            ->setWebhook(['url' => config('telegram.base_url') . '/' . $shopBot->id . '/webhook']);
         $cloudBot = Bot::query()->firstOrCreate([
             'name' => 'وی پی ا ن ابری',
             'username' => 'CloudFilterShekanBot',
@@ -40,7 +45,8 @@ class FirstDataSeeder extends Seeder
             'welcome_message' => $welcomeMessage,
             'is_active' => true,
         ]);
-
+        Telegram::bot(config('telegram.admin.bot_username'))
+            ->setWebhook(['url' => config('telegram.base_url') . '/' . $cloudBot->id . '/webhook']);
         $hamidUser = User::create([
             'account_id' => 73901068,
             'username' => 'mphamid',

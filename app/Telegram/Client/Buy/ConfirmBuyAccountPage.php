@@ -46,6 +46,19 @@ class ConfirmBuyAccountPage extends TelegramPage
     {
         $accountService = resolve(AccountRepository::class);
         $account = $accountService->createAccount($requestDto->getId());
+        if (is_null($account)) {
+            $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([
+                'chat_id' => $requestDto->getUser()->account_id,
+                'parse_mode' => 'HTML',
+                'text' => __('client_pages.select_server.credit_not_enough'),
+            ]);
+            dispatch(new TelegramDeleteMessageJob(
+                $requestDto->getReceiverBot()->username,
+                $requestDto->getUser()->account_id,
+                $message->get('message_id')
+            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+            return false;
+        }
         TelegramPageManager::getPageClass((new AccountShowPage())->callBackKey)
             ->process(
                 user: $requestDto->getUser(),

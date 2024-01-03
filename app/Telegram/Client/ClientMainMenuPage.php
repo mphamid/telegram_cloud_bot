@@ -46,8 +46,10 @@ class ClientMainMenuPage extends TelegramPage
             ->count();
         $buttonArray[] =
             [(new ChangePageButton())->setTitle(__('client_pages.manage_wallet'))->setPage($manageWalletPage)->render()];
-        $buttonArray[] =
-            [(new ChangePageButton())->setTitle(__('client_pages.buy_account'))->setPage($buyNewAccount)->render()];
+        if ($this->receiverBot->credit > ($this->receiverBot->create_price * ($this->receiverBot->create_fee / 100))) {
+            $buttonArray[] =
+                [(new ChangePageButton())->setTitle(__('client_pages.buy_account'))->setPage($buyNewAccount)->render()];
+        }
         if ($accountNumber > 0) {
             $buttonArray[] =
                 [(new ChangePageButton())->setTitle(__('client_pages.manage_my_account'))->setPage($accountListPage)->render()];

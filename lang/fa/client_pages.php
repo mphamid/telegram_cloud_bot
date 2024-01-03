@@ -10,6 +10,7 @@ return [
         'server_count' => 'تعداد :num سرور قابلیت ارائه سرویس را دارد',
         'can_not_select_server' => 'امکان انتخاب این سرور وجود ندارد، لطفا به منوی اصلی برگشته و عملیات را مجدد انجام دهید.',
         'unavailable_server' => 'متاسفانه در حال حاضر قادر به ارائه اکانت جدید نیستیم',
+        'credit_not_enough' => 'متاسفانه در حال حاضر قادر به ارائه خدمات نیستیم نیستیم',
     ],
     'user_wallet' => [
         'wallet_amount' => 'موجودی کیف پول شما',
@@ -27,4 +28,11 @@ return [
         'reject_order' => '✖️ انصراف از خرید',
         'can_not_cancel' => '❗️ امکان انصراف این خرید وجود ندارد❗️',
     ],
+    'account_show' => [
+        'buy_date' => 'تاریخ خرید',
+        'used_bandwidth' => 'حجم مصرفی',
+        'connected_server' => 'سرور متصل',
+        'remaining_credit' => 'شارژ باقی مانده',
+        'remaining_bandwidth' => 'حجم قابل استفاده',
+    ]
 ];

@@ -12,6 +12,7 @@ use App\Models\Account;
 use App\Telegram\Client\ClientMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\File;
+use Morilog\Jalali\Jalalian;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Telegram\Bot\FileUpload\InputFile;
 use Telegram\Bot\Laravel\Facades\Telegram;
@@ -64,7 +65,18 @@ class AccountShowPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $message = 'توضیحات اکانت';
+        $account = Account::query()->where('id', $this->pageDto->getId())->first();
+        $remainingBandwidth = $account->unpaid_bandwidth - $account->server->payment_cycle;
+        $wallet = $account->user->wallets()
+            ->where('currency', 'IRT')
+            ->where('bot_id', $this->receiverBot->id)
+            ->first();
+        $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
+        $message = '<b>' . __('client_pages.account_show.buy_date') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
+        $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
+        $message .= '<b>' . __('client_pages.account_show.connected_server') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : ' . $remainingCredit. ' '. __('currency.IRT') . "\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . '</b> : ' . humanReadableBandwidth($remainingBandwidth) . "\n";
 
         return $message;
     }
