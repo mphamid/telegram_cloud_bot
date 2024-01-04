@@ -75,10 +75,18 @@ class Sanaei extends PanelAbstract
             return null;
         }
         $trafficObject = $clientTraffic->json('obj');
+        $upload = $trafficObject['up'] ?? 0;
+        $download = $trafficObject['down'] ?? 0;
+        if(empty($upload) && empty($download)) {
+            return null;
+        }
+        if($account->unpaid_bandwidth >= $upload + $download) {
+            return null;
+        }
         return AccountUsageLog::query()->create([
             'account_id' => $account->id,
-            'upload_bandwidth' => $trafficObject['up'] ?? 0,
-            'download_bandwidth' => $trafficObject['down'] ?? 0,
+            'upload_bandwidth' => $upload,
+            'download_bandwidth' => $download,
             'checked_timestamp' => time(),
         ]);
     }
