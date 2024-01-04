@@ -83,7 +83,7 @@ class AccountShowPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->first();
         $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
-        $message = '<b>'.__('validation.attributes.title')."</b> : \n".$account->title."\n";
+        $message = '<b>'.__('validation.attributes.title')."</b> : ".$account->title."\n";
         $message .= '<b>'.__('client_pages.account_show.buy_date')."</b> : \n".Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s')."\n";
         $message .= '<b>'.__('client_pages.account_show.used_bandwidth')."</b> : \n".formatBytes($account->unpaid_bandwidth)."\n";
         $message .= '<b>'.__('client_pages.account_show.remaining_bandwidth')."</b> : \n".formatBytes($remainingBandwidth)."\n";
