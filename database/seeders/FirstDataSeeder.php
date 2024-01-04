@@ -27,8 +27,8 @@ class FirstDataSeeder extends Seeder
             'welcome_message' => '',
             'is_active' => true,
         ]);
-       Telegram::bot(config('telegram.admin.bot_username'))
-            ->setWebhook(['url' => config('telegram.base_url') . '/' . $adminBot->id . '/webhook']);
+        Telegram::bot(config('telegram.admin.bot_username'))
+             ->setWebhook(['url' => config('telegram.base_url') . '/' . $adminBot->id . '/webhook']);
         $shopBot = Bot::query()->firstOrCreate([
             'name' => 'فروشگاه',
             'username' => 'ShopBasket_bot',

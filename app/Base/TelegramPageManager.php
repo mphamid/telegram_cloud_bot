@@ -48,23 +48,21 @@ class TelegramPageManager
         /** @var TelegramPage $pageClass */
         [$dto, $pageClass, $callbackTypeEnum] = self::parseCallbackData($data);
         if (is_null($pageClass)) {
-            $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'text' => __('telegram.please_register_page'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
-                ->delay(now()->addSeconds(10))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('telegram.please_register_page')
+            );
 
             return;
         }
         if (!in_array($user->accessLevel, $pageClass->allowAccessLevel())) {
             Log::critical('Access Denied : ' . $user->accessLevel->value . ' : ' . class_basename($pageClass));
-            $sendMessage = Telegram::bot($receiverBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'text' => __('telegram.access_denied'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $sendMessage->get('message_id')))
-                ->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('telegram.access_denied')
+            );
 
             return;
         }

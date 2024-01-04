@@ -8,7 +8,6 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
@@ -16,8 +15,6 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
-use Telegram\Bot\Laravel\Facades\Telegram;
-
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
@@ -146,13 +143,11 @@ class ServerShowPage extends TelegramPage
         $selectedBot = Bot::query()->where('id', $id)->withCount('users')->first();
         try {
             if ($selectedBot->users_count > 0) {
-                $message = Telegram::bot($receiverBot->username)->sendMessage([
-                    'chat_id' => $user->account_id,
-                    'parse_mode' => 'HTML',
-                    'text' => __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count]),
-                ]);
-                dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
-                    ->delay(now()->addSeconds(15))->onQueue('telegram');
+                alert(
+                    botUsername: $receiverBot->username,
+                    accountId: $user->account_id,
+                    message: __('pages.server_show.delete_limitation', ['user_num' => $selectedBot->users_count])
+                );
 
                 return false;
             }

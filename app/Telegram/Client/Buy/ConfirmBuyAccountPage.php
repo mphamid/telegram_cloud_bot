@@ -11,7 +11,6 @@ use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Order;
 use App\Services\Account\AccountRepository;
@@ -19,7 +18,6 @@ use App\Telegram\Client\Account\AccountShowPage;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\UserWalletPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class ConfirmBuyAccountPage extends TelegramPage
 {
@@ -46,25 +44,23 @@ class ConfirmBuyAccountPage extends TelegramPage
     {
         $accountService = resolve(AccountRepository::class);
         $account = $accountService->createAccount($requestDto->getId());
+        $bot = $requestDto->getReceiverBot();
+        $user = $requestDto->getUser();
         if (is_null($account)) {
-            $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([
-                'chat_id' => $requestDto->getUser()->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('client_pages.select_server.credit_not_enough'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob(
-                $requestDto->getReceiverBot()->username,
-                $requestDto->getUser()->account_id,
-                $message->get('message_id')
-            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $bot->username,
+                accountId: $user->account_id,
+                message: __('client_pages.select_server.credit_not_enough')
+            );
+
             return false;
         }
         TelegramPageManager::getPageClass((new AccountShowPage())->callBackKey)
             ->process(
-                user: $requestDto->getUser(),
-                receiverBot: $requestDto->getReceiverBot(),
+                user: $user,
+                receiverBot: $bot,
                 pageDto: (new ChangePageDto())->setPage(AccountShowPage::class)->setId($account->id),
-                messageId: $requestDto->getReceiverBot()->pivot->menu_message_id
+                messageId: $bot->pivot->menu_message_id
             );
         return false;
     }
@@ -81,16 +77,11 @@ class ConfirmBuyAccountPage extends TelegramPage
             ->where('status', '!=', OrderStatusEnum::Paid->value)
             ->where('id', $requestDto->getId())->first();
         if (is_null($order)) {
-            $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([
-                'chat_id' => $requestDto->getUser()->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('client_pages.confirm_buy_account.can_not_cancel'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob(
-                $requestDto->getReceiverBot()->username,
-                $requestDto->getUser()->account_id,
-                $message->get('message_id')
-            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $requestDto->getReceiverBot()->username,
+                accountId: $requestDto->getUser()->account_id,
+                message: __('client_pages.confirm_buy_account.can_not_cancel')
+            );
 
             return true;
         }

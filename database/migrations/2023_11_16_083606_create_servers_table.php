@@ -20,7 +20,7 @@ return new class () extends Migration {
             $table->string('password', 255);
             $table->string('panel', 255);
             $table->unsignedInteger('inbound_id');
-            $table->mediumInteger('payment_cycle')->default('1024');
+            $table->unsignedBigInteger('payment_cycle')->default('1073741824');
             $table->float('payment_price', 20, 2);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

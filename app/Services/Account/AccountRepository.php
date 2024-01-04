@@ -17,4 +17,10 @@ interface AccountRepository
     public function createAccount(string $orderId): ?Account;
 
     public function changeOrderStatus(string $orderId, OrderStatusEnum $statusEnum): bool;
+
+    /**
+* @param string $accountId
+* @return bool
+     */
+    public function getBandwidth(string $accountId): bool;
 }

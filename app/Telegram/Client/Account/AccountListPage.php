@@ -47,7 +47,7 @@ class AccountListPage extends TelegramPage
             $page->setId($account->id);
 
             $jalaliDate = Jalalian::fromCarbon($account->created_at)->format('m-d H:i');
-            $title = $account->server->show_title;
+            $title = $account->title;
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($page)

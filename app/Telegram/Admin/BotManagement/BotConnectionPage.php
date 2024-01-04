@@ -9,7 +9,6 @@ use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use Exception;
@@ -97,13 +96,11 @@ class BotConnectionPage extends TelegramPage
         $searchField = (is_numeric($value)) ? 'account_id' : 'username';
         $searchUser = User::query()->where($searchField, str_replace('@', '', $value))->first();
         if (is_null($searchUser)) {
-            $message = Telegram::bot($receiverBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('pages.server_show.admin_not_found'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
-                ->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('pages.server_show.admin_not_found')
+            );
 
             return null;
         }
@@ -137,12 +134,11 @@ class BotConnectionPage extends TelegramPage
      */
     public function SameBotError($receiverBot, User $user): bool
     {
-        $message = Telegram::bot($receiverBot->username)->sendMessage([
-            'chat_id' => $user->account_id,
-            'text' => __('pages.bot_show.can_not_edit_current_bot'),
-        ]);
-        dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
-            ->delay(now()->addSeconds(10))->onQueue('telegram');
+        alert(
+            botUsername: $receiverBot->username,
+            accountId: $user->account_id,
+            message: __('pages.bot_show.can_not_edit_current_bot')
+        );
 
         return false;
     }
@@ -209,27 +205,27 @@ class BotConnectionPage extends TelegramPage
     public function getWebhookData(RunActionRequestDto $request): bool
     {
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
+        $receiverBot = $request->getReceiverBot();
+        $user = $request->getUser();
         try {
             if (empty($selectedBot->token)) {
                 throw new Exception(__('pages.bot_show.token_not_set'));
             }
             $webhookInfo = Telegram::bot($selectedBot->username)->getWebhookInfo();
-            Telegram::bot($request->getReceiverBot()->username)->deleteMessage([
-                'chat_id' => $request->getUser()->account_id,
+            Telegram::bot($receiverBot->username)->deleteMessage([
+                'chat_id' => $user->account_id,
                 'message_id' => $request->getReceiverBot()->pivot->menu_message_id,
             ]);
-            $message = Telegram::bot($request->getReceiverBot()->username)->sendMessage([
-                'chat_id' => $request->getUser()->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('pages.bot_show.action_run') . "\n" . $this->pp($webhookInfo->toArray()),
-            ]);
-            dispatch(new TelegramDeleteMessageJob($request->getReceiverBot()->username, $request->getUser()->account_id, $message->get('message_id')))
-                ->delay(now()->addSeconds(10))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('pages.bot_show.action_run') . "\n" . $this->pp($webhookInfo->toArray())
+            );
         } catch (Exception $exception) {
             $message = ($exception->getCode() == 404)
                 ? __('pages.bot_show.invalidToken')
                 : $exception->getMessage();
-            Telegram::bot($request->getReceiverBot()->username)->answerCallbackQuery([
+            Telegram::bot($receiverBot->username)->answerCallbackQuery([
                 'callback_query_id' => $request->getCallbackQueryId(),
                 'text' => $message,
                 'show_alert' => false,
@@ -265,13 +261,11 @@ class BotConnectionPage extends TelegramPage
         $selectedBot = Bot::query()->where('username', $request->getId())->withCount('users')->first();
         try {
             if ($selectedBot->users_count > 0) {
-                $message = Telegram::bot($request->getReceiverBot()->username)->sendMessage([
-                    'chat_id' => $request->getUser()->account_id,
-                    'parse_mode' => 'HTML',
-                    'text' => __('pages.bot_show.delete_limitation', ['user_num' => $selectedBot->users_count]),
-                ]);
-                dispatch(new TelegramDeleteMessageJob($request->getReceiverBot()->username, $request->getUser()->account_id, $message->get('message_id')))
-                    ->delay(now()->addSeconds(15))->onQueue('telegram');
+                alert(
+                    botUsername: $request->getReceiverBot()->username,
+                    accountId: $request->getUser()->account_id,
+                    message: __('pages.bot_show.delete_limitation', ['user_num' => $selectedBot->users_count])
+                );
 
                 return false;
             }

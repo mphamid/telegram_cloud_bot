@@ -6,7 +6,6 @@ use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\TelegramUpdateEvent;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
@@ -108,14 +107,12 @@ class TelegramUpdateListener
                 try {
                     $result = $pageClass->setVariable($this->user, $this->receiverBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
                 } catch (Exception $exception) {
-                    $error_message = Telegram::bot($botUsername)
-                        ->sendMessage([
-                            'chat_id' => $chatId,
-                            'parse_mode' => 'HTML',
-                            'text' => '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
-                        ]);
-                    dispatch(new TelegramDeleteMessageJob($botUsername, $chatId, $error_message->get('message_id')))
-                        ->delay(now()->addSeconds(5))->onQueue('telegram');
+                    alert(
+                        botUsername: $botUsername,
+                        accountId: $chatId,
+                        message: '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
+                        timeout: 5
+                    );
 
                     // you can track user message in this block
                     return;

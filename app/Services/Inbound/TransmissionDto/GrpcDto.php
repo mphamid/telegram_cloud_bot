@@ -12,7 +12,6 @@ use mphamid\ServiceRepository\BaseDto;
  */
 class GrpcDto extends BaseDto
 {
-
     protected string $serviceName;
 
     protected ?bool $multiMode = null;

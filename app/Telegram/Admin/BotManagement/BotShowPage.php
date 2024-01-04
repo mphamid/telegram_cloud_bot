@@ -11,14 +11,12 @@ use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\ServerSelectionType;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Cache;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class BotShowPage extends TelegramPage
 {
@@ -107,12 +105,12 @@ class BotShowPage extends TelegramPage
     public function SameBotError($receiverBot, User $user): bool
     {
         try {
-            $message = Telegram::bot($receiverBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'text' => __('pages.bot_show.can_not_edit_current_bot'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $message->get('message_id')))
-                ->delay(now()->addSeconds(10))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('pages.bot_show.can_not_edit_current_bot')
+            );
+
         } catch (Exception $exception) {
 
         }

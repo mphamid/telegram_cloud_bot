@@ -15,4 +15,9 @@ class AccountUsageLog extends Model
         'download_bandwidth',
         'checked_timestamp',
     ];
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
 }

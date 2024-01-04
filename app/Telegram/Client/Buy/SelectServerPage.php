@@ -12,14 +12,12 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
 use App\Enums\ServerSelectionType;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Order;
 use App\Models\Server;
 use App\Models\User;
 use App\Telegram\Client\ClientMainMenuPage;
 use Illuminate\Support\Facades\Log;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class SelectServerPage extends TelegramPage
 {
@@ -32,16 +30,11 @@ class SelectServerPage extends TelegramPage
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         if ($receiverBot->credit <= ($receiverBot->create_price * ($receiverBot->create_fee / 100))) {
-            $message = Telegram::bot($receiverBot->username)->sendMessage([
-                'chat_id' => $user->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('client_pages.select_server.credit_not_enough'),
-            ]);
-            dispatch(new TelegramDeleteMessageJob(
-                $receiverBot->username,
-                $user->account_id,
-                $message->get('message_id')
-            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('client_pages.select_server.credit_not_enough')
+            );
 
             return;
         }
@@ -49,16 +42,11 @@ class SelectServerPage extends TelegramPage
             $nextServer = $this->selectNextServer($receiverBot);
             Log::debug('next server', [$nextServer]);
             if (is_null($nextServer)) {
-                $message = Telegram::bot($receiverBot->username)->sendMessage([
-                    'chat_id' => $user->account_id,
-                    'parse_mode' => 'HTML',
-                    'text' => __('client_pages.select_server.unavailable_server'),
-                ]);
-                dispatch(new TelegramDeleteMessageJob(
-                    $receiverBot->username,
-                    $user->account_id,
-                    $message->get('message_id')
-                ))->delay(now()->addSeconds(15))->onQueue('telegram');
+                alert(
+                    botUsername: $receiverBot->username,
+                    accountId: $user->account_id,
+                    message: __('client_pages.select_server.unavailable_server')
+                );
 
                 return;
             }
@@ -101,16 +89,11 @@ class SelectServerPage extends TelegramPage
             ->where('id', $serverId)
             ->first();
         if (is_null($server)) {
-            $message = Telegram::bot($requestDto->getReceiverBot()->username)->sendMessage([
-                'chat_id' => $requestDto->getUser()->account_id,
-                'parse_mode' => 'HTML',
-                'text' => __('client_pages.select_server.can_not_select_server') . $serverId,
-            ]);
-            dispatch(new TelegramDeleteMessageJob(
-                $requestDto->getReceiverBot()->username,
-                $requestDto->getUser()->account_id,
-                $message->get('message_id')
-            ))->delay(now()->addSeconds(15))->onQueue('telegram');
+            alert(
+                botUsername: $requestDto->getReceiverBot()->username,
+                accountId: $requestDto->getUser()->account_id,
+                message: __('client_pages.select_server.can_not_select_server') . $serverId
+            );
 
             return true;
         }

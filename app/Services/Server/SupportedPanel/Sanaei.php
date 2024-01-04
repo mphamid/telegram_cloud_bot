@@ -65,24 +65,22 @@ class Sanaei extends PanelAbstract
 
     }
 
-    public function getBandwidth(string $accountId)
+    public function getBandwidth(string|Account $account): ?AccountUsageLog
     {
-        $account = Account::query()->where('id', $accountId)->first();
-        //TODO : get account object and get account email
+        if(is_string($account)) {
+            $account = Account::query()->where('id', $account)->first();
+        }
         $clientTraffic = $this->getClient()->get('/panel/api/inbounds/getClientTraffics/' . $account->key);
         if (!$clientTraffic->json('success')) {
-            return false;
+            return null;
         }
         $trafficObject = $clientTraffic->json('obj');
-        AccountUsageLog::query()->create([
+        return AccountUsageLog::query()->create([
             'account_id' => $account->id,
-            'upload_bandwidth' => $trafficObject['up'],
-            'download_bandwidth' => $trafficObject['down'],
+            'upload_bandwidth' => $trafficObject['up'] ?? 0,
+            'download_bandwidth' => $trafficObject['down'] ?? 0,
             'checked_timestamp' => time(),
         ]);
-
-        //TODO : calculate remaining bandwidth
-        return true;
     }
 
     /**
@@ -178,6 +176,7 @@ class Sanaei extends PanelAbstract
         $inboundData = $this->getInboundData($this->serverInfo->getInboundId());
         $account = Account::create([
             'client_id' => $clientId,
+            'title' => $accountKey,
             'key' => $accountKey,
             'inbound_id' => $this->serverInfo->getInboundId(),
             'server_id' => $this->serverInfo->getId(),

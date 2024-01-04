@@ -37,4 +37,9 @@ class Server extends Model
     {
         return $this->hasMany(ServerInbound::class);
     }
+
+    public function accounts()
+    {
+        return $this->hasMany(Account::class);
+    }
 }

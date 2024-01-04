@@ -5,13 +5,16 @@ namespace App\Telegram\Client\Account;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
+use App\Models\User;
 use App\Telegram\Client\ClientMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Morilog\Jalali\Jalalian;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Telegram\Bot\FileUpload\InputFile;
@@ -20,6 +23,13 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 class AccountShowPage extends TelegramPage
 {
     public string $callBackKey = 'CAS';
+
+    public function __construct()
+    {
+        $this->variableMessage = [
+            't' => __('client_pages.account_show.enter_title'),
+        ];
+    }
 
     public function allowAccessLevel(): array
     {
@@ -33,14 +43,14 @@ class AccountShowPage extends TelegramPage
         };
     }
 
-    public function getQrCode(RunActionRequestDto $requestDto)
+    public function getQrCode(RunActionRequestDto $requestDto): bool
     {
         $account = Account::query()->where('id', $requestDto->getId())->first();
-        $filePath = storage_path('app/account/' . $account->created_at->format('Ymd') . '/');
+        $filePath = storage_path('app/account/'.$account->created_at->format('Ymd').'/');
         if (!File::exists($filePath)) {
             File::makeDirectory($filePath, 0755, true);
         }
-        $filePath .= $account->id . '.png';
+        $filePath .= $account->id.'.png';
         if (!File::exists($filePath)) {
             QrCode::format('png')->size(300)
                 ->generate($account->link, $filePath);
@@ -56,8 +66,9 @@ class AccountShowPage extends TelegramPage
         Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
             'chat_id' => $requestDto->getUser()->account_id,
             'photo' => (new InputFile($filePath)),
-            'caption' => $account->link,
-            'protect_content' => true,
+            'caption' => '<pre>'.$account->link.'</pre>',
+            'parse_mode' => 'HTML',
+            'protect_content' => false,
         ]);
 
         return true;
@@ -66,19 +77,65 @@ class AccountShowPage extends TelegramPage
     protected function replyMessage(): string
     {
         $account = Account::query()->where('id', $this->pageDto->getId())->first();
-        $remainingBandwidth = $account->unpaid_bandwidth - $account->server->payment_cycle;
+        $remainingBandwidth = $account->server->payment_cycle - $account->unpaid_bandwidth;
         $wallet = $account->user->wallets()
             ->where('currency', 'IRT')
             ->where('bot_id', $this->receiverBot->id)
             ->first();
         $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
-        $message = '<b>' . __('client_pages.account_show.buy_date') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
-        $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
-        $message .= '<b>' . __('client_pages.account_show.connected_server') . '</b> : ' . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "\n";
-        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : ' . $remainingCredit. ' '. __('currency.IRT') . "\n";
-        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . '</b> : ' . humanReadableBandwidth($remainingBandwidth) . "\n";
+        $message = '<b>'.__('validation.attributes.title')."</b> : \n".$account->title."\n";
+        $message .= '<b>'.__('client_pages.account_show.buy_date')."</b> : \n".Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s')."\n";
+        $message .= '<b>'.__('client_pages.account_show.used_bandwidth')."</b> : \n".formatBytes($account->unpaid_bandwidth)."\n";
+        $message .= '<b>'.__('client_pages.account_show.remaining_bandwidth')."</b> : \n".formatBytes($remainingBandwidth)."\n";
+        $message .= '<b>'.__('client_pages.account_show.connected_server')."</b> : \n".$account->server->show_title."\n";
+        $message .= '<b>'.__('client_pages.account_show.remaining_credit').'</b> : '.$remainingCredit.' '.__('currency.IRT')."\n";
 
         return $message;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
+    {
+        $account = Account::query()->where('id', $id)->first();
+        if (is_null($account)) {
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('pages.record_not_found')
+            );
+            return false;
+        }
+        $variables = [
+            't' => 'title',
+        ];
+        if (array_key_exists($variableName, $variables)) {
+            $this->validate($variables[$variableName], $value);
+            $account->update([$variables[$variableName] => $value]);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function validate($fieldName, $value): void
+    {
+        $validateRule = [
+            'title' => 'min:3',
+        ];
+        $validator = Validator::make([$fieldName => $value], [
+            array_filter($validateRule, function ($k) use ($fieldName) {
+                return $k == $fieldName;
+            }, ARRAY_FILTER_USE_KEY),
+        ]);
+        if ($validator->fails()) {
+            throw new Exception($validator->errors()->first());
+        }
     }
 
     /**
@@ -86,7 +143,11 @@ class AccountShowPage extends TelegramPage
      */
     protected function keyboard()
     {
+        $botShowPage = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
+        $promptButton = (new PromptButton())->setPage($botShowPage);
         $actionButton = (new ActionButton())->setPage($this->pageDto);
+
+        $buttonArray[] = $promptButton->setTitle(__('pages.edit').__('validation.attributes.title'))->setVariableName('t')->render();
 
         $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
 
@@ -101,8 +162,8 @@ class AccountShowPage extends TelegramPage
         $accountListPage = (new PageDto())->setPage(AccountListPage::class);
 
         return [
-            (new ChangePageButton())->setTitle(__('client_pages.manage_my_account'))->setPage($accountListPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+            (new ChangePageButton())->setTitle(__('client_pages.manage_my_account'))->setPage($accountListPage)->render(),
         ];
     }
 }

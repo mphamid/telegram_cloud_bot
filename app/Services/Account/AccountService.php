@@ -27,7 +27,7 @@ class AccountService implements AccountRepository
             $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);
             $walletService = resolve(WalletRepository::class);
-//            $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
+            //            $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
             //        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
             $result = $order->save();
             $order->status = OrderStatusEnum::Paid;
@@ -68,5 +68,22 @@ class AccountService implements AccountRepository
         $order->status = $statusEnum;
 
         return $order->save();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getBandwidth(string $accountId): bool
+    {
+        $account = Account::with('server')->find($accountId);
+        $sanaei = (new Sanaei())->setServer($account->server);
+        $accountUsageLog = $sanaei->getBandwidth($account);
+        if(is_null($accountUsageLog)) {
+            return false;
+        }
+        //TODO : check if excited bandwidth limitation reset account bandwidth and decrease wallet
+        $account = $accountUsageLog->account;
+        $account->unpaid_bandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
+        return $account->save();
     }
 }

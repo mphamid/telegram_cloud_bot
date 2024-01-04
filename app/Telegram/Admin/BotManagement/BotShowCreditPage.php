@@ -9,7 +9,6 @@ use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\BotCreditLog;
 use App\Models\User;
@@ -17,7 +16,6 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
 use Morilog\Jalali\Jalalian;
-use Telegram\Bot\Laravel\Facades\Telegram;
 use Throwable;
 
 class BotShowCreditPage extends TelegramPage
@@ -87,13 +85,11 @@ class BotShowCreditPage extends TelegramPage
 
     public function delete(RunActionRequestDto $request): bool
     {
-        $message = Telegram::bot($request->getReceiverBot()->username)->sendMessage([
-            'chat_id' => $request->getUser()->account_id,
-            'parse_mode' => 'HTML',
-            'text' => __('pages.disable_future'),
-        ]);
-        dispatch(new TelegramDeleteMessageJob($request->getReceiverBot()->username, $request->getUser()->account_id, $message->get('message_id')))
-            ->delay(now()->addSeconds(15))->onQueue('telegram');
+        alert(
+            botUsername: $request->getReceiverBot()->username,
+            accountId: $request->getUser()->account_id,
+            message: __('pages.disable_future')
+        );
 
         return false;
     }
