@@ -32,6 +32,7 @@ return [
         'buy_date' => 'تاریخ خرید',
         'used_bandwidth' => 'حجم مصرفی',
         'connected_server' => 'سرور متصل',
+        'status' => 'وضعیت اکانت',
         'remaining_credit' => 'شارژ باقی مانده',
         'remaining_bandwidth' => 'حجم قابل استفاده',
         'enter_title' => 'لطفا عنوان نمایشی اکانت را وارد کنید (این عنوان برای مدیریت بهتر اکانت ها است)',
