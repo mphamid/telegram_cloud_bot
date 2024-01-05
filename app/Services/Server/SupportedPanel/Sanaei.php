@@ -80,6 +80,7 @@ class Sanaei extends PanelAbstract
             $accountLog->account_id = $account->id;
             $accountLog->upload_bandwidth = 0;
             $accountLog->download_bandwidth = 0;
+            $accountLog->checked_timestamp = time();
             return $accountLog;
         }
         $upload = $trafficObject['up'] ?? 0;
@@ -87,9 +88,9 @@ class Sanaei extends PanelAbstract
         if(empty($upload) && empty($download)) {
             return null;
         }
-        if($account->unpaid_bandwidth >= $upload + $download) {
+        /*if($account->unpaid_bandwidth >= $upload + $download) {
             return null;
-        }
+        }*/
         return AccountUsageLog::query()->create([
             'account_id' => $account->id,
             'upload_bandwidth' => $upload,

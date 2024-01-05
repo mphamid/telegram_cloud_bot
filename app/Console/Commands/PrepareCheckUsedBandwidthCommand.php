@@ -28,8 +28,8 @@ class PrepareCheckUsedBandwidthCommand extends Command
      */
     public function handle()
     {
-        $defaultGapTime = 2;
-        $executeCycle = 60;
+        $defaultGapTime = 10;
+        $executeCycle = 300;
         $serverQuery = Server::where('is_active', true);
         $progressBar = $this->output->createProgressBar($serverQuery->count());
         $progressBar->setFormat("%current%/%max% [%bar%] %percent:3s%%\n%message%");
