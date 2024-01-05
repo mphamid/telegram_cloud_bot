@@ -75,6 +75,13 @@ class Sanaei extends PanelAbstract
             return null;
         }
         $trafficObject = $clientTraffic->json('obj');
+        if(isset($trafficObject['up']) && $trafficObject['up'] == 0) {
+            $accountLog = new AccountUsageLog();
+            $accountLog->account_id = $account->id;
+            $accountLog->upload_bandwidth = 0;
+            $accountLog->download_bandwidth = 0;
+            return $accountLog;
+        }
         $upload = $trafficObject['up'] ?? 0;
         $download = $trafficObject['down'] ?? 0;
         if(empty($upload) && empty($download)) {

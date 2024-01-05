@@ -26,18 +26,21 @@ class OnlyTelegramServer
     {
         if (!config('telegram.check_telegram_ip')) {
             $response = $next($request);
-
-            return is_null($response) ? response()->json(['message' => 'You do not have access']) : $response;
+            if(is_null($response)){
+                response()->abort(403);
+            }
+            return $response;
         }
         foreach ($this->range as $rg) {
             if ($this->ipInRange($this->getOriginalClientIp($request), $rg)) {
                 $response = $next($request);
-
-                return is_null($response) ? response()->json(['message' => 'You do not have access']) : $response;
+                if(is_null($response)){
+                    response()->abort(403);
+                }
+                return $response;
             }
         }
-
-        return response()->json(['message' => 'You do not have access']);
+        response()->abort(403);
     }
 
     private function ipInRange($ip, $range)
