@@ -83,12 +83,12 @@ class AccountShowPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->first();
         $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
-        $message = '<b>'.__('validation.attributes.title')."</b> : ".$account->title."\n";
-        $message .= '<b>'.__('client_pages.account_show.buy_date')."</b> : \n".Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s')."\n";
-        $message .= '<b>'.__('client_pages.account_show.used_bandwidth')."</b> : \n".formatBytes($account->unpaid_bandwidth)."\n";
-        $message .= '<b>'.__('client_pages.account_show.remaining_bandwidth')."</b> : \n".formatBytes($remainingBandwidth)."\n";
-        $message .= '<b>'.__('client_pages.account_show.connected_server')."</b> : \n".$account->server->show_title."\n";
-        $message .= '<b>'.__('client_pages.account_show.remaining_credit').'</b> : '.$remainingCredit.' '.__('currency.IRT')."\n";
+        $message = '<b>'.__('validation.attributes.title').'</b> : <code>'.$account->title."</code>\n";
+        $message .= '<b>'.__('client_pages.account_show.buy_date').'</b> : <code>'.Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s')."</code>\n";
+        $message .= '<b>'.__('client_pages.account_show.used_bandwidth').'</b> : <code>'.formatBytes($account->unpaid_bandwidth)."</code>\n";
+        $message .= '<b>'.__('client_pages.account_show.remaining_bandwidth').'</b> : <code>'.formatBytes($remainingBandwidth)."</code>\n";
+        $message .= '<b>'.__('client_pages.account_show.connected_server').'</b> : <code>'.$account->server->show_title."</code>\n";
+        $message .= '<b>'.__('client_pages.account_show.remaining_credit').'</b> : <code>'.$remainingCredit.' '.__('currency.IRT')."</code>\n";
 
         return $message;
     }
