@@ -18,6 +18,7 @@ class Account extends Model
         'bot_id',
         'user_id',
         'link',
+        'is_active',
         'payment_cycle',
         'paid_bandwidth',
         'unpaid_bandwidth',

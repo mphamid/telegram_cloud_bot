@@ -75,6 +75,10 @@ class Sanaei extends PanelAbstract
             return null;
         }
         $trafficObject = $clientTraffic->json('obj');
+        if(is_null($trafficObject)) {
+            $account->is_active = false;
+            $account->save();
+        }
         if(isset($trafficObject['up']) && $trafficObject['up'] == 0) {
             $accountLog = new AccountUsageLog();
             $accountLog->account_id = $account->id;

@@ -20,6 +20,7 @@ return new class () extends Migration {
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
             $table->text('link');
+            $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('payment_cycle');
             $table->unsignedBigInteger('paid_bandwidth')->default(0);
             $table->unsignedBigInteger('unpaid_bandwidth')->default(0);

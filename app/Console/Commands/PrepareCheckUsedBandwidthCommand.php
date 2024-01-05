@@ -36,7 +36,7 @@ class PrepareCheckUsedBandwidthCommand extends Command
         $progressBar->setMessage("Prepare Server Query");
         foreach ($serverQuery->get() as $server) {
             $progressBar->setMessage("Calculate Gap Between Job Dispatch");
-            $accountQuery = $server->accounts()->where('unpaid_bandwidth', '<', DB::raw('`payment_cycle`'));
+            $accountQuery = $server->accounts()->where('is_active', true)->where('unpaid_bandwidth', '<', DB::raw('`payment_cycle`'));
             $accountCount = $accountQuery->count();
             $gapTime = ($accountCount > $executeCycle / $defaultGapTime)
                 ? $executeCycle / $accountCount
