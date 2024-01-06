@@ -11,6 +11,7 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
 use App\Models\User;
+use App\Services\Inbound\InboundService;
 use App\Telegram\Client\ClientMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\File;
@@ -51,6 +52,12 @@ class AccountShowPage extends TelegramPage
             File::makeDirectory($filePath, 0755, true);
         }
         $filePath .= $account->id.'.png';
+        if(empty($account->link)){
+            $link = (new InboundService())->setAccount($account)->getLink();
+            $account->link = $link;
+            $account->save();
+            unlink($filePath);
+        }
         if (!File::exists($filePath)) {
             QrCode::format('png')->size(300)
                 ->generate($account->link, $filePath);

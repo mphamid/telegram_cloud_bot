@@ -203,12 +203,14 @@ class Sanaei extends PanelAbstract
             'bot_id' => $botId,
             'user_id' => $userId,
             'link' => '',
+            'is_active' => true,
             'payment_cycle' => $this->serverInfo->getPaymentCycle(),
             'paid_bandwidth' => 0,
             'unpaid_bandwidth' => 0,
         ]);
         $link = (new InboundService())->setAccount($account)->getLink();
         $account->link = $link;
+        $account->save();
         return $account;
     }
 
@@ -217,7 +219,7 @@ class Sanaei extends PanelAbstract
      *
      * @throws ServerException
      */
-    public function getInboundData(int $inboundId): ?Model
+    public function getInboundData(int $inboundId, bool $updateData = false): ?Model
     {
         $response = $this->getClient()->get('/panel/api/inbounds/get/' . $inboundId);
         if (!$response->successful()) {
@@ -232,10 +234,7 @@ class Sanaei extends PanelAbstract
             // TODO : change exception
             throw new Exception('serverNotFound');
         }
-
-        return $server->inbounds()->firstOrCreate([
-            'inbound_id' => $inboundId,
-        ], [
+        $dataArray = [
             'inbound_id' => $inboundId,
             'remark' => $inboundObject['remark'],
             'enable' => $inboundObject['enable'],
@@ -244,6 +243,11 @@ class Sanaei extends PanelAbstract
             'protocol' => $inboundObject['protocol'],
             'stream_settings' => $inboundObject['streamSettings'],
             'sniffing' => $inboundObject['sniffing'],
-        ]);
+        ];
+        if ($updateData && $inbound = $server->inbounds()->where('inbound_id', $inboundId)->first()) {
+            $inbound->update($dataArray);
+        }
+
+        return $server->inbounds()->firstOrCreate(['inbound_id' => $inboundId], $dataArray);
     }
 }

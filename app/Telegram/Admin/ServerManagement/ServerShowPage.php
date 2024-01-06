@@ -11,6 +11,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
+use App\Services\Server\SupportedPanel\Sanaei;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
@@ -91,7 +92,10 @@ class ServerShowPage extends TelegramPage
             }
             $this->validate($variables[$variableName], $value);
             $this->selectedServer->update([$variables[$variableName] => $value]);
-
+            if ($variableName == 'ii') {
+                $sanaei = (new Sanaei())->setServer($this->selectedServer);
+                $sanaei->getInboundData($value, true);
+            }
             return true;
         }
 
