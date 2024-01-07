@@ -3,5 +3,7 @@
 use App\Services\Wallet\WalletException;
 
 return [
-    WalletException::EMPTY_CREDIT_AMOUNT => 'مبلغ کسر اعتبار مشخص نشده',
+    WalletException::PLEASE_ENTER_AMOUNT => 'کسر موجودی بات بدون وارد کردن مقدار امکان پذیر نیست.',
+    WalletException::NOT_ENOUGH_BOT_CREDIT => 'برای انجام این عملیات اعتبار کافی موجود نیست.',
+    WalletException::NOT_ENOUGH_USER_CREDIT => 'حساب شما به اندازه کافی اعتبار ندارد لطفا موجودی ولت خود را شارژ کنید.',
 ];

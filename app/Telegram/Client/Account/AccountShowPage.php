@@ -52,7 +52,7 @@ class AccountShowPage extends TelegramPage
             File::makeDirectory($filePath, 0755, true);
         }
         $filePath .= $account->id.'.png';
-        if(empty($account->link)){
+        if(empty($account->link)) {
             $link = (new InboundService())->setAccount($account)->getLink();
             $account->link = $link;
             $account->save();

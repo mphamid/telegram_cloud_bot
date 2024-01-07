@@ -45,7 +45,7 @@ class PrepareCheckUsedBandwidthCommand extends Command
             $progressBar->setMessage("Prepare Account Query of Server id " . $server->id);
             foreach ($accountQuery->inRandomOrder()->get() as $account) {
                 $progressBar->setMessage("Dispatch Account " . $account->title);
-                dispatch(new GetUsedBandwidthJob($account))
+                dispatch(new GetUsedBandwidthJob($account->id))
                     ->delay(now()->addSeconds($gapTime * $incremental))
                     ->onQueue('getBandwidth');
                 $incremental++;

@@ -5,10 +5,13 @@ namespace App\Services\Account;
 use App\Enums\OrderStatusEnum;
 use App\Models\Account;
 use App\Models\Order;
+use App\Services\Server\ServerException;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class AccountService implements AccountRepository
 {
@@ -27,9 +30,7 @@ class AccountService implements AccountRepository
             $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);
             $walletService = resolve(WalletRepository::class);
-            //            $walletService->decreaseBotCredit($order->bot, $order->user, $order->server_id, SpentCreditTypeEnum::CreateAccount);
-            //        $walletService->decreaseUserWallet($requestDto->getUser()->id, $this->getCreatePrice($requestDto->getReceiverBot()));
-            $result = $order->save();
+            $walletService->createAccount($order->bot, $order->user, $order->server_id);
             $order->status = OrderStatusEnum::Paid;
             $order->save();
             DB::commit();
@@ -72,6 +73,7 @@ class AccountService implements AccountRepository
 
     /**
      * @inheritDoc
+     * @throws Throwable
      */
     public function getBandwidth(string $accountId): bool
     {
@@ -81,9 +83,51 @@ class AccountService implements AccountRepository
         if(is_null($accountUsageLog)) {
             return false;
         }
-        //TODO : check if excited bandwidth limitation reset account bandwidth and decrease wallet
+        $usedBandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
         $account = $accountUsageLog->account;
-        $account->unpaid_bandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
+        try {
+            DB::beginTransaction();
+            if ($account->payment_cycle <= $usedBandwidth) {
+                $walletService = resolve(WalletRepository::class);
+                $walletService->chargeAccount(
+                    $account->bot,
+                    $account->user,
+                    $account->server_id,
+                    $account->server->payment_price,
+                    $account->id
+                );
+                if ($this->restartBandwidth($account)) {
+                    $usedBandwidth = 0;
+                }
+            }
+            DB::commit();
+        } catch (Throwable $exception) {
+            DB::rollBack();
+            throw $exception;
+        }
+        $account->unpaid_bandwidth = $usedBandwidth;
         return $account->save();
+    }
+
+    /**
+     * @param string|Account $account
+     * @return bool
+     * @throws ServerException
+     * @throws RequestException
+     */
+    public function restartBandwidth(string|Account $account): bool
+    {
+        if (is_string($account)) {
+            $account = Account::with('server')->find($account);
+        }
+        $sanaei = (new Sanaei())->setServer($account->server);
+        if ($sanaei->resetBandwidth($account)) {
+            $account->paid_bandwidth = $account->unpaid_bandwidth;
+            $account->unpaid_bandwidth = 0;
+
+            return $account->save();
+        }
+
+        return false;
     }
 }

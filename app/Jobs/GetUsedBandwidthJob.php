@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Models\Account;
 use App\Services\Account\AccountRepository;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -18,7 +17,7 @@ class GetUsedBandwidthJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
     use Queueable;
     use SerializesModels;
 
-    public Account $account;
+    public string $accountId;
     public $uniqueFor = 600;
     /**
      * @var AccountRepository
@@ -29,16 +28,16 @@ class GetUsedBandwidthJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
     /**
      * Create a new job instance.
      */
-    public function __construct(Account $account)
+    public function __construct(string $accountId)
     {
-        $this->account = $account;
+        $this->accountId = $accountId;
         $this->accountService = resolve(AccountRepository::class);
 
     }
 
     public function uniqueId(): string
     {
-        return $this->account->id;
+        return $this->accountId;
     }
 
     /**
@@ -46,6 +45,6 @@ class GetUsedBandwidthJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
      */
     public function handle(): void
     {
-        $this->accountService->getBandwidth($this->account->id);
+        $this->accountService->getBandwidth($this->accountId);
     }
 }

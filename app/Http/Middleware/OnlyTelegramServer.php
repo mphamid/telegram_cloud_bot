@@ -26,7 +26,7 @@ class OnlyTelegramServer
     {
         if (!config('telegram.check_telegram_ip')) {
             $response = $next($request);
-            if(is_null($response)){
+            if(is_null($response)) {
                 response()->abort(403);
             }
             return $response;
@@ -34,7 +34,7 @@ class OnlyTelegramServer
         foreach ($this->range as $rg) {
             if ($this->ipInRange($this->getOriginalClientIp($request), $rg)) {
                 $response = $next($request);
-                if(is_null($response)){
+                if(is_null($response)) {
                     response()->abort(403);
                 }
                 return $response;

@@ -16,11 +16,16 @@ interface AccountRepository
      */
     public function createAccount(string $orderId): ?Account;
 
+    /**
+     * @param string $orderId
+     * @param OrderStatusEnum $statusEnum
+     * @return bool
+     */
     public function changeOrderStatus(string $orderId, OrderStatusEnum $statusEnum): bool;
 
     /**
-* @param string $accountId
-* @return bool
+     * @param string $accountId
+     * @return bool
      */
     public function getBandwidth(string $accountId): bool;
 }

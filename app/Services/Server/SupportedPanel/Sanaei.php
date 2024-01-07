@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -60,9 +61,24 @@ class Sanaei extends PanelAbstract
         }]}*/
     }
 
-    public function resetBandwidth()
+    /**
+     * @param string|Account $account
+     * @return bool
+     * @throws ServerException
+     * @throws RequestException
+     */
+    public function resetBandwidth(string|Account $account): bool
     {
-
+        if (is_string($account)) {
+            $account = Account::query()->where('id', $account)->first();
+        }
+        $clientTraffic = $this->getClient()
+            ->post('/panel/inbound/' . $account->inbound_id . '/resetClientTraffic/' . $account->key)
+            ->throw();
+        if ($clientTraffic->json('success')) {
+            return true;
+        }
+        return false;
     }
 
     public function getBandwidth(string|Account $account): ?AccountUsageLog
@@ -92,9 +108,6 @@ class Sanaei extends PanelAbstract
         if(empty($upload) && empty($download)) {
             return null;
         }
-        /*if($account->unpaid_bandwidth >= $upload + $download) {
-            return null;
-        }*/
         return AccountUsageLog::query()->create([
             'account_id' => $account->id,
             'upload_bandwidth' => $upload,

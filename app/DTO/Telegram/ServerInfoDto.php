@@ -41,7 +41,7 @@ class ServerInfoDto extends BaseDto
         $this->username = $server->username;
         $this->password = $server->password;
         $this->paymentCycle = $server->payment_cycle;
-        $this->accountBandwidth = $server->payment_cycle;
+        $this->accountBandwidth = $server->payment_cycle * 1.1;
         $this->baseUrl = $server->address . ':' . $server->port;
         $this->inboundId = $server->inbound_id;
 
