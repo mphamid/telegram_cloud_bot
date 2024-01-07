@@ -37,26 +37,14 @@ class WalletService implements WalletRepository
 
     /**
      * @inheritDoc
-     * @throws WalletException
-     * @throws Throwable
      */
-    public function chargeAccount(Bot $bot, User $user, string $serverId, string $amount, string $accountId): bool
+    public function decreaseUserWallet(Bot $bot, User $user, string $amount): bool
     {
-        try {
-            DB::beginTransaction();
-            $profit = ($amount * ($bot->charge_fee / 100));
-            if (!$this->decreaseUserWallet($bot, $user, $amount)) {
-                throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
-            }
-            $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::ChargeAccount, $amount, $profit);
-            DB::commit();
-            return true;
-        } catch (Throwable $exception) {
-            DB::rollBack();
-            throw $exception;
-        }
+        return UserWallet::where('user_id', $user->id)
+            ->where('bot_id', $bot->id)
+            ->where('currency', 'IRT')
+            ->update(['balance' => DB::raw('`balance`-' . $amount)]);
     }
-
 
     /**
      * @inheritDoc
@@ -77,21 +65,32 @@ class WalletService implements WalletRepository
 
     /**
      * @inheritDoc
+     * @throws WalletException
+     * @throws Throwable
      */
-    public function increaseBotCredit(Bot $bot, string $amount): bool
+    public function chargeAccount(Bot $bot, User $user, string $serverId, string $amount, string $accountId): bool
     {
-        return $bot->update(['credit' => DB::raw('`credit`+' . $amount)]);
+        try {
+            DB::beginTransaction();
+            $profit = ($amount * ($bot->charge_fee / 100));
+            if (!$this->decreaseUserWallet($bot, $user, $amount)) {
+                throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
+            }
+            $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::ChargeAccount, $amount, $profit);
+            DB::commit();
+            return true;
+        } catch (Throwable $exception) {
+            DB::rollBack();
+            throw $exception;
+        }
     }
 
     /**
      * @inheritDoc
      */
-    public function decreaseUserWallet(Bot $bot, User $user, string $amount): bool
+    public function increaseBotCredit(Bot $bot, string $amount): bool
     {
-        return UserWallet::where('user_id', $user->id)
-            ->where('bot_id', $bot->id)
-            ->where('currency', 'IRT')
-            ->update(['balance' => DB::raw('`balance`-' . $amount)]);
+        return $bot->update(['credit' => DB::raw('`credit`+' . $amount)]);
     }
 
     /**
@@ -110,8 +109,19 @@ class WalletService implements WalletRepository
      */
     public function getUserWallet(Bot $bot, User $user): UserWallet
     {
-        return UserWallet::where('user_id', $user->id)
-            ->where('bot_id', $bot->id)
-            ->where('currency', 'IRT')->first();
+        return UserWallet::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'bot_id' => $bot->id,
+                'currency' => 'IRT'
+            ],
+            [
+                'user_id' => $user->id,
+                'bot_id' => $bot->id,
+                'currency' => 'IRT',
+                'balance' => 0,
+                'blocked_balance' => 0
+            ]
+        );
     }
 }
