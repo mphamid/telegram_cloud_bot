@@ -18,7 +18,6 @@ function loadBotConfiguration(): void
             'token' => $bot->token,
         ];
     }
-    \Illuminate\Support\Facades\Log::info('register Bot Configurations '.implode(' , ', array_keys($botArray)));
     Config::set('telegram.bots', $botArray);
 }
 
