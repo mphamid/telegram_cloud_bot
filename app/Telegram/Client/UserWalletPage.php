@@ -21,7 +21,7 @@ class UserWalletPage extends TelegramPage
     protected function replyMessage(): string
     {
         $wallet = resolve(WalletRepository::class)->getUserWallet($this->receiverBot, $this->user);
-        $message = '<b>' . __('client_pages.user_wallet.wallet_amount') . "</b> : <code>" . $wallet->balance . "</code>\n";
+        $message = '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . $wallet->balance . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . $wallet->blocked_balance . "</code>\n";
 //        $message .= '<b>' . __('client_pages.user_wallet.number_of_payment') . "</b> :\n <code>" . Jalalian::fromCarbon($wallet->created_at)->format('Y-m-d H:i:s') . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . Jalalian::fromCarbon($wallet->updated_at)->format('Y-m-d H:i:s') . "</code>\n";
