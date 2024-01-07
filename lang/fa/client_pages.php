@@ -13,7 +13,12 @@ return [
         'credit_not_enough' => 'متاسفانه در حال حاضر قادر به ارائه خدمات نیستیم نیستیم',
     ],
     'user_wallet' => [
-        'wallet_amount' => 'موجودی کیف پول شما',
+        'wallet_balance' => 'موجودی کیف پول شما',
+        'wallet_block_balance' => 'موجودی مسدود شده',
+        'number_of_payment' => 'تعداد پرداخت ها',
+        'connected_account' => 'اکانت های متصل',
+        'last_used' => 'آخرین استفاده',
+        'last_charge' => 'آخرین شارژ',
         'charge_wallet' => 'افزایش موجودی',
     ],
     'confirm_buy_account' => [
