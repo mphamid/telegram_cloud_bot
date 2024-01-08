@@ -3,11 +3,15 @@
 namespace App\Services\Wallet;
 
 use App\Enums\SpentCreditTypeEnum;
+use App\Enums\TransactionTypeEnum;
+use App\Models\Account;
 use App\Models\Bot;
 use App\Models\SpentBotCredit;
 use App\Models\User;
 use App\Models\UserWallet;
 use DB;
+use Exception;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 class WalletService implements WalletRepository
@@ -17,13 +21,13 @@ class WalletService implements WalletRepository
      * @throws WalletException
      * @throws Throwable
      */
-    public function createAccount(Bot $bot, User $user, string $serverId): bool
+    public function createAccount(Bot $bot, User $user, Account $account, string $serverId): bool
     {
         try {
             DB::beginTransaction();
             $amount = $bot->create_price;
             $profit = ($amount * ($bot->create_fee / 100));
-            if (!$this->decreaseUserWallet($bot, $user, $amount)) {
+            if (!$this->decreaseUserWallet($bot, $user, $amount, $account, TransactionTypeEnum::createAccount)) {
                 throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
             }
             $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::CreateAccount, $amount, $profit);
@@ -38,12 +42,25 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function decreaseUserWallet(Bot $bot, User $user, string $amount): bool
+    public function decreaseUserWallet(Bot $bot, User $user, string $amount, Model $morph, TransactionTypeEnum $typeEnum): bool
     {
-        return UserWallet::where('user_id', $user->id)
-            ->where('bot_id', $bot->id)
-            ->where('currency', 'IRT')
-            ->update(['balance' => DB::raw('`balance`-' . $amount)]);
+        try {
+            DB::beginTransaction();
+            $wallet = UserWallet::where('user_id', $user->id)
+                ->where('bot_id', $bot->id)
+                ->where('currency', 'IRT')->first();
+            $transaction = $wallet->transactions()->create([
+                'balance' => $amount,
+                'type' => $typeEnum->value,
+                'applicator_type' => get_class($morph),
+                'applicator_id' => $morph->id,
+            ]);
+            $result = $wallet->update(['balance' => DB::raw('`balance`-' . $amount)]);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+        }
+        return $result;
     }
 
     /**
@@ -68,12 +85,12 @@ class WalletService implements WalletRepository
      * @throws WalletException
      * @throws Throwable
      */
-    public function chargeAccount(Bot $bot, User $user, string $serverId, string $amount, string $accountId): bool
+    public function chargeAccount(Bot $bot, User $user, string $serverId, Account $account, string $amount): bool
     {
         try {
             DB::beginTransaction();
             $profit = ($amount * ($bot->charge_fee / 100));
-            if (!$this->decreaseUserWallet($bot, $user, $amount)) {
+            if (!$this->decreaseUserWallet($bot, $user, $amount, $account, TransactionTypeEnum::chargeAccount)) {
                 throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
             }
             $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::ChargeAccount, $amount, $profit);
@@ -96,12 +113,25 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function increaseUserWallet(Bot $bot, User $user, string $amount): bool
+    public function increaseUserWallet(Bot $bot, User $user, string $amount, Model $morph, TransactionTypeEnum $typeEnum = TransactionTypeEnum::chargeWallet): bool
     {
-        return UserWallet::where('user_id', $user->id)
-            ->where('bot_id', $bot->id)
-            ->where('currency', 'IRT')
-            ->update(['balance' => DB::raw('`balance`+' . $amount)]);
+        try {
+            DB::beginTransaction();
+            $wallet = UserWallet::where('user_id', $user->id)
+                ->where('bot_id', $bot->id)
+                ->where('currency', 'IRT')->first();
+            $transaction = $wallet->transactions()->create([
+                'balance' => $amount,
+                'type' => $typeEnum->value,
+                'applicator_type' => get_class($morph),
+                'applicator_id' => $morph->id,
+            ]);
+            $result = $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+        }
+        return $result;
     }
 
     /**

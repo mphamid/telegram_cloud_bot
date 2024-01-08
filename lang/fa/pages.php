@@ -165,6 +165,7 @@ return [
     ],
     'account' => [
         'get_qr_code' => 'دریافت QR کد',
+        'transaction_list' => 'لیست تراکنش ها',
     ],
     'reseller_main' => [
         'welcome' => 'به پنل مدیریت بات خوش آمدید',

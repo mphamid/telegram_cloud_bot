@@ -3,45 +3,53 @@
 namespace App\Services\Wallet;
 
 use App\Enums\SpentCreditTypeEnum;
+use App\Enums\TransactionTypeEnum;
+use App\Models\Account;
 use App\Models\Bot;
 use App\Models\User;
 use App\Models\UserWallet;
+use Illuminate\Database\Eloquent\Model;
 
 interface WalletRepository
 {
     /**
      * @param Bot $bot
      * @param User $user
+     * @param Account $account
      * @param string $serverId
      * @return bool
      */
-    public function createAccount(Bot $bot, User $user, string $serverId): bool;
+    public function createAccount(Bot $bot, User $user, Account $account, string $serverId): bool;
 
     /**
      * @param Bot $bot
      * @param User $user
      * @param string $serverId
+     * @param Account $account
      * @param string $amount
-     * @param string $accountId
      * @return bool
      */
-    public function chargeAccount(Bot $bot, User $user, string $serverId, string $amount, string $accountId): bool;
+    public function chargeAccount(Bot $bot, User $user, string $serverId, Account $account, string $amount): bool;
 
     /**
      * @param Bot $bot
      * @param User $user
      * @param string $amount
+     * @param TransactionTypeEnum $typeEnum
+     * @param Model $morph
      * @return bool
      */
-    public function decreaseUserWallet(Bot $bot, User $user, string $amount): bool;
+    public function decreaseUserWallet(Bot $bot, User $user, string $amount, Model $morph, TransactionTypeEnum $typeEnum): bool;
 
     /**
      * @param Bot $bot
      * @param User $user
      * @param string $amount
+     * @param Model $morph
+     * @param TransactionTypeEnum $typeEnum
      * @return bool
      */
-    public function increaseUserWallet(Bot $bot, User $user, string $amount): bool;
+    public function increaseUserWallet(Bot $bot, User $user, string $amount, Model $morph, TransactionTypeEnum $typeEnum = TransactionTypeEnum::chargeWallet): bool;
 
     /**
      * @param Bot $bot

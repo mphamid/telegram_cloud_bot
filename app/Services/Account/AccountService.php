@@ -30,7 +30,7 @@ class AccountService implements AccountRepository
             $account = $sanaei->create($order->bot_id, $order->user_id);
             $order->account()->attach($account);
             $walletService = resolve(WalletRepository::class);
-            $walletService->createAccount($order->bot, $order->user, $order->server_id);
+            $walletService->createAccount($order->bot, $order->user, $account, $order->server_id);
             $order->status = OrderStatusEnum::Paid;
             $order->save();
             DB::commit();
@@ -80,7 +80,7 @@ class AccountService implements AccountRepository
         $account = Account::with('server')->find($accountId);
         $sanaei = (new Sanaei())->setServer($account->server);
         $accountUsageLog = $sanaei->getBandwidth($account);
-        if(is_null($accountUsageLog)) {
+        if (is_null($accountUsageLog)) {
             return false;
         }
         $usedBandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
@@ -90,11 +90,11 @@ class AccountService implements AccountRepository
             if ($account->payment_cycle <= $usedBandwidth) {
                 $walletService = resolve(WalletRepository::class);
                 $walletService->chargeAccount(
-                    $account->bot,
-                    $account->user,
-                    $account->server_id,
-                    $account->server->payment_price,
-                    $account->id
+                    bot: $account->bot,
+                    user: $account->user,
+                    serverId: $account->server_id,
+                    account: $account,
+                    amount: $account->server->payment_price
                 );
                 if ($this->restartBandwidth($account)) {
                     $usedBandwidth = 0;

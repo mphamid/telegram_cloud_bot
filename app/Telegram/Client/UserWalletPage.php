@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Enums\TransactionTypeEnum;
 use App\Services\Wallet\WalletRepository;
 use Morilog\Jalali\Jalalian;
 
@@ -21,11 +22,14 @@ class UserWalletPage extends TelegramPage
     protected function replyMessage(): string
     {
         $wallet = resolve(WalletRepository::class)->getUserWallet($this->receiverBot, $this->user);
+        $latestCharge = $wallet->transactions()->where('type', TransactionTypeEnum::chargeWallet)->latest()->first();
+        $latestUsed = $wallet->transactions()->where('type', '!=', TransactionTypeEnum::chargeWallet)->latest()->first();
+        $numberOfPayment = $wallet->transactions()->where('type', '!=', TransactionTypeEnum::chargeWallet)->count();
         $message = '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . $wallet->balance . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . $wallet->blocked_balance . "</code>\n";
-//        $message .= '<b>' . __('client_pages.user_wallet.number_of_payment') . "</b> :\n <code>" . Jalalian::fromCarbon($wallet->created_at)->format('Y-m-d H:i:s') . "</code>\n";
-        $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . Jalalian::fromCarbon($wallet->updated_at)->format('Y-m-d H:i:s') . "</code>\n";
-//        $message .= '<b>' . __('client_pages.user_wallet.last_charge') . "</b> : <code>" . $wallet->server->show_title . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.number_of_payment') . "</b> :\n <code>" . $numberOfPayment . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . Jalalian::fromCarbon($latestUsed->created_at)->format('Y-m-d H:i:s') . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.last_charge') . "</b> :\n <code>" . Jalalian::fromCarbon($latestCharge->created_at)->format('Y-m-d H:i:s') . "</code>\n";
 
         return $message;
     }

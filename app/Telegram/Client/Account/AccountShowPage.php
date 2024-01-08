@@ -47,12 +47,12 @@ class AccountShowPage extends TelegramPage
     public function getQrCode(RunActionRequestDto $requestDto): bool
     {
         $account = Account::query()->where('id', $requestDto->getId())->first();
-        $filePath = storage_path('app/account/'.$account->created_at->format('Ymd').'/');
+        $filePath = storage_path('app/account/' . $account->created_at->format('Ymd') . '/');
         if (!File::exists($filePath)) {
             File::makeDirectory($filePath, 0755, true);
         }
-        $filePath .= $account->id.'.png';
-        if(empty($account->link)) {
+        $filePath .= $account->id . '.png';
+        if (empty($account->link)) {
             $link = (new InboundService())->setAccount($account)->getLink();
             $account->link = $link;
             $account->save();
@@ -73,7 +73,7 @@ class AccountShowPage extends TelegramPage
         Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
             'chat_id' => $requestDto->getUser()->account_id,
             'photo' => (new InputFile($filePath)),
-            'caption' => '<pre>'.$account->link.'</pre>',
+            'caption' => '<pre>' . $account->link . '</pre>',
             'parse_mode' => 'HTML',
             'protect_content' => false,
         ]);
@@ -90,13 +90,13 @@ class AccountShowPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->first();
         $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
-        $message = '<b>'.__('validation.attributes.title')."</b> : <code>".$account->title."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.buy_date')."</b> :\n <code>".Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s')."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.used_bandwidth')."</b> :\n <code>".formatBytes($account->unpaid_bandwidth)."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.remaining_bandwidth')."</b> :\n <code>".formatBytes($remainingBandwidth)."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.connected_server')."</b> : <code>".$account->server->show_title."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.status')."</b> : <code>".($account->is_active ? __('telegram.active') : __('telegram.inactive'))."</code>\n";
-        $message .= '<b>'.__('client_pages.account_show.remaining_credit').'</b> : <code>'.$remainingCredit.' '.__('currency.IRT')."</code>\n";
+        $message = '<b>' . __('validation.attributes.title') . "</b> : <code>" . $account->title . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.buy_date') . "</b> :\n <code>" . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . "</b> :\n <code>" . formatBytes($account->unpaid_bandwidth) . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . "</b> :\n <code>" . formatBytes($remainingBandwidth) . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.connected_server') . "</b> : <code>" . $account->server->show_title . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.status') . "</b> : <code>" . ($account->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . $remainingCredit . ' ' . __('currency.IRT') . "</code>\n";
 
         return $message;
     }
@@ -152,12 +152,14 @@ class AccountShowPage extends TelegramPage
     protected function keyboard()
     {
         $botShowPage = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
+        $accountTransactionListPage = (new PageDto())->setPage(AccountTransactionListPage::class)->setId($this->pageDto->getId());
         $promptButton = (new PromptButton())->setPage($botShowPage);
         $actionButton = (new ActionButton())->setPage($this->pageDto);
 
-        $buttonArray[] = $promptButton->setTitle(__('pages.edit').__('validation.attributes.title'))->setVariableName('t')->render();
+        $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('validation.attributes.title'))->setVariableName('t')->render();
 
         $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
+        $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render();
 
         $buttonArray[] = $this->navigationButton();
 

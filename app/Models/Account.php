@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Account extends Model
 {
@@ -43,5 +44,10 @@ class Account extends Model
     {
         return $this->belongsTo(ServerInbound::class, 'inbound_id', 'inbound_id')
             ->where('server_id', $this->server_id);
+    }
+
+    public function transactions(): morphMany
+    {
+        return $this->morphMany(WalletTransaction::class, 'applicator');
     }
 }
