@@ -11,7 +11,7 @@ use Telegram\Bot\Laravel\Facades\Telegram;
 
 function maskText(string $text, int $numberOfDisplay = 3): string
 {
-    return substr($text, 0, $numberOfDisplay) . '***' . substr($text, 0, $numberOfDisplay);
+    return substr($text, 0, $numberOfDisplay) . '***' . substr($text, -1 * $numberOfDisplay);
 }
 function loadBotConfiguration(): void
 {
