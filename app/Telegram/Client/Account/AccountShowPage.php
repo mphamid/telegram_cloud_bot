@@ -158,7 +158,7 @@ class AccountShowPage extends TelegramPage
 
         $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('validation.attributes.title'))->setVariableName('t')->render();
         $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
-        $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render();
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render()];
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));

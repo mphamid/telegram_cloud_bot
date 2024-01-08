@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
+function maskText(string $text, int $numberOfDisplay = 3): string
+{
+    return substr($text, 0, $numberOfDisplay) . '***' . substr($text, 0, $numberOfDisplay);
+}
 function loadBotConfiguration(): void
 {
     if (!Schema::hasTable('bots')) {

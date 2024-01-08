@@ -106,6 +106,10 @@ abstract class TelegramPage
     public function getPaginateKey(Paginator $allActiveServer, PageDto $page): array
     {
         $buttonArray = [];
+        if ($allActiveServer->count() == 0) {
+            $buttonArray [] = (new ChangePageButton())->setTitle(__('pages.empty_result'))->setPage($page)->render();
+            return $buttonArray;
+        }
         if (!$allActiveServer->onFirstPage()) {
             $page->setPageNumber($allActiveServer->currentPage() - 1);
             $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.previous_page'))->setPage($page)->render();

@@ -29,8 +29,8 @@ class UserWalletPage extends TelegramPage
         $message = '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . $wallet->balance . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . $wallet->blocked_balance . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.number_of_payment') . "</b> :\n <code>" . $numberOfPayment . "</code>\n";
-        $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . Jalalian::fromCarbon($latestUsed->created_at)->format('Y-m-d H:i:s') . "</code>\n";
-        $message .= '<b>' . __('client_pages.user_wallet.last_charge') . "</b> :\n <code>" . Jalalian::fromCarbon($latestCharge->created_at)->format('Y-m-d H:i:s') . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . (is_null($latestUsed) ? 'بدون استفاده' : Jalalian::fromCarbon($latestUsed->created_at)->format('Y-m-d H:i:s')) . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.last_charge') . "</b> :\n <code>" . (is_null($latestCharge) ? 'بدون استفاده' : Jalalian::fromCarbon($latestCharge->created_at)->format('Y-m-d H:i:s')) . "</code>\n";
 
         return $message;
     }

@@ -35,12 +35,12 @@ class OnlyTelegramServer
             if ($this->ipInRange($this->getOriginalClientIp($request), $rg)) {
                 $response = $next($request);
                 if(is_null($response)) {
-                    response()->abort(403);
+                    return response('');
                 }
                 return $response;
             }
         }
-        response()->abort(403);
+        return response('');
     }
 
     private function ipInRange($ip, $range)

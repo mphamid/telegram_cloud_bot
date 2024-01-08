@@ -16,7 +16,6 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
-
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
@@ -185,7 +184,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
-                '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : $this->selectedServer->password) . "\n" .
+                '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "\n" .
                 '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n" .
                 '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "\n" .
                 '<b>' . __('pages.server_show.payment_price') . '</b> : ' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . "تومان \n";

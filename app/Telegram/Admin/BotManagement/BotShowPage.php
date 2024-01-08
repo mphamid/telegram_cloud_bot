@@ -139,7 +139,7 @@ class BotShowPage extends TelegramPage
             '<b>' . __('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name . ($isAdminBot ? ' ⭐️' : '')) . "\n" .
             '<b>' . __('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n";
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-            $message .= '<b>' . __('pages.bot_show.token') . '</b> : ' . (empty($selectedBot->token) ? '⛔️' : $selectedBot->token) . "\n" .
+            $message .= '<b>' . __('pages.bot_show.token') . '</b> : ' . (empty($selectedBot->token) ? '⛔️' : maskText($selectedBot->token)) . "\n" .
                 '<b>' . __('pages.bot_show.status') . '</b> : ' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
         }
         if ($isAdminBot) {

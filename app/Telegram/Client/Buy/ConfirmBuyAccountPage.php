@@ -10,6 +10,7 @@ use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
+use App\Enums\ServerSelectionType;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Order;
@@ -109,10 +110,11 @@ class ConfirmBuyAccountPage extends TelegramPage
             ->where('currency', config('telegram.bot_credit_currency'))
             ->first();
         $totalBalance = $wallet?->balance - $wallet?->blocked_balance;
-        $message =
-            __('client_pages.confirm_buy_account.order_not_finished') . "\n" .
-            __('client_pages.confirm_buy_account.selected_server') . ' : ' . $order->server->show_title . "\n" .
-            __('client_pages.confirm_buy_account.your_credit') . ' : ' . number_format($totalBalance) . " تومان\n" .
+        $message = __('client_pages.confirm_buy_account.order_not_finished') . "\n";
+        if ($this->receiverBot->server_selection != ServerSelectionType::RoundRobin) {
+            $message .= __('client_pages.confirm_buy_account.selected_server') . ' : ' . $order->server->show_title . "\n";
+        }
+        $message .= __('client_pages.confirm_buy_account.your_credit') . ' : ' . number_format($totalBalance) . " تومان\n" .
             __('client_pages.confirm_buy_account.get_account_price') . ' : ' . number_format($this->getCreatePrice($this->receiverBot)) . " تومان\n" .
             __('client_pages.confirm_buy_account.status') . ' : ' . $order->status->title() . " \n";
         if ($totalBalance < $this->getCreatePrice($this->receiverBot)) {

@@ -22,7 +22,7 @@ class AccountTransactionListPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $message = 'لیست تراکنش های انجام شده';
+        $message = 'لیست تراکنش های انجام شده اکانت';
 
         return $message;
     }
@@ -72,9 +72,11 @@ class AccountTransactionListPage extends TelegramPage
     private function navigationButton(): array
     {
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
+        $accountPage = (new PageDto())->setPage(AccountShowPage::class)->setId($this->pageDto->getId());
 
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.account.back_to_account'))->setPage($accountPage)->render(),
         ];
     }
 }

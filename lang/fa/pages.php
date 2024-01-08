@@ -7,6 +7,7 @@ return [
     'change' => '🖍تغییر ',
     'next_page' => '< صفحه بعدی',
     'previous_page' => 'صفحه قبلی >',
+    'empty_result' => '❗️ هیچ رکورد برای نمایش وجود ندارد ❗️',
     'record_not_found' => '❗️ رکورد مورد نظر یافت نشد❗️',
     'disable_future' => 'این قابلیت غیر فعال است',
     'admin_main_page' => [
@@ -166,6 +167,7 @@ return [
     'account' => [
         'get_qr_code' => 'دریافت QR کد',
         'transaction_list' => 'لیست تراکنش ها',
+        'back_to_account' => 'بازگشت به اکانت',
     ],
     'reseller_main' => [
         'welcome' => 'به پنل مدیریت بات خوش آمدید',

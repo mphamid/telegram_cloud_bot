@@ -40,7 +40,6 @@ class SelectServerPage extends TelegramPage
         }
         if ($receiverBot->server_selection == ServerSelectionType::RoundRobin) {
             $nextServer = $this->selectNextServer($receiverBot);
-            Log::debug('next server', [$nextServer]);
             if (is_null($nextServer)) {
                 alert(
                     botUsername: $receiverBot->username,
