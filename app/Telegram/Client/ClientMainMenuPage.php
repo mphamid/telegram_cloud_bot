@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Telegram\Client\Account\AccountListPage;
 use App\Telegram\Client\Buy\ConfirmBuyAccountPage;
 use App\Telegram\Client\Buy\SelectServerPage;
+use App\Telegram\Client\Wallet\UserWalletPage;
 
 class ClientMainMenuPage extends TelegramPage
 {

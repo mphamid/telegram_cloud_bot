@@ -20,6 +20,7 @@ return [
         'last_used' => 'آخرین استفاده',
         'last_charge' => 'آخرین شارژ',
         'charge_wallet' => 'افزایش موجودی',
+        'wallet_transactions' => 'تراکنش های انجام شده',
     ],
     'confirm_buy_account' => [
         'order_not_finished' => 'عملیات خرید به اتمام نرسیده',

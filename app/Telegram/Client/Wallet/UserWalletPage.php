@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\Client;
+namespace App\Telegram\Client\Wallet;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
@@ -8,6 +8,7 @@ use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Enums\TransactionTypeEnum;
 use App\Services\Wallet\WalletRepository;
+use App\Telegram\Client\ClientMainMenuPage;
 use Morilog\Jalali\Jalalian;
 
 class UserWalletPage extends TelegramPage
@@ -39,6 +40,9 @@ class UserWalletPage extends TelegramPage
 
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($mainPage)->render()];
+
+        $mainPage = (new PageDto())->setPage(WalletTransactionListPage::class);
+        $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($mainPage)->render()];
 
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];

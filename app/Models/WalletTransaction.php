@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionTypeEnum;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,9 @@ class WalletTransaction extends Model
         'user_wallet_id',
         'type',
         'balance'
+    ];
+    protected $casts = [
+        'type' => TransactionTypeEnum::class
     ];
 
     public function wallet(): BelongsTo

@@ -16,7 +16,7 @@ use App\Models\Order;
 use App\Services\Account\AccountRepository;
 use App\Telegram\Client\Account\AccountShowPage;
 use App\Telegram\Client\ClientMainMenuPage;
-use App\Telegram\Client\UserWalletPage;
+use App\Telegram\Client\Wallet\UserWalletPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class ConfirmBuyAccountPage extends TelegramPage
