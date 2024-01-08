@@ -19,6 +19,7 @@ return [
     'change_parameter_error_alert' => '❌ خطایی در زمان اعمال تغییرات رخ داد',
     'please_register_page' => '❌ خطایی در ثبت صفحه اتفاق افتاده است ، لطفا با پشتیبانی تماس بگیرید',
     'access_denied' => 'متاسفانه شما دسترسی به انجام این عملیات ندارید در صورت تکرار لطفا دستور /start را اجرا کنید',
+    'user_insufficient_balance' => 'موجودی حساب شما برای شارژ حساب کافی نیست ، در صورتی که میخواهید از اکانت استفاده کنید حساب کاربری خود را شارژ کنید',
     'order_status' => [
         OrderStatusEnum::Pending->value => 'در انتظار تایید',
         OrderStatusEnum::ServerUnavaileble->value => 'در انتظار برقراری ارتباط با سرور',

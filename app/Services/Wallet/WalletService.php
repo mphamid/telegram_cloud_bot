@@ -91,6 +91,7 @@ class WalletService implements WalletRepository
             DB::beginTransaction();
             $profit = ($amount * ($bot->charge_fee / 100));
             if (!$this->decreaseUserWallet($bot, $user, $amount, $account, TransactionTypeEnum::chargeAccount)) {
+                insufficientAlert($bot->username, $user->id);
                 throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
             }
             $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::ChargeAccount, $amount, $profit);

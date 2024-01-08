@@ -1,7 +1,10 @@
 <?php
 
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\PageDto;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
+use App\Telegram\Client\ClientMainMenuPage;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Telegram\Bot\Laravel\Facades\Telegram;
@@ -28,13 +31,13 @@ function formatBytes($bytes, $precision = 2): string
     $gigabyte = $megabyte * 1024;
 
     if ($bytes < $kilobyte) {
-        return $bytes.' B';
+        return $bytes . ' B';
     } elseif ($bytes < $megabyte) {
-        return round($bytes / $kilobyte, $precision).' KB';
+        return round($bytes / $kilobyte, $precision) . ' KB';
     } elseif ($bytes < $gigabyte) {
-        return round($bytes / $megabyte, $precision).' MB';
+        return round($bytes / $megabyte, $precision) . ' MB';
     } else {
-        return round($bytes / $gigabyte, $precision).' GB';
+        return round($bytes / $gigabyte, $precision) . ' GB';
     }
 }
 
@@ -45,9 +48,27 @@ function alert(string $botUsername, int $accountId, string $message, $timeout = 
         'parse_mode' => 'HTML',
         'text' => $message,
     ]);
-    dispatch(new TelegramDeleteMessageJob(
-        $botUsername,
-        $accountId,
-        $message->get('message_id')
-    ))->delay(now()->addSeconds($timeout))->onQueue('telegram');
+    if ($timeout > 0) {
+        dispatch(new TelegramDeleteMessageJob(
+            $botUsername,
+            $accountId,
+            $message->get('message_id')
+        ))->delay(now()->addSeconds($timeout))->onQueue('telegram');
+    }
+}
+
+function insufficientAlert(string $botUsername, int $accountId): void
+{
+    $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
+    $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($mainPage)->render()];
+
+    $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
+    $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
+
+    $message = Telegram::bot($botUsername)->sendMessage([
+        'chat_id' => $accountId,
+        'parse_mode' => 'HTML',
+        'text' => __('telegram.user_insufficient_balance'),
+        'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
+    ]);
 }
