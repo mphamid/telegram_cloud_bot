@@ -40,6 +40,6 @@ class User extends Model
 
     public function accounts()
     {
-        return $this->hasMany(ServerConfiguration::class);
+        return $this->hasMany(Account::class);
     }
 }
