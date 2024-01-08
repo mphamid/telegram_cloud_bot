@@ -53,7 +53,7 @@ abstract class TelegramPage
         $chatId = $this->update->getChat()->id ?? null;
         $params = [
             'chat_id' => $chatId,
-            'text' => $this->replyMessage(),
+            'text' => $this->replyMessage() . "\n.",
             'parse_mode' => 'HTML',
         ];
         $keyboard = $this->keyboard();

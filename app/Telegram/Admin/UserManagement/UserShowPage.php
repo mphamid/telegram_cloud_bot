@@ -92,15 +92,19 @@ class UserShowPage extends TelegramPage
     {
         $botId = $this->receiverBot->id;
         $this->userQuery = User::query()
-            ->withCount(['accounts' => function ($query) use ($botId) {
-                $query->where('bot_id', $botId);
-            }])
             ->with('wallets', function ($query) use ($botId) {
                 $query->where('bot_id', $botId);
             })
-            ->where('id', $this->id)->first();
+            ->where('id', $this->id);
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $this->userQuery = User::query()->withCount(['accounts']);
+        } else {
+            $this->userQuery = User::query()->withCount(['accounts' => function ($query) use ($botId) {
+                $query->where('bot_id', $botId);
+            }]);
+        }
 
-        return $this->userDetail($this->userQuery);
+        return $this->userDetail($this->userQuery->first());
     }
 
     public function userDetail(?User $userQuery): string
