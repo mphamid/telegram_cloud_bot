@@ -17,7 +17,6 @@ use App\Services\Server\SupportedPanel\Sanaei;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use function App\Telegram\Admin\BotManagement\pp;
 
@@ -43,6 +42,7 @@ class ServerShowPage extends TelegramPage
             'pc' => __('pages.server_show.prompt.payment_cycle'),
             'pp' => __('pages.server_show.prompt.payment_price'),
             'ii' => __('pages.server_show.prompt.inbound_id'),
+            'd' => __('pages.server_show.prompt.domain'),
         ];
     }
 
@@ -82,6 +82,7 @@ class ServerShowPage extends TelegramPage
             'pc' => 'payment_cycle',
             'pp' => 'payment_price',
             'ii' => 'inbound_id',
+            'd' => 'domain',
         ];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 's') {
@@ -137,6 +138,7 @@ class ServerShowPage extends TelegramPage
             'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',
             'inbound_id' => 'integer',
+            'domain' => 'string',
         ];
         $validator = Validator::make([$fieldName => $value], [
             array_filter($validateRule, function ($k) use ($fieldName) {
@@ -195,6 +197,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.show_title') . '</b> : ' . (empty($this->selectedServer->show_title) ? '⛔️' : $this->selectedServer->show_title) . "\n" .
                 '<b>' . __('pages.server_show.inbound_id') . '</b> : ' . (empty($this->selectedServer->inbound_id) ? '⛔️' : $this->selectedServer->inbound_id) . "\n" .
                 '<b>' . __('pages.server_show.address') . '</b> : ' . (empty($this->selectedServer->address) ? '⛔️' : $this->selectedServer->address) . "\n" .
+                '<b>' . __('pages.server_show.domain') . '</b> : ' . (empty($this->selectedServer->domain) ? '⛔️' : $this->selectedServer->domain) . "\n" .
                 '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
@@ -242,7 +245,8 @@ class ServerShowPage extends TelegramPage
                 ServerStatusEnum::Disable => ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Active->title() : __('pages.server_show.activation'),
                 ServerStatusEnum::WrongData => ServerStatusEnum::Active->title(),
             };
-            $buttonTitle .= ' '.__('telegram.doing');
+            $buttonTitle .= ' ' . __('telegram.doing');
+            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();
             $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render();
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render();

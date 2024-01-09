@@ -13,6 +13,7 @@ class Server extends Model
     protected $fillable = [
         'name',
         'show_title',
+        'domain',
         'address',
         'port',
         'username',

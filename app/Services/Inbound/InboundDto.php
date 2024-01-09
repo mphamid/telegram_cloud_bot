@@ -177,8 +177,7 @@ class InboundDto extends BaseDto
             'type' => $this->transmissionEnum->value,
             'security' => $this->securityEnum->value,
         ];
-        $hostPathInfo = pathinfo(empty($this->listen) ? $this->server->address : $this->listen);
-        $host = $hostPathInfo['basename'] . ':' . $this->port;
+        $host = $this->server->domain . ':' . $this->port;
 
         return $this->protocol->value . '://' . $this->account->client_id . '@' . $host . '?' . http_build_query(array_merge($parameters, $generalQuery)) . '#' . $this->remark . '-' . $this->uniqId;
     }
@@ -248,7 +247,7 @@ class InboundDto extends BaseDto
         if ($this->transmission->getHeaderType() == 'http') {
             $returnArray['path'] = '/';
             $returnArray['type'] = 'http';
-            $returnArray['host'] = $this->server->address;
+            $returnArray['host'] = $this->server->domain;
         }
         if ($this->transmissionEnum == TransmissionEnum::GRPC) {
             if (!is_null($this->security)) {

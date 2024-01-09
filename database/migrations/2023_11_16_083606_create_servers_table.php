@@ -15,6 +15,7 @@ return new class () extends Migration {
             $table->ulid('id')->primary();
             $table->string('name', 255);
             $table->string('show_title', 255);
+            $table->string('domain', 255);
             $table->string('address', 255);
             $table->unsignedSmallInteger('port');
             $table->string('username', 255);
