@@ -15,6 +15,7 @@ return [
     'please_enter_value' => 'لطفا متن خود را وارد کنید',
     'active' => '✅ فعال',
     'inactive' => '❌ غیر فعال',
+    'doing' => 'کردن',
     'change_parameter_success_alert' => '✅ پارامتر مورد نظر با موفقیت تغییر کرد',
     'change_parameter_error_alert' => '❌ خطایی در زمان اعمال تغییرات رخ داد',
     'please_register_page' => '❌ خطایی در ثبت صفحه اتفاق افتاده است ، لطفا با پشتیبانی تماس بگیرید',

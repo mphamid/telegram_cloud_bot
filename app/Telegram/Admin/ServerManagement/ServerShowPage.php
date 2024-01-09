@@ -17,6 +17,7 @@ use App\Services\Server\SupportedPanel\Sanaei;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use function App\Telegram\Admin\BotManagement\pp;
 
@@ -99,9 +100,9 @@ class ServerShowPage extends TelegramPage
                 if ($this->selectedServer->status == ServerStatusEnum::WrongData) {
                     $value = ServerStatusEnum::Active->value;
                 }
-
-                if ($value == ServerStatusEnum::Active->value) {
-                    return resolve(AccountService::class)->getInbound($id);
+                $user->bot()->syncWithPivotValues($receiverBot, ['last_state' => null]);
+                if ($value == ServerStatusEnum::Active->value && !(bool)resolve(AccountService::class)->getInbound($id)) {
+                    return false;
                 }
             }
             if ($variableName == 'pc') {
@@ -233,14 +234,18 @@ class ServerShowPage extends TelegramPage
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.inbound_id'))->setVariableName('ii')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render()
-                ),
-                $booleanButton->setTitle(__('pages.server_show.activation'))->setVariableName('s')
-                    ->setVariableValue(1)->render(),
-                array_merge(
-                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
-                    $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()
-                ),
+                )
             ];
+            $buttonTitle = match ($this->selectedServer->status) {
+                ServerStatusEnum::Active => ServerStatusEnum::Deactivate->title(),
+                ServerStatusEnum::Deactivate => ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Disable->title() : ServerStatusEnum::Active->title(),
+                ServerStatusEnum::Disable => ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Active->title() : __('pages.server_show.activation'),
+                ServerStatusEnum::WrongData => ServerStatusEnum::Active->title(),
+            };
+            $buttonTitle .= ' '.__('telegram.doing');
+            $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
+            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render();
+            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render();
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
