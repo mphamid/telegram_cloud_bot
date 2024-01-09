@@ -2,6 +2,7 @@
 
 namespace App\Services\Server\SupportedPanel;
 
+use App\Enums\ServerStatusEnum;
 use App\Models\Account;
 use App\Models\AccountUsageLog;
 use App\Models\Server;
@@ -83,7 +84,7 @@ class Sanaei extends PanelAbstract
 
     public function getBandwidth(string|Account $account): ?AccountUsageLog
     {
-        if(is_string($account)) {
+        if (is_string($account)) {
             $account = Account::query()->where('id', $account)->first();
         }
         $clientTraffic = $this->getClient()->get('/panel/api/inbounds/getClientTraffics/' . $account->key);
@@ -91,11 +92,11 @@ class Sanaei extends PanelAbstract
             return null;
         }
         $trafficObject = $clientTraffic->json('obj');
-        if(is_null($trafficObject)) {
+        if (is_null($trafficObject)) {
             $account->is_active = false;
             $account->save();
         }
-        if(isset($trafficObject['up']) && $trafficObject['up'] == 0) {
+        if (isset($trafficObject['up']) && $trafficObject['up'] == 0) {
             $accountLog = new AccountUsageLog();
             $accountLog->account_id = $account->id;
             $accountLog->upload_bandwidth = 0;
@@ -105,7 +106,7 @@ class Sanaei extends PanelAbstract
         }
         $upload = $trafficObject['up'] ?? 0;
         $download = $trafficObject['down'] ?? 0;
-        if(empty($upload) && empty($download)) {
+        if (empty($upload) && empty($download)) {
             return null;
         }
         return AccountUsageLog::query()->create([
@@ -165,6 +166,10 @@ class Sanaei extends PanelAbstract
         ];
         $response = $this->getClient(false)->post('/login', $formData);
         if (!$response->json('success')) {
+            $server = Server::query()->where('id', $this->serverInfo->getId())->first();
+            if (!is_null($server)) {
+                $server->update(['status' => ServerStatusEnum::WrongData]);
+            }
             return false;
         }
         $sessionCookie = $response->cookies()->getCookieByName('session');

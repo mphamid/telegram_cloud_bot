@@ -7,10 +7,12 @@ use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
 use App\Models\User;
+use App\Services\Account\AccountService;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
@@ -66,9 +68,6 @@ class ServerShowPage extends TelegramPage
         if (is_null($this->selectedServer)) {
             return false;
         }
-        if ($variableName == 'c') {
-            return $this->connectToBot($user, $receiverBot, $this->selectedServer, $value);
-        }
         $variables = [
             'n' => 'name',
             'st' => 'show_title',
@@ -77,15 +76,33 @@ class ServerShowPage extends TelegramPage
             'u' => 'username',
             'ps' => 'password',
             'pa' => 'panel',
-            'a' => 'is_active',
+            's' => 'status',
             'c' => 'connect_to_admin',
             'pc' => 'payment_cycle',
             'pp' => 'payment_price',
             'ii' => 'inbound_id',
         ];
         if (array_key_exists($variableName, $variables)) {
-            if ($variableName == 'a') {
-                $value = boolval($value);
+            if ($variableName == 's') {
+                if ($this->selectedServer->status == ServerStatusEnum::Active) {
+                    $value = ServerStatusEnum::Deactivate->value;
+                }
+                if ($this->selectedServer->status == ServerStatusEnum::Deactivate) {
+                    $value = ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Disable->value : ServerStatusEnum::Active->value;
+                }
+                if ($this->selectedServer->status == ServerStatusEnum::Disable) {
+                    if ($this->user->accessLevel != AccessLevelEnum::Admin) {
+                        throw new Exception(__('pages.server_show.cant_change_status'));
+                    }
+                    $value = ServerStatusEnum::Active->value;
+                }
+                if ($this->selectedServer->status == ServerStatusEnum::WrongData) {
+                    $value = ServerStatusEnum::Active->value;
+                }
+
+                if ($value == ServerStatusEnum::Active->value) {
+                    return resolve(AccountService::class)->getBandwidth($this->selectedServer->id);
+                }
             }
             if ($variableName == 'pc') {
                 $value = $value * 1024 * 1024;
@@ -102,10 +119,6 @@ class ServerShowPage extends TelegramPage
         return false;
     }
 
-    private function connectToBot(User $user, $receiverBot, Server $selectedServer, ?string $value)
-    {
-    }
-
     /**
      * @throws Exception
      */
@@ -119,7 +132,7 @@ class ServerShowPage extends TelegramPage
             'username' => 'min:3',
             'password' => 'min:3',
             'panel' => 'in:sanaei,alireza,normal',
-            'is_active' => 'bool',
+            'status' => 'bool',
             'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',
             'inbound_id' => 'integer',
@@ -185,7 +198,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "\n" .
-                '<b>' . __('pages.server_show.status') . '</b> : ' . ($this->selectedServer->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n" .
+                '<b>' . __('pages.server_show.status') . '</b> : ' . $this->selectedServer->status->value . "\n" .
                 '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "\n" .
                 '<b>' . __('pages.server_show.payment_price') . '</b> : ' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . "تومان \n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
@@ -217,15 +230,12 @@ class ServerShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.username'))->setVariableName('u')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.password'))->setVariableName('ps')->render()
                 ),
-
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.inbound_id'))->setVariableName('ii')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.show_title'))->setVariableName('st')->render()
                 ),
-
-                $booleanButton->setTitle(__('pages.change') . __('pages.server_show.status'))->setVariableName('a')
-                    ->setVariableValue($this->selectedServer->is_active)->render(),
-
+                $booleanButton->setTitle(__('pages.server_show.activation'))->setVariableName('s')
+                    ->setVariableValue(1)->render(),
                 array_merge(
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
                     $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()

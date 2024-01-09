@@ -5,6 +5,7 @@ namespace App\Telegram\Admin;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
@@ -33,7 +34,7 @@ class AdminMainMenuPage extends TelegramPage
     {
         $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
         $botCount = Bot::where('is_active', true)->count();
-        $serverCount = Server::where('is_active', true)->count();
+        $serverCount = Server::where('status', ServerStatusEnum::Active)->count();
         $userCount = User::query()->count();
         $totalCredit = Bot::query()->sum('credit');
         $totalProfit = SpentBotCredit::where('withdraw_by_admin', false)->sum('profit');

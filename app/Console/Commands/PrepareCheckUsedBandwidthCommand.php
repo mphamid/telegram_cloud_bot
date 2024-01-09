@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\ServerStatusEnum;
 use App\Jobs\GetUsedBandwidthJob;
 use App\Models\Server;
 use Illuminate\Console\Command;
@@ -30,7 +31,7 @@ class PrepareCheckUsedBandwidthCommand extends Command
     {
         $defaultGapTime = 10;
         $executeCycle = 300;
-        $serverQuery = Server::where('is_active', true);
+        $serverQuery = Server::where('status', ServerStatusEnum::Active->value);
         $progressBar = $this->output->createProgressBar($serverQuery->count());
         $progressBar->setFormat("%current%/%max% [%bar%] %percent:3s%%\n%message%");
         $progressBar->setMessage("Prepare Server Query");

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ServerStatusEnum;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,10 +18,13 @@ class Server extends Model
         'username',
         'password',
         'panel',
-        'is_active',
+        'status',
         'inbound_id',
         'payment_cycle',
         'payment_price',
+    ];
+    protected $casts = [
+        'status' => ServerStatusEnum::class
     ];
 
     public function bots()
