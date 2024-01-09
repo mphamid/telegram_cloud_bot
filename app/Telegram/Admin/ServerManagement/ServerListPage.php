@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
@@ -64,7 +65,7 @@ class ServerListPage extends TelegramPage
             'username' => '',
             'password' => '',
             'panel' => '',
-            'is_active' => false]);
+            'status' => ServerStatusEnum::Disable->value]);
         $botUsername = $this->receiverBot->username;
         if ($botUsername != config('telegram.admin.bot_username')) {
             $selectedBot = Bot::query()->where('username', $botUsername)->first();
@@ -97,7 +98,7 @@ class ServerListPage extends TelegramPage
         /** @var Server $server */
         foreach ($allServer->get() as $index => $server) {
             $botButton[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($server->name . ' ' . ($server->is_active ? '✅' : '❌'))
+                ->setTitle($server->name . ' ' . ($server->status == ServerStatusEnum::Active ? '✅' : '❌'))
                 ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
                 ->render();
             if (fmod($index + 1, $numberOfBotInRow) == 0) {

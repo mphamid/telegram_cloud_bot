@@ -88,10 +88,10 @@ class ServerShowPage extends TelegramPage
                     $value = ServerStatusEnum::Deactivate->value;
                 }
                 if ($this->selectedServer->status == ServerStatusEnum::Deactivate) {
-                    $value = ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Disable->value : ServerStatusEnum::Active->value;
+                    $value = ($user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Disable->value : ServerStatusEnum::Active->value;
                 }
                 if ($this->selectedServer->status == ServerStatusEnum::Disable) {
-                    if ($this->user->accessLevel != AccessLevelEnum::Admin) {
+                    if ($user->accessLevel != AccessLevelEnum::Admin) {
                         throw new Exception(__('pages.server_show.cant_change_status'));
                     }
                     $value = ServerStatusEnum::Active->value;
@@ -101,7 +101,7 @@ class ServerShowPage extends TelegramPage
                 }
 
                 if ($value == ServerStatusEnum::Active->value) {
-                    return resolve(AccountService::class)->getBandwidth($this->selectedServer->id);
+                    return resolve(AccountService::class)->getInbound($id);
                 }
             }
             if ($variableName == 'pc') {
@@ -198,7 +198,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
                 '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "\n" .
-                '<b>' . __('pages.server_show.status') . '</b> : ' . $this->selectedServer->status->value . "\n" .
+                '<b>' . __('pages.server_show.status') . '</b> : ' . $this->selectedServer->status->title() . "\n" .
                 '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "\n" .
                 '<b>' . __('pages.server_show.payment_price') . '</b> : ' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . "تومان \n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {

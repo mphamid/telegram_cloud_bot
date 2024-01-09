@@ -241,10 +241,10 @@ class Sanaei extends PanelAbstract
     {
         $response = $this->getClient()->get('/panel/api/inbounds/get/' . $inboundId);
         if (!$response->successful()) {
-            return false;
+            return null;
         }
         if (!$response->json('success')) {
-            return false;
+            return null;
         }
         $inboundObject = $response->json('obj');
         $server = Server::find($this->serverInfo->getId());

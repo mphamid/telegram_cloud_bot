@@ -5,10 +5,12 @@ namespace App\Services\Account;
 use App\Enums\OrderStatusEnum;
 use App\Models\Account;
 use App\Models\Order;
+use App\Models\Server;
 use App\Services\Server\ServerException;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -129,5 +131,16 @@ class AccountService implements AccountRepository
         }
 
         return false;
+    }
+
+    /**
+     * @param string $serverId
+     * @return Model|null
+     * @throws ServerException
+     */
+    public function getInbound(string $serverId): ?Model
+    {
+        $server = Server::query()->where('id', $serverId)->first();
+        return (new Sanaei())->setServer($server)->getInboundData($server->inbound_id);
     }
 }
