@@ -248,8 +248,10 @@ class ServerShowPage extends TelegramPage
             $buttonTitle .= ' ' . __('telegram.doing');
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();
             $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
-            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render();
-            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render();
+            $actionButtons[] =array_merge(
+                $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
+                $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()
+            );
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
