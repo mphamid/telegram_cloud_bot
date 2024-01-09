@@ -19,7 +19,6 @@ Route::get('/', function () {
 
     return '1';
 })->middleware('telegram.check_ip');
-Route::get('/test', [WebhookController::class, 'test']);
 Route::fallback(function () {
     return 'notfound';
 })->middleware('telegram.check_ip');
