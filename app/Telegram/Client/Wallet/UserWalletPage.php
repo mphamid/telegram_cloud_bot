@@ -45,7 +45,7 @@ class UserWalletPage extends TelegramPage
     protected function keyboard()
     {
         $changePageButton = (new ChangePageButton());
-        $page = (new PageDto())->setPage(ChargeWalletPage::class);
+        $page = (new PageDto())->setPage(SelectPaymentMethodPage::class);
         $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($page)->render()];
 
         $page = (new PageDto())->setPage(WalletTransactionListPage::class);
