@@ -15,7 +15,7 @@ use Throwable;
 
 class CartToCartPage extends TelegramPage
 {
-    public string $callBackKey = 'C2C';
+    public string $callBackKey = 'CTC';
 
     public function __construct()
     {
