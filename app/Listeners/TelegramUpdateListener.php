@@ -4,8 +4,8 @@ namespace App\Listeners;
 
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
+use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Enums\Telegram\CallbackTypeEnum;
 use App\Events\TelegramUpdateEvent;
 use App\Models\Bot;
 use App\Models\User;
@@ -56,22 +56,6 @@ class TelegramUpdateListener
                 $this->user->accessLevel = AccessLevelEnum::Reseller;
                 $firstPageDto = (new ChangePageDto())->setPage(ResellerMainMenuPage::class);
             } else {
-                if (!empty($telegramUpdateEvent->update->getMessage()->get('message_id'))) {
-                    $message = Telegram::bot($telegramUpdateEvent->botUsername)
-                        ->forwardMessage([
-                            'chat_id' => 73901068,
-                            'from_chat_id' => $telegramUpdateEvent->update->getChat()->get('id'),
-                            'message_id' => $telegramUpdateEvent->update->getMessage()->get('message_id')
-                        ]);
-                    $dto = CallbackTypeEnum::ChangePage->getDtoClass(['cp', 'CMM', '']);
-                    $page = CallbackTypeEnum::ChangePage->getPageClass($dto);
-                    $user = User::where('account_id','73901068')->first();
-                    $receiverBot = $user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
-                    Log::debug('forward message', [$user, $receiverBot, $dto,$message]);
-                    $page->process($user, $receiverBot, $dto, $message->messageId);
-
-                    return;
-                }
                 $this->user->accessLevel = AccessLevelEnum::Client;
                 $firstPageDto = (new ChangePageDto())->setPage(ClientMainMenuPage::class);
             }
@@ -139,6 +123,34 @@ class TelegramUpdateListener
                 }
             }
 
+        }
+        /******************Upload Photo******************/
+        $photos = $message->get('photo');
+        if (!is_null($photos)) {
+            if (!empty($this->receiverBot->pivot->last_state)) {
+                [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
+                try {
+                    $request = (new SendPhotoRequestDto())
+                        ->setUser($this->user)
+                        ->setReceiverBot($this->receiverBot)
+                        ->setId($dto->getId())
+                        ->setPromptQuestionDto($dto)
+                        ->setCallbackQueryId($callbackQuery->get('id'))
+                        ->setPhotos($photos);
+                    $result = $pageClass->receivePhoto($request);
+                } catch (Exception $exception) {
+                    alert(
+                        botUsername: $botUsername,
+                        accountId: $chatId,
+                        message: '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
+                        timeout: 5
+                    );
+                    return;
+                }
+                if ($result) {
+                    TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $pageDto->toCallbackData(), $this->receiverBot->pivot->menu_message_id);
+                }
+            }
         }
     }
 

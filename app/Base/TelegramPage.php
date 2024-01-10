@@ -4,6 +4,7 @@ namespace App\Base;
 
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
@@ -99,6 +100,10 @@ abstract class TelegramPage
      * @param  ?string $value
      */
     public function setVariable(User $user, Bot $receiverBot, ?string $id, string $variableName, ?string $value): bool
+    {
+        return true;
+    }
+    public function receivePhoto(SendPhotoRequestDto $requestDto): bool
     {
         return true;
     }

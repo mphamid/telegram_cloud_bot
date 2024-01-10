@@ -35,17 +35,24 @@ class UserWalletPage extends TelegramPage
         return $message;
     }
 
+    public function getActionMethodName(string $getActionName): string
+    {
+        return match ($getActionName) {
+            'cw' => 'chargeWallet'
+        };
+    }
+
     protected function keyboard()
     {
+        $changePageButton = (new ChangePageButton());
+        $page = (new PageDto())->setPage(ChargeWalletPage::class);
+        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
 
-        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
-        $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($mainPage)->render()];
+        $page = (new PageDto())->setPage(WalletTransactionListPage::class);
+        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
 
-        $mainPage = (new PageDto())->setPage(WalletTransactionListPage::class);
-        $botButton[] = [(new ChangePageButton())->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($mainPage)->render()];
-
-        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
-        $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
+        $page = (new PageDto())->setPage(ClientMainMenuPage::class);
+        $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
 
         return $this->inlineKeyboard(array_values($botButton));
     }

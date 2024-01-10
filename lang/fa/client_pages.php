@@ -20,7 +20,10 @@ return [
         'last_used' => 'آخرین استفاده',
         'last_charge' => 'آخرین شارژ',
         'charge_wallet' => 'افزایش موجودی',
+        'cart_to_cart' => 'کارت به کارت',
         'wallet_transactions' => 'تراکنش های انجام شده',
+        'cart_to_cart_description' => 'توضیحات کارت به کارت',
+        'please_select_payment_method' => 'لطفا یکی از روش های پرداخت زیر را انتخاب کنید و مراحل را تا انتها دنبال کنید',
     ],
     'confirm_buy_account' => [
         'order_not_finished' => 'عملیات خرید به اتمام نرسیده',
