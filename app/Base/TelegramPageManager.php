@@ -66,11 +66,14 @@ class TelegramPageManager
 
             return;
         }
-        if ($receiverBot->pivot->last_state == $data) {
+        $pivot = $receiverBot->pivot;
+        $timeOut = 5;
+        if ($pivot->last_state == $data && $pivot->last_state_time + $timeOut > time()) {
             return;
         }
         $user->bot()->syncWithPivotValues($receiverBot->id, [
             'last_state' => $data,
+            'last_state_time' => time(),
             'menu_message_id' => $messageId,
         ]);
         switch ($callbackTypeEnum->value) {

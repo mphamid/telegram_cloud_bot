@@ -10,6 +10,7 @@ use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\Client\ClientMainMenuPage;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Throwable;
 
 class ChargeWalletPage extends TelegramPage
 {
@@ -43,26 +44,30 @@ class ChargeWalletPage extends TelegramPage
 
             $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
             $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
-
-            Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
-                'chat_id' => $requestDto->getUser()->account_id,
-                'photo' => $photo->get('file_id'),
-                'caption' => 'Some caption',
-                'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
-            ]);
-
+            $resellers = $requestDto->getReceiverBot()->admins()->where('is_active', true)->get();
+            foreach ($resellers as $reseller) {
+                try {
+                    Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
+                        'chat_id' => $reseller->account_id,
+                        'photo' => $photo->get('file_id'),
+                        'caption' => $requestDto->getCaption(),
+                        'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
+                    ]);
+                } catch (Throwable $exception) {
+                    continue;
+                }
+            }
+            return true;
         }
         return false;
     }
 
     protected function keyboard()
     {
-        $botButton[] = [
-            (new PromptButton())->setTitle(__('client_pages.user_wallet.cart_to_cart'))
+        $botButton[] = (new PromptButton())->setTitle(__('client_pages.user_wallet.cart_to_cart'))
                 ->setPage($this->pageDto)
                 ->setVariableName('c2c')
-                ->render()
-        ];
+            ->render();
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         $botButton[] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
 

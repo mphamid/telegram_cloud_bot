@@ -13,25 +13,21 @@ use mphamid\ServiceRepository\BaseDto;
  * @method $this setPhotos(Collection $value)
  * @method $this setUser(User $user)
  * @method $this setReceiverBot(Bot $receiverBot)
- * @method $this setCallbackQueryId(string|null $callbackQueryId)
  * @method $this setPromptQuestionDto(PromptQuestionDto $dto)
+ * @method $this setCaption(string $caption)
  * @method string|null getId()
  * @method Collection getPhotos()
  * @method User getUser()
  * @method Bot getReceiverBot()
- * @method string|null getCallbackQueryId()
  * @method PromptQuestionDto getPromptQuestionDto()
+ * @method string getCaption()
  */
 class SendPhotoRequestDto extends BaseDto
 {
     protected User $user;
-
     protected Bot $receiverBot;
-
     protected ?string $id = null;
-
     protected Collection $photos;
     protected PromptQuestionDto $promptQuestionDto;
-
-    protected ?string $callbackQueryId = null;
+    protected string $caption;
 }

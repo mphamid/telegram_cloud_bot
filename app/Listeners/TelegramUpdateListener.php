@@ -135,8 +135,8 @@ class TelegramUpdateListener
                         ->setReceiverBot($this->receiverBot)
                         ->setId($dto->getId())
                         ->setPromptQuestionDto($dto)
-                        ->setCallbackQueryId($callbackQuery->get('id'))
-                        ->setPhotos($photos);
+                        ->setPhotos($photos)
+                        ->setCaption($message->get('caption'));
                     $result = $pageClass->receivePhoto($request);
                 } catch (Exception $exception) {
                     alert(
@@ -148,6 +148,8 @@ class TelegramUpdateListener
                     return;
                 }
                 if ($result) {
+                    $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
+                    $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
                     TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $pageDto->toCallbackData(), $this->receiverBot->pivot->menu_message_id);
                 }
             }

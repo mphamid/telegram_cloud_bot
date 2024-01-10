@@ -46,7 +46,7 @@ class UserWalletPage extends TelegramPage
     {
         $changePageButton = (new ChangePageButton());
         $page = (new PageDto())->setPage(ChargeWalletPage::class);
-        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
+        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($page)->render()];
 
         $page = (new PageDto())->setPage(WalletTransactionListPage::class);
         $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
