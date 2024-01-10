@@ -50,7 +50,7 @@ class ChargeWalletPage extends TelegramPage
                     Telegram::bot($requestDto->getReceiverBot()->username)->sendPhoto([
                         'chat_id' => $reseller->account_id,
                         'photo' => $photo->get('file_id'),
-                        'caption' => $requestDto->getCaption(),
+                        'caption' => $requestDto->getCaption()??'',
                         'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
                     ]);
                 } catch (Throwable $exception) {
