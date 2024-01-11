@@ -23,7 +23,7 @@ return [
         'wallet_transactions' => 'تراکنش های انجام شده',
         'please_select_payment_method' => 'لطفا یکی از روش های پرداخت زیر را انتخاب کنید و مراحل را تا انتها دنبال کنید',
     ],
-    'payment_method'=>[
+    'payment_method' => [
         'cart_to_cart' => 'کارت به کارت',
         'cart_to_cart_prompt' => 'لطفا تصویر فیش واریزی را ارسال کنید',
         'send_photo' => 'ارسال تصویر فیش واریز',

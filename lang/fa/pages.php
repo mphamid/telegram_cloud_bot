@@ -25,6 +25,10 @@ return [
         'add_new_bot' => '➕ افزودن بات جدید',
         'please_enter_bot_username' => 'لطفا نام کاربری بات خود را وارد کنید',
     ],
+    'payment_list' => [
+        'main' => "لیست روش های پرداخت فعال\nلطفا جهت اعمال تغییرات یکی از روش ها را انتخاب کنید",
+        'cart_to_cart' => 'کارت به کارت',
+    ],
     'bot_show' => [
         'number_of_user' => 'تعداد کاربران متصل به بات',
         'connected_server' => 'سرور های متصل',
@@ -49,6 +53,7 @@ return [
         'manage_connection' => '🔌 مدیریت ارتباطات',
         'welcome_message' => 'پیام خوش آمد',
         'change_welcome_message' => '🧾 تغییر پیام خوش آمد',
+        'payment_method_settings' => 'تنظیمات روش های پرداخت',
         'manage_credit' => '💵 مدیریت اعتبارات',
         'connect_to_admin' => '👨‍⚕️ اتصال مدیر',
         'disconnect_admin' => '✖️ حذف اتصال مدیر',

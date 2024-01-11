@@ -17,7 +17,6 @@ use App\Models\Order;
 use App\Models\Server;
 use App\Models\User;
 use App\Telegram\Client\ClientMainMenuPage;
-use Illuminate\Support\Facades\Log;
 
 class SelectServerPage extends TelegramPage
 {

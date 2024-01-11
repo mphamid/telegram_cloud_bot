@@ -18,6 +18,7 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
+
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
@@ -248,7 +249,7 @@ class ServerShowPage extends TelegramPage
             $buttonTitle .= ' ' . __('telegram.doing');
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();
             $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
-            $actionButtons[] =array_merge(
+            $actionButtons[] = array_merge(
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()
             );

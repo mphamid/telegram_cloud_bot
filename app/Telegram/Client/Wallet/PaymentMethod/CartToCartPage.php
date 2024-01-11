@@ -8,8 +8,8 @@ use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Models\UserWallet;
 use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\Client\Wallet\UserWalletPage;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Throwable;
 
@@ -76,11 +76,12 @@ class CartToCartPage extends TelegramPage
             ->render();
         $changePageButton = new ChangePageButton();
 
-        $page = (new PageDto())->setPage(UserWallet::class);
-        $botButton[] = [$changePageButton->setTitle(__('client_pages.manage_wallet'))->setPage($page)->render()];
-
+        $userWalletPage = (new PageDto())->setPage(UserWalletPage::class);
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
-        $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()];
+        $botButton[] = [
+            $changePageButton->setTitle(__('client_pages.manage_wallet'))->setPage($userWalletPage)->render(),
+            $changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()
+        ];
 
         return $this->inlineKeyboard(array_values($botButton));
     }

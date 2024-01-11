@@ -5,6 +5,7 @@ namespace App\Telegram\Reseller;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
@@ -21,7 +22,7 @@ class ResellerMainMenuPage extends TelegramPage
     protected function replyMessage(): string
     {
         $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
-        $serverCount = $this->receiverBot->servers()->where('is_active', true)->count();
+        $serverCount = $this->receiverBot->servers()->where('status', ServerStatusEnum::Active)->count();
         $userCount = $this->receiverBot->users()->count();
         $accountCount = $this->receiverBot->account()->count();
         $message = __('pages.reseller_main.welcome') . "\n" . __('pages.reseller_main.summery_report') . "\n";

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ServerSelectionType;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -56,5 +57,10 @@ class Bot extends Model
     public function account()
     {
         return $this->hasMany(Account::class);
+    }
+
+    public function paymentMethodSettings(): HasMany
+    {
+        return $this->hasMany(PaymentMethodSetting::class, 'bot_id');
     }
 }

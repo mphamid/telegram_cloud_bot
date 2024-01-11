@@ -136,28 +136,28 @@ class BotShowPage extends TelegramPage
         $connectedServer = $selectedBot->servers->pluck('name')->toArray();
         $isAdminBot = $selectedBot->username == config('telegram.admin.bot_username');
         $message =
-            '<b>' . __('pages.bot_show.name') . '</b> : ' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name . ($isAdminBot ? ' ⭐️' : '')) . "\n" .
-            '<b>' . __('pages.bot_show.username') . '</b> : @' . $selectedBot->username . "\n";
+            '<b>' . __('pages.bot_show.name') . '</b> : <code>' . (empty($selectedBot->name) ? '⛔️' : $selectedBot->name . ($isAdminBot ? ' ⭐️' : '')) . "</code>\n" .
+            '<b>' . __('pages.bot_show.username') . '</b> : <code>@' . $selectedBot->username . "</code>\n";
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-            $message .= '<b>' . __('pages.bot_show.token') . '</b> : ' . (empty($selectedBot->token) ? '⛔️' : maskText($selectedBot->token)) . "\n" .
-                '<b>' . __('pages.bot_show.status') . '</b> : ' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "\n";
+            $message .= '<b>' . __('pages.bot_show.token') . '</b> : <code>' . (empty($selectedBot->token) ? '⛔️' : maskText($selectedBot->token)) . "</code>\n" .
+                '<b>' . __('pages.bot_show.status') . '</b> : <code>' . ($selectedBot->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>\n";
         }
         if ($isAdminBot) {
             $connectedAdmin = User::query()->whereIn('account_id', config('telegram.admin.user_ids'))->get()->pluck('username')->toArray();
-            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : <code>' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "</code>\n";
         } else {
             $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
             $connectedAdmin = $selectedBot->admins->pluck('username')->toArray();
-            $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : ' . $selectedBot->users_count . "\n";
-            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : ' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.connected_server') . '</b> : ' . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "\n";
-            $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : ' . $selectedBot->server_selection->title() . "\n";
-            $message .= '<b>' . __('pages.bot_show.credit') . '</b> : ' . number_format($selectedBot->credit) . ' ' . $creditCurrency . "\n";
+            $message .= '<b>' . __('pages.bot_show.number_of_user') . '</b> : <code>' . $selectedBot->users_count . "</code>\n";
+            $message .= '<b>' . __('pages.bot_show.admin_list') . '</b> : <code>' . (empty($connectedAdmin) ? '⛔️' : "\n@" . implode("\n@", $connectedAdmin)) . "</code>\n";
+            $message .= '<b>' . __('pages.bot_show.connected_server') . '</b> : <code>' . (empty($connectedServer) ? '⛔️' : "\n" . implode("\n", $connectedServer)) . "</code>\n";
+            $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : <code>' . $selectedBot->server_selection->title() . "</code>\n";
+            $message .= '<b>' . __('pages.bot_show.credit') . '</b> : <code>' . number_format($selectedBot->credit) . ' ' . $creditCurrency . "</code>\n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-                $message .= '<b>' . __('pages.bot_show.create_fee') . '</b> : ' . $selectedBot->create_fee . " %\n";
-                $message .= '<b>' . __('pages.bot_show.charge_fee') . '</b> : ' . $selectedBot->charge_fee . " %\n";
+                $message .= '<b>' . __('pages.bot_show.create_fee') . '</b> : <code>' . $selectedBot->create_fee . " %</code>\n";
+                $message .= '<b>' . __('pages.bot_show.charge_fee') . '</b> : <code>' . $selectedBot->charge_fee . " %</code>\n";
             }
-            $message .= '<b>' . __('pages.bot_show.create_price') . '</b> : ' . number_format($selectedBot->create_price) . ' ' . $creditCurrency . " \n";
+            $message .= '<b>' . __('pages.bot_show.create_price') . '</b> : <code>' . number_format($selectedBot->create_price) . ' ' . $creditCurrency . "</code>\n";
         }
 
         return $message;
@@ -174,6 +174,7 @@ class BotShowPage extends TelegramPage
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
             $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
             $botWelcomePage = (new PageDto())->setPage(BotWelcomeMessagePage::class)->setId($this->id);
+            $botPaymentListPage = (new PageDto())->setPage(BotPaymentListPage::class)->setId($this->id);
 
             if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
                 $actionButtons[] =
@@ -205,6 +206,8 @@ class BotShowPage extends TelegramPage
                 }
                 $actionButtons[] =
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.change_welcome_message'))->setPage($botWelcomePage)->render()];
+                $actionButtons[] =
+                    [(new ChangePageButton())->setTitle(__('pages.bot_show.payment_method_settings'))->setPage($botPaymentListPage)->render()];
                 if ($this->user->accessLevel == AccessLevelEnum::Admin) {
                     $actionButtons[] = [
                         (new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))->setPage($botCreditPage)->render(),
