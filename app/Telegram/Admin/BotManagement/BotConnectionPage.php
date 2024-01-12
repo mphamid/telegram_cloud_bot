@@ -118,11 +118,15 @@ class BotConnectionPage extends TelegramPage
             return false;
         }
         $selectedBot->admins()->detach($searchUser);
-        Telegram::bot($selectedBot->username)->sendMessage([
-            'chat_id' => $searchUser->account_id,
-            'parse_mode' => 'HTML',
-            'text' => __('pages.bot_show.disconnect_admin_message'),
-        ]);
+        try {
+            Telegram::bot($selectedBot->username)->sendMessage([
+                'chat_id' => $searchUser->account_id,
+                'parse_mode' => 'HTML',
+                'text' => __('pages.bot_show.disconnect_admin_message'),
+            ]);
+        } catch (Exception $exception) {
+
+        }
 
         return true;
     }
