@@ -12,6 +12,7 @@ use App\Models\UserWallet;
 use DB;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class WalletService implements WalletRepository
@@ -127,6 +128,7 @@ class WalletService implements WalletRepository
                     'bot_id' => $bot->id,
                     'currency' => 'IRT',
                     'balance' => 0,
+                    'blocked_balance' => 0,
                 ]);
             }
             $transaction = $wallet->transactions()->create([
@@ -135,12 +137,13 @@ class WalletService implements WalletRepository
                 'applicator_type' => get_class($morph),
                 'applicator_id' => $morph->id,
             ]);
-            $result = $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
+            return $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
             DB::commit();
         } catch (Exception $exception) {
+            Log::critical('increase user wallet :', [$exception]);
             DB::rollBack();
         }
-        return $result;
+        return false;
     }
 
     /**
