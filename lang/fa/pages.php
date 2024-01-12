@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\PaymentMethod\Cart2CartEnum;
+
 return [
     'back_to_main_menu' => '⏩ منوی اصلی',
     'select_server' => 'انتخاب سرور',
@@ -28,6 +30,12 @@ return [
     'payment_list' => [
         'main' => "لیست روش های پرداخت فعال\nلطفا جهت اعمال تغییرات یکی از روش ها را انتخاب کنید",
         'cart_to_cart' => 'کارت به کارت',
+    ],
+    'cart_to_cart' => [
+        Cart2CartEnum::BuyMessage->value => 'پیغام خرید',
+        Cart2CartEnum::RevievedPhotoMessage->value => 'پیغام دریافت فیش',
+        Cart2CartEnum::BuyMessage->value.'_description' => 'لطفا شماره کارت و مشخصات صاحب حساب را در این بخش وارد کنید و متنی که میخواهید خریدار در این بخش مشاهده کند را وارد کنید',
+        Cart2CartEnum::RevievedPhotoMessage->value.'_description' => 'بعد از دریافت موفقیت آمیز فیش واریزی این پیام به کاربر نمایش داده میشود تا از دریافت فیش مطمئن شود.',
     ],
     'bot_show' => [
         'number_of_user' => 'تعداد کاربران متصل به بات',

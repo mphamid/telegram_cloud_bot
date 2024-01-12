@@ -27,8 +27,8 @@ class BotPaymentListPage extends TelegramPage
 
     protected function keyboard()
     {
-        $cartToCartPage = (new PageDto())->setPage(CartToCartSettingPage::class);
-        $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.payment_list.cart_to_cart'))->setPage($cartToCartPage)->render();
+        $cartToCartPage = (new PageDto())->setPage(CartToCartSettingPage::class)->setId($this->pageDto->getId());
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.payment_list.cart_to_cart'))->setPage($cartToCartPage)->render()];
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));

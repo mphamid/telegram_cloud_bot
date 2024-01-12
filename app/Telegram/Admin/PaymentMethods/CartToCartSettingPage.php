@@ -6,13 +6,14 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\PaymentMethod\Cart2CartEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Admin\BotManagement\BotPaymentListPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
-use Illuminate\Support\Facades\Validator;
 
 class CartToCartSettingPage extends TelegramPage
 {
@@ -20,7 +21,8 @@ class CartToCartSettingPage extends TelegramPage
 
     public function __construct()
     {
-        $this->variableMessage['wm'] = __('pages.bot_show.prompt.welcome_message');
+        $this->variableMessage['b'] = __('pages.cart_to_cart.c2c_buy_message_description');
+        $this->variableMessage['r'] = __('pages.cart_to_cart.c2c_revieved_photo_message_description');
     }
 
     public function allowAccessLevel(): array
@@ -33,15 +35,20 @@ class CartToCartSettingPage extends TelegramPage
      */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
-        $validator = Validator::make(['description' => $value], [
-            'description' => 'required|string|min:20',
-        ]);
-        if ($validator->fails()) {
-            throw new Exception($validator->errors()->first());
-        }
+        $variableMapper = [
+            'b' => Cart2CartEnum::BuyMessage,
+            'r' => Cart2CartEnum::RevievedPhotoMessage,
+        ];
         $selectedBot = Bot::query()->with('servers')->where('username', $id)->first();
-
-        return $selectedBot->update(['welcome_message' => $value]);
+        if (is_null($selectedBot)) {
+            throw new Exception('Bot not found');
+        }
+        $name = $variableMapper[$variableName];
+        $variable = $selectedBot->paymentMethodSettings()->where('name', $name)->first();
+        if (is_null($variable)) {
+            return $selectedBot->paymentMethodSettings()->create(['name' => $name, 'value' => $value]);
+        }
+        return $variable->update(['value', $value]);
     }
 
     protected function replyMessage(): string
@@ -57,7 +64,10 @@ class CartToCartSettingPage extends TelegramPage
     protected function keyboard()
     {
         $promptButton = (new PromptButton())->setPage($this->pageDto);
-        $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('pages.bot_show.welcome_message'))->setVariableName('wm')->render();
+        $variables = [Cart2CartEnum::BuyMessage, Cart2CartEnum::RevievedPhotoMessage];
+        foreach ($variables as $variable) {
+            $buttonArray[] = $promptButton->setTitle(__('pages.edit') . $variable->title())->setVariableName($variable->minimal_variable_name())->render();
+        }
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
@@ -65,11 +75,13 @@ class CartToCartSettingPage extends TelegramPage
 
     private function navigationButton(): array
     {
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
-        $botPaymentListPage = (new PageDto())->setPage(BotPaymentListPage::class)->setId($this->id);
+        $mainPage = ($this->user->accessLevel == AccessLevelEnum::Admin)
+            ? (new PageDto())->setPage(AdminMainMenuPage::class)
+            : (new PageDto())->setPage(ResellerMainMenuPage::class);
+        $botPaymentListPage = (new PageDto())->setPage(BotPaymentListPage::class)->setId($this->pageDto->getId());
 
         return [
-            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
             (new ChangePageButton())->setTitle(__('pages.bot_show.payment_method_settings'))->setPage($botPaymentListPage)->render(),
         ];
     }
