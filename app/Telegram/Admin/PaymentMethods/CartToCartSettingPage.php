@@ -46,19 +46,20 @@ class CartToCartSettingPage extends TelegramPage
         $name = $variableMapper[$variableName];
         $variable = $selectedBot->paymentMethodSettings()->where('name', $name)->first();
         if (is_null($variable)) {
-            return $selectedBot->paymentMethodSettings()->create(['name' => $name, 'value' => $value]);
+            return (bool)$selectedBot->paymentMethodSettings()->create(['name' => $name, 'value' => $value]);
         }
         return $variable->update(['value', $value]);
     }
 
     protected function replyMessage(): string
     {
-        $selectedBot = Bot::query()->with('servers')->where('username', $this->pageDto->getId())->first();
+        $selectedBot = Bot::query()->where('username', $this->pageDto->getId())->first();
         if (is_null($selectedBot)) {
             return __('pages.record_not_found');
         }
+        $buyMessage = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
 
-        return empty($selectedBot->welcome_message) ? '---' : $selectedBot->welcome_message;
+        return empty($buyMessage) ? '---' : $buyMessage;
     }
 
     protected function keyboard()

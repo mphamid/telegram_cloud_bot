@@ -19,6 +19,6 @@ enum Cart2CartEnum: string
 
     public function title()
     {
-        return __('pages.payment_list.cart_to_cart.' . $this->value);
+        return __('pages.cart_to_cart.' . $this->value);
     }
 }
