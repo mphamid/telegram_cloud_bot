@@ -81,7 +81,7 @@ class PaymentShowPage extends TelegramPage
                 $sentMessage->message_id
             ))->onQueue('telegram');
         }
-        return true;
+        return false;
     }
 
 

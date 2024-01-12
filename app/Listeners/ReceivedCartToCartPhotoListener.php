@@ -8,7 +8,7 @@ use App\Enums\PaymentStatusEnum;
 use App\Events\ReceivedCartToCartPhotoEvent;
 use App\Models\Payment;
 use App\Models\User;
-use App\Telegram\Client\Wallet\PaymentMethod\CartToCartPage;
+use App\Telegram\Admin\PaymentManagement\PaymentShowPage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
@@ -38,7 +38,7 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
         }
         $user = User::query()->where('id', $event->userId)->first();
         $message = __('pages.payment_management.new_pending_payment', ['username' => $user->username, 'description' => $payment->description]);
-        $page = (new PageDto())->setPage(CartToCartPage::class)->setId($event->paymentId);
+        $page = (new PageDto())->setPage(PaymentShowPage::class)->setId($event->paymentId);
         $promptButton = (new PromptButton())->setPage($page);
         $botButton[] = $promptButton->setTitle(__('pages.payment_management.accept_payment'))
             ->setVariableName('ap')
