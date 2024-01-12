@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\PaymentMethod\Cart2CartEnum;
+use App\Enums\PaymentMethodVariable\Cart2CartEnum;
 
 return [
     'back_to_main_menu' => '⏩ منوی اصلی',
@@ -205,4 +205,14 @@ return [
         'please_select_report' => 'لطفا گزارش مورد نظر را انتخاب کنید',
         'profit' => 'گزارش درآمد',
     ],
+    'payment_management' => [
+        'accept_payment' => '✅ تایید پرداخت',
+        'reject_payment' => '❌ عدم تایید پرداخت',
+        'prompt' => [
+            'accept' => 'لطفا مبلغ مورد تایید را بر اساس واحد تومان وارد کنید (کیف پول کاربر بر اساس مبلغ وارد شده شارژ خواهد شد)',
+            'reject' => 'لطفا توضیحات خود را در رابطه با عدم تایید پرداخت وارد کنید (این پیام برای پیگیری بعدی برای کاربر درخواست دهنده ارسال خواهد شد)',
+        ],
+        'accept_message' => "درخواست شارژ شما به مبلغ : :amount تومان مورد تایید قرار گرفت و کیف پول شما شارژ شد",
+        'reject_message' => "درخواست شارژ شما مورد تایید بخش پشتبیانی قرار نگرفت\n پیام پشتیبان : :message"
+    ]
 ];

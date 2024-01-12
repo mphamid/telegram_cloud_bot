@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Events\ReceivedCartToCartPhotoEvent;
 use App\Events\TelegramUpdateEvent;
+use App\Listeners\ReceivedCartToCartPhotoListener;
 use App\Listeners\TelegramUpdateListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -21,6 +23,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         TelegramUpdateEvent::class => [
             TelegramUpdateListener::class,
+        ],
+        ReceivedCartToCartPhotoEvent::class => [
+            ReceivedCartToCartPhotoListener::class,
         ],
     ];
 

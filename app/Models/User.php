@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Telegram\AccessLevelEnum;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $account_id
@@ -41,5 +42,10 @@ class User extends Model
     public function accounts()
     {
         return $this->hasMany(Account::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class, 'user_id');
     }
 }

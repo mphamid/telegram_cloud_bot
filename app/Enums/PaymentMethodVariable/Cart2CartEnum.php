@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\PaymentMethod;
+namespace App\Enums\PaymentMethodVariable;
 
 enum Cart2CartEnum: string
 {

@@ -27,7 +27,6 @@ return [
         'cart_to_cart' => 'کارت به کارت',
         'cart_to_cart_prompt' => 'لطفا تصویر فیش واریزی را ارسال کنید',
         'send_photo' => 'ارسال تصویر فیش واریز',
-
     ],
     'confirm_buy_account' => [
         'order_not_finished' => 'عملیات خرید به اتمام نرسیده',

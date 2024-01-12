@@ -6,7 +6,7 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
-use App\Enums\PaymentMethod\Cart2CartEnum;
+use App\Enums\PaymentMethodVariable\Cart2CartEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
