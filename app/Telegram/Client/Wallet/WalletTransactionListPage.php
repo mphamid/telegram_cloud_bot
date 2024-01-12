@@ -31,8 +31,10 @@ class WalletTransactionListPage extends TelegramPage
      */
     protected function keyboard()
     {
+        $userWallet = $this->user->wallets()->where('currency', 'IRT')->first();
+        $userWalletId = is_null($userWallet) ? 0 : $userWallet->id;
         $transactions = WalletTransaction::query()
-            ->where('user_wallet_id', $this->pageDto->getId())
+            ->where('user_wallet_id', $userWalletId)
             ->orderBy('id', 'DESC')
             ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
         $numberOfButtonInRow = 2;
@@ -41,7 +43,7 @@ class WalletTransactionListPage extends TelegramPage
         /** @var WalletTransaction $transaction */
         foreach ($transactions as $index => $transaction) {
             $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('m-d H:i');
-            $title = $transaction->type->value . ' - ' . $jalaliDate . ' - ' . $transaction->balance;
+            $title = $transaction->type->value . ' - ' . $jalaliDate . ' - ' . number_format($transaction->balance);
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($this->pageDto)
