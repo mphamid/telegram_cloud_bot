@@ -9,7 +9,7 @@ use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Payment;
 use App\Models\User;
-use App\Models\UserWallet;
+use App\Services\Wallet\WalletRepository;
 use Illuminate\Support\Facades\DB;
 
 class PaymentShowPage extends TelegramPage
@@ -44,17 +44,24 @@ class PaymentShowPage extends TelegramPage
         $paymentUser = $payment->user;
         //Accept Payment
         if ($variableName == 'ap') {
+            if (!is_numeric($value)) {
+                alert($botUsername, $user->account_id, 'Please enter valid number', 7);
+                return false;
+            }
             try {
                 DB::beginTransaction();
                 $payment->amount = $value;
                 $payment->status = PaymentStatusEnum::accepted->value;
+                $payment->acceptor_id = $user->id;
                 $payment->save();
                 //Charge Wallet
-                UserWallet::query()
-                    ->where('user_id', $paymentUser->id)
-                    ->where('bot_id', $payment->bot->id)
-                    ->where('currency', 'IRT')
-                    ->update(['balance' => DB::raw('`balance`+' . $value)]);
+                $walletService = resolve(WalletRepository::class);
+                $walletService->increaseUserWallet(
+                    bot: $payment->bot,
+                    user: $paymentUser,
+                    amount: $value,
+                    morph: $user
+                );
                 DB::commit();
             } catch (\Throwable $exception) {
                 DB::rollBack();

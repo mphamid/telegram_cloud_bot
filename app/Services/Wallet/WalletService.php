@@ -121,6 +121,14 @@ class WalletService implements WalletRepository
             $wallet = UserWallet::where('user_id', $user->id)
                 ->where('bot_id', $bot->id)
                 ->where('currency', 'IRT')->first();
+            if (is_null($wallet)) {
+                $wallet = UserWallet::create([
+                    'user_id' => $user->id,
+                    'bot_id' => $bot->id,
+                    'currency' => 'IRT',
+                    'balance' => 0,
+                ]);
+            }
             $transaction = $wallet->transactions()->create([
                 'balance' => $amount,
                 'type' => $typeEnum->value,
