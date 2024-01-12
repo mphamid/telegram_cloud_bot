@@ -36,6 +36,8 @@ return [
         Cart2CartEnum::RevievedPhotoMessage->value => 'پیغام دریافت فیش',
         Cart2CartEnum::BuyMessage->value.'_description' => 'لطفا شماره کارت و مشخصات صاحب حساب را در این بخش وارد کنید و متنی که میخواهید خریدار در این بخش مشاهده کند را وارد کنید',
         Cart2CartEnum::RevievedPhotoMessage->value.'_description' => 'بعد از دریافت موفقیت آمیز فیش واریزی این پیام به کاربر نمایش داده میشود تا از دریافت فیش مطمئن شود.',
+        Cart2CartEnum::BuyMessage->value . '_default' => 'چهت واریز کارت به کارت لطفا اطلاعات واریز را از بخش پشتیبانی دریافت کنید',
+        Cart2CartEnum::RevievedPhotoMessage->value . '_default' => 'تصویر ارسالی شما دریافت شد و برای پشتیبان ارسال شد به محض تایید حساب کاربری شما شارژ خواهد شد',
     ],
     'bot_show' => [
         'number_of_user' => 'تعداد کاربران متصل به بات',

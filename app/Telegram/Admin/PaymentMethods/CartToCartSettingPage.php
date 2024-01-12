@@ -57,9 +57,14 @@ class CartToCartSettingPage extends TelegramPage
         if (is_null($selectedBot)) {
             return __('pages.record_not_found');
         }
-        $buyMessage = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
+        $buyMessageRow = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
+        $buyMessage = empty($buyMessageRow) ? '---' : $buyMessageRow->value;
+        $message = Cart2CartEnum::BuyMessage->title() . ": \n <code>" . $buyMessage . "</code>\n\n";
 
-        return empty($buyMessage) ? '---' : $buyMessage;
+        $revievedPhotoMessageRow = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
+        $revievedPhotoMessage = empty($revievedPhotoMessageRow) ? '---' : $revievedPhotoMessageRow->value;
+        $message .= Cart2CartEnum::RevievedPhotoMessage->title() . ": \n <code>" . $revievedPhotoMessage . "</code>";
+        return $message;
     }
 
     protected function keyboard()

@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
+use App\Enums\PaymentMethod\Cart2CartEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\Wallet\UserWalletPage;
@@ -53,10 +54,12 @@ class CartToCartPage extends TelegramPage
                     continue;
                 }
             }
+            $revievedPhotoMessageRow = $requestDto->getReceiverBot()->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
+            $revievedPhotoMessage = empty($revievedPhotoMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::RevievedPhotoMessage->value . '_default') : $revievedPhotoMessageRow->value;
             alert(
                 botUsername: $requestDto->getReceiverBot()->username,
                 accountId: $requestDto->getUser()->account_id,
-                message: 'تصویر ارسالی شما دریافت شد و برای پشتیبان ارسال شد به محض تایید حساب کاربری شما شارژ خواهد شد'
+                message: $revievedPhotoMessage
             );
             return true;
         }
@@ -65,7 +68,8 @@ class CartToCartPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return __('client_pages.user_wallet.please_select_payment_method');
+        $buyMessageRow = $this->receiverBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
+        return empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
     }
 
     protected function keyboard()
