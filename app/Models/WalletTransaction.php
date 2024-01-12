@@ -15,7 +15,9 @@ class WalletTransaction extends Model
     protected $fillable = [
         'user_wallet_id',
         'type',
-        'balance'
+        'balance',
+        'applicator_type',
+        'applicator_id'
     ];
     protected $casts = [
         'type' => TransactionTypeEnum::class
