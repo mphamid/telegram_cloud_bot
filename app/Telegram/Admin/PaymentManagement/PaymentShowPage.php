@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Services\Wallet\WalletRepository;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PaymentShowPage extends TelegramPage
 {
@@ -64,6 +65,7 @@ class PaymentShowPage extends TelegramPage
                 );
                 DB::commit();
             } catch (\Throwable $exception) {
+                Log::critical('accept payment :', [$exception]);
                 DB::rollBack();
                 throw $exception;
             }

@@ -15,7 +15,7 @@ return new class () extends Migration {
             $table->foreignUlid('user_wallet_id');
             $table->string('type', 20);
             $table->float('balance', 20, 2);
-            $table->morphs('applicator');
+            $table->ulidMorphs('applicator');
             $table->timestamps();
         });
         Schema::table('wallet_transactions', function (Blueprint $table) {

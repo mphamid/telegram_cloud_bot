@@ -137,11 +137,12 @@ class WalletService implements WalletRepository
                 'applicator_type' => get_class($morph),
                 'applicator_id' => $morph->id,
             ]);
-            return $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
             DB::commit();
+            return $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
         } catch (Exception $exception) {
             Log::critical('increase user wallet :', [$exception]);
             DB::rollBack();
+            throw $exception;
         }
         return false;
     }
