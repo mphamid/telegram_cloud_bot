@@ -37,13 +37,13 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
             return;
         }
         $user = User::query()->where('id', $event->userId)->first();
-        $message = $payment->description;
+        $message = __('pages.payment_management.new_pending_payment', ['username' => $user->username, 'description' => $payment->description]);
         $page = (new PageDto())->setPage(CartToCartPage::class)->setId($event->paymentId);
         $promptButton = (new PromptButton())->setPage($page);
-        $botButton[] = $promptButton->setTitle(__('client_pages.payment_method.accept_payment'))
+        $botButton[] = $promptButton->setTitle(__('pages.payment_management.accept_payment'))
             ->setVariableName('ap')
             ->render();
-        $botButton[] = $promptButton->setTitle(__('client_pages.payment_method.reject_payment'))
+        $botButton[] = $promptButton->setTitle(__('pages.payment_management.reject_payment'))
             ->setVariableName('rp')
             ->render();
 
