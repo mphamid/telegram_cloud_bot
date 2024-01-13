@@ -12,6 +12,7 @@ return [
     'empty_result' => '❗️ هیچ رکورد برای نمایش وجود ندارد ❗️',
     'record_not_found' => '❗️ رکورد مورد نظر یافت نشد❗️',
     'disable_future' => 'این قابلیت غیر فعال است',
+    'user_settings' => '⚙️ تنظیمات کاربر',
     'admin_main_page' => [
         'welcome' => 'به بخش مدیریت بات ها خوش آمدید',
         'bot_count' => 'تعداد بات های فعال',
@@ -43,6 +44,8 @@ return [
         'number_of_user' => 'تعداد کاربران متصل به بات',
         'connected_server' => 'سرور های متصل',
         'server_selection_type' => 'نوع انتخاب سرور',
+        'sum_of_user_balance' => 'جمع کل موجودی کاربران',
+        'sum_of_user_block_balance' => 'جمع کل موجودی بلاک شده کاربران',
         'credit' => 'موجودی اعتبار',
         'create_fee' => 'کارمزد ساخت اکانت',
         'charge_fee' => 'کارمزد شارژ اکانت',

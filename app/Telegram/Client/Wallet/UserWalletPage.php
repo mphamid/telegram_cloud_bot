@@ -7,8 +7,12 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Enums\TransactionTypeEnum;
+use App\Models\Bot;
+use App\Models\User;
 use App\Services\Wallet\WalletRepository;
+use App\Telegram\Admin\UserManagement\UserShowPage;
 use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Morilog\Jalali\Jalalian;
 
 class UserWalletPage extends TelegramPage
@@ -18,6 +22,14 @@ class UserWalletPage extends TelegramPage
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
+    }
+
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
+    {
+        parent::process($user, $receiverBot, $pageDto, $messageId);
+        if (!is_null($pageDto->getId())) {
+            $this->user = User::query()->where('id', $pageDto->getId())->first();
+        }
     }
 
     protected function replyMessage(): string
@@ -45,15 +57,21 @@ class UserWalletPage extends TelegramPage
     protected function keyboard()
     {
         $changePageButton = (new ChangePageButton());
-        $page = (new PageDto())->setPage(SelectPaymentMethodPage::class);
-        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($page)->render()];
+        if ($this->user->accessLevel == AccessLevelEnum::Client) {
+            $page = (new PageDto())->setPage(SelectPaymentMethodPage::class);
+            $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($page)->render()];
+            $page = (new PageDto())->setPage(WalletTransactionListPage::class);
+            $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
+            $page = (new PageDto())->setPage(ClientMainMenuPage::class);
+            $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
+        }
+        if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+            $page = (new PageDto())->setPage(UserShowPage::class)->setId($this->pageDto->getId());
+            $botButton[] = [$changePageButton->setTitle(__('pages.user_settings'))->setPage($page)->render()];
 
-        $page = (new PageDto())->setPage(WalletTransactionListPage::class);
-        $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.wallet_transactions'))->setPage($page)->render()];
-
-        $page = (new PageDto())->setPage(ClientMainMenuPage::class);
-        $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
-
+            $page = (new PageDto())->setPage(ResellerMainMenuPage::class);
+            $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
+        }
         return $this->inlineKeyboard(array_values($botButton));
     }
 }

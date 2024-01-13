@@ -6,16 +6,13 @@ use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
-use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\Client\Wallet\UserWalletPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Telegram\Bot\FileUpload\InputFile;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class UserShowPage extends TelegramPage
 {
@@ -69,42 +66,17 @@ class UserShowPage extends TelegramPage
         return false;
     }
 
-    public function send(RunActionRequestDto $request)
-    {
-        $file = QrCode::format('png')->size(300)->generate('Make me into a QrCode!', 'test.png');
-        Telegram::bot($request->getReceiverBot()->username)->sendPhoto(
-            [
-                'chat_id' => $user->account_id,                      // int|string       - Required. Unique identifier for the target chat or username of the target channel (in the format "@channelusername")
-                'photo' => (new InputFile('test.png')),  // InputFile|string - Required. Photo to send. Pass a file_id as String to send a photo that exists on the Telegram servers (recommended), pass an HTTP URL as a String for Telegram to get a photo from the Internet, or upload a new photo using multipart/form-data.
-                'caption' => 'تنظیمات اتصال',                      // string           - (Optional). Photo caption (may also be used when resending photos by file_id), 0-200 characters
-                //            'parse_mode'                  => '',                      // string           - (Optional). Send Markdown or HTML, if you want Telegram apps to show bold, italic, fixed-width text or inline URLs in the media caption.
-                //            'caption_entities'            => '',                      // array            - (Optional). List of special entities that appear in the caption, which can be specified instead of parse_mode
-                //            'disable_notification'        => '',                      // bool             - (Optional). Sends the message silently. iOS users will not receive a notification, Android users will receive a notification with no sound.
-                'protect_content' => true,                      // bool             - (Optional). Protects the contents of the sent message from forwarding and saving
-                //            'reply_to_message_id'         => '',                      // int              - (Optional). If the message is a reply, ID of the original message
-                //            'allow_sending_without_reply' => '',                      // bool       - (Optional). Pass True, if the message should be sent even if the specified replied-to message is not found
-                //            'reply_markup'                => '',                      // string           - (Optional). Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user.
-            ]
-        );
-    }
-
     protected function replyMessage(): string
     {
         $botId = $this->receiverBot->id;
-        $this->userQuery = User::query()
-            ->with('wallets', function ($query) use ($botId) {
-                $query->where('bot_id', $botId);
-            })
-            ->where('id', $this->id);
-        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
-            $this->userQuery = User::query()->withCount(['accounts']);
-        } else {
-            $this->userQuery = User::query()->withCount(['accounts' => function ($query) use ($botId) {
+        $userQuery = $this->user->accessLevel == AccessLevelEnum::Admin ?
+            User::query()->where('id', $this->id)->withCount(['accounts']) :
+            User::query()->where('id', $this->id)->withCount(['accounts' => function ($query) use ($botId) {
                 $query->where('bot_id', $botId);
             }]);
-        }
+        $this->userQuery = $userQuery->first();
 
-        return $this->userDetail($this->userQuery->first());
+        return $this->userDetail($this->userQuery);
     }
 
     public function userDetail(?User $userQuery): string
@@ -144,13 +116,12 @@ class UserShowPage extends TelegramPage
                     $promptButton->setTitle(__('pages.edit') . __('pages.user_management.field.mobile'))->setVariableName('m')->render()
                 ),
             ];
-            //            $userPaymentPage = (new PageDto())->setPage(UserPaymentPage::class)->setId($this->id);
-            //            $userWalletPage = (new PageDto())->setPage(UserWalletPage::class)->setId($this->id);
-            //            $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.user_management.user_payments'))->setPage($userPaymentPage)->render()];
-            //            $actionButtons[] = [(new ChangePageButton())->setTitle(__('pages.user_management.user_wallet_manager'))->setPage($userWalletPage)->render()];
-            /*$actionButtons[] = (new ActionButton())->setTitle('دریافت تصویر')
-                ->setPage($userShowPage)
-                ->setActionName('send')->render();*/
+            if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+                $page = (new PageDto())->setPage(UserWalletPage::class)->setId($this->userQuery->id);
+                $actionButtons[] = [
+                    (new ChangePageButton())->setPage($page)->setTitle(__('client_pages.manage_wallet'))->render()
+                ];
+            }
         }
 
         return $this->appendNavigationButtons($actionButtons);

@@ -68,4 +68,9 @@ class Bot extends Model
     {
         return $this->hasMany(Payment::class, 'bot_id');
     }
+
+    public function userWallets(): HasMany
+    {
+        return $this->hasMany(UserWallet::class, 'bot_id');
+    }
 }

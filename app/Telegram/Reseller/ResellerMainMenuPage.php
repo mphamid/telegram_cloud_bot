@@ -31,7 +31,10 @@ class ResellerMainMenuPage extends TelegramPage
         $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : ' . $serverCount . "\n";
         $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : ' . $accountCount . "\n";
         $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : ' . $this->receiverBot->server_selection->title() . "\n";
-
+        $sumOfUserBalance = $this->receiverBot->userWallets()->sum('balance');
+        $message .= '<b>' . __('pages.bot_show.sum_of_user_balance') . '</b> : ' . number_format($sumOfUserBalance) . ' ' . $creditCurrency . "\n";
+        $sumOfUserBlockBalance = $this->receiverBot->userWallets()->sum('blocked_balance');
+        $message .= '<b>' . __('pages.bot_show.sum_of_user_block_balance') . '</b> : ' . number_format($sumOfUserBlockBalance) . ' ' . $creditCurrency . "\n";
         return $message;
     }
 
