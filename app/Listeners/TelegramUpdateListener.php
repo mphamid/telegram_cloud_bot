@@ -8,7 +8,6 @@ use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\TelegramUpdateEvent;
 use App\Models\Bot;
-use App\Models\BotUser;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Client\ClientMainMenuPage;
@@ -97,7 +96,7 @@ class TelegramUpdateListener
             if ($message->get('text') == __('telegram.cancel_button')) {
                 $message = $this->removeKeyboard($botUsername, $chatId);
                 $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
-                $this->user->bot()->syncWithPivotValues($this->receiverBot->id, ['last_state' => null, 'prompt_message_id' => null, 'menu_message_id' => null]);
+                $this->user->bot()->updateExistingPivot($this->receiverBot->id, ['last_state' => null, 'prompt_message_id' => null, 'menu_message_id' => null]);
                 TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $pageDto->toCallbackData(), $this->receiverBot->pivot->menu_message_id);
 
                 return;
@@ -195,12 +194,7 @@ class TelegramUpdateListener
         }
         $receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
         if (is_null($receiverBot)) {
-            BotUser::query()
-                ->create([
-                    'bot_id' => $this->bot->id,
-                    'user_id' => $this->user->id,
-                    'is_active' => true
-                ]);
+            $this->user->bot()->syncWithoutDetaching($this->bot->id);
             $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
 
             return true;

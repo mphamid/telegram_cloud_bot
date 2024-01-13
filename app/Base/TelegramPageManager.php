@@ -71,7 +71,7 @@ class TelegramPageManager
         if ($pivot->last_state == $data && $pivot->last_state_time + $timeOut > time()) {
             return;
         }
-        $user->bot()->syncWithPivotValues($receiverBot->id, [
+        $user->bot()->updateExistingPivot($receiverBot->id, [
             'last_state' => $data,
             'last_state_time' => time(),
             'menu_message_id' => $messageId,
@@ -86,7 +86,7 @@ class TelegramPageManager
                     ], 'resize_keyboard' => true]),
                 ];
                 $sendMessage = Telegram::bot($receiverBot->username)->sendMessage($params);
-                $user->bot()->syncWithPivotValues($receiverBot->id, [
+                $user->bot()->updateExistingPivot($receiverBot->id, [
                     'last_state' => $data,
                     'prompt_message_id' => $sendMessage->get('message_id'),
                     'menu_message_id' => $messageId,
@@ -112,7 +112,7 @@ class TelegramPageManager
                 break;
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
-                $user->bot()->syncWithPivotValues($receiverBot->id, [
+                $user->bot()->updateExistingPivot($receiverBot->id, [
                     'last_state' => $data,
                     'menu_message_id' => $messageId,
                 ]);
@@ -135,7 +135,7 @@ class TelegramPageManager
             case CallbackTypeEnum::ChangePage->value:
                 if (!is_null($receiverBot->pivot->prompt_message_id)) {
                     dispatch_sync(new TelegramDeleteMessageJob($receiverBot->username, $user->account_id, $receiverBot->pivot->prompt_message_id));
-                    $user->bot()->syncWithPivotValues($receiverBot->id, ['prompt_message_id' => null]);
+                    $user->bot()->updateExistingPivot($receiverBot->id, ['prompt_message_id' => null]);
                 }
                 $pageClass->process(
                     user: $user,
