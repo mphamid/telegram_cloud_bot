@@ -18,6 +18,7 @@ use Morilog\Jalali\Jalalian;
 class UserWalletPage extends TelegramPage
 {
     public string $callBackKey = 'UW';
+    protected User $senderUser;
 
     public function allowAccessLevel(): array
     {
@@ -26,10 +27,12 @@ class UserWalletPage extends TelegramPage
 
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
-        parent::process($user, $receiverBot, $pageDto, $messageId);
+        $this->senderUser = $user;
         if (!empty($pageDto->getId())) {
-            $this->user = User::query()->where('id', $pageDto->getId())->first();
+            $user = User::query()->where('id', $pageDto->getId())->first();
         }
+        parent::process($user, $receiverBot, $pageDto, $messageId);
+
     }
 
     protected function replyMessage(): string
@@ -38,7 +41,8 @@ class UserWalletPage extends TelegramPage
         $latestCharge = $wallet->transactions()->where('type', TransactionTypeEnum::chargeWallet)->latest()->first();
         $latestUsed = $wallet->transactions()->where('type', '!=', TransactionTypeEnum::chargeWallet)->latest()->first();
         $numberOfPayment = $wallet->transactions()->where('type', '!=', TransactionTypeEnum::chargeWallet)->count();
-        $message = '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . number_format($wallet->balance) . "</code>\n";
+        $message = '<b>' . __('pages.user_management.field.username') . "</b> : <code>@" . $this->user->username . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . number_format($wallet->balance) . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . number_format($wallet->blocked_balance) . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.number_of_payment') . "</b> :\n <code>" . $numberOfPayment . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.last_used') . "</b> :\n <code>" . (is_null($latestUsed) ? 'بدون استفاده' : Jalalian::fromCarbon($latestUsed->created_at)->format('Y-m-d H:i:s')) . "</code>\n";
@@ -57,7 +61,7 @@ class UserWalletPage extends TelegramPage
     protected function keyboard()
     {
         $changePageButton = (new ChangePageButton());
-        if ($this->user->accessLevel == AccessLevelEnum::Client) {
+        if ($this->senderUser->accessLevel == AccessLevelEnum::Client) {
             $page = (new PageDto())->setPage(SelectPaymentMethodPage::class);
             $botButton[] = [$changePageButton->setTitle(__('client_pages.user_wallet.charge_wallet'))->setPage($page)->render()];
             $page = (new PageDto())->setPage(WalletTransactionListPage::class);
@@ -65,7 +69,7 @@ class UserWalletPage extends TelegramPage
             $page = (new PageDto())->setPage(ClientMainMenuPage::class);
             $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
         }
-        if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+        if ($this->senderUser->accessLevel == AccessLevelEnum::Reseller) {
             $page = (new PageDto())->setPage(UserShowPage::class)->setId($this->pageDto->getId());
             $botButton[] = [$changePageButton->setTitle(__('pages.user_settings'))->setPage($page)->render()];
 
