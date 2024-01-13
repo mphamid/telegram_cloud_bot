@@ -31,7 +31,7 @@ class SearchUserPage extends TelegramPage
         }
         $searchField = (is_numeric($pageDto->getId())) ? 'account_id' : 'username';
         $this->findUsers = $userQuery->where($searchField, 'LIKE', '%' . str_replace('@', '', $pageDto->getId()) . '%');
-        if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+        if ($user->accessLevel == AccessLevelEnum::Reseller) {
             $this->findUsers->whereHas('bot', function ($query) use ($receiverBot) {
                 return $query->where('id', $receiverBot->id);
             });

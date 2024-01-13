@@ -68,11 +68,9 @@ class UserManagementPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        if ($this->receiverBot->username == config('telegram.admin.bot_username')) {
-            $countOfUser = User::query()->count();
-        } else {
-            $countOfUser = $this->receiverBot->users()->count();
-        }
+        $countOfUser = $this->receiverBot->username == config('telegram.admin.bot_username') ?
+            User::query()->count() :
+            $this->receiverBot->users()->count();
 
         return __('pages.user_management.count_of_connected_user') . ' : ' . $countOfUser . "\n" .
             __('pages.user_management.search_description');

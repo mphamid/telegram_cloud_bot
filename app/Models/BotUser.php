@@ -10,4 +10,14 @@ class BotUser extends Model
     use HasFactory;
 
     protected $table = 'bot_user';
+    protected $fillable = [
+        'bot_id',
+        'user_id',
+        'callback_query_id',
+        'last_state',
+        'last_state_time',
+        'prompt_message_id',
+        'menu_message_id',
+        'is_active',
+    ];
 }

@@ -8,6 +8,7 @@ use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\TelegramUpdateEvent;
 use App\Models\Bot;
+use App\Models\BotUser;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Client\ClientMainMenuPage;
@@ -194,7 +195,12 @@ class TelegramUpdateListener
         }
         $receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
         if (is_null($receiverBot)) {
-            $this->user->bot()->syncWithoutDetaching($this->bot->id, ['is_active' => true]);
+            BotUser::query()
+                ->create([
+                    'bot_id' => $this->bot->id,
+                    'user_id' => $this->user->id,
+                    'is_active' => true
+                ]);
             $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
 
             return true;
