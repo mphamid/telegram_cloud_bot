@@ -43,7 +43,7 @@ class WalletTransactionListPage extends TelegramPage
         /** @var WalletTransaction $transaction */
         foreach ($transactions as $index => $transaction) {
             $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('m-d H:i');
-            $title = $transaction->type->value . ' - ' . $jalaliDate . ' - ' . number_format($transaction->balance);
+            $title = $transaction->type->title() . ' - ' . $jalaliDate . ' - ' . number_format($transaction->balance);
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($this->pageDto)
