@@ -18,7 +18,6 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
-
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
@@ -194,18 +193,18 @@ class ServerShowPage extends TelegramPage
             $connectedBotUsername = $this->selectedServer->bots->pluck('username')->toArray();
 
             $message =
-                '<b>' . __('pages.server_show.name') . '</b> : ' . (empty($this->selectedServer->name) ? '⛔️' : $this->selectedServer->name) . "\n" .
-                '<b>' . __('pages.server_show.show_title') . '</b> : ' . (empty($this->selectedServer->show_title) ? '⛔️' : $this->selectedServer->show_title) . "\n" .
-                '<b>' . __('pages.server_show.inbound_id') . '</b> : ' . (empty($this->selectedServer->inbound_id) ? '⛔️' : $this->selectedServer->inbound_id) . "\n" .
-                '<b>' . __('pages.server_show.address') . '</b> : ' . (empty($this->selectedServer->address) ? '⛔️' : $this->selectedServer->address) . "\n" .
-                '<b>' . __('pages.server_show.domain') . '</b> : ' . (empty($this->selectedServer->domain) ? '⛔️' : $this->selectedServer->domain) . "\n" .
-                '<b>' . __('pages.server_show.port') . '</b> : ' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "\n" .
-                '<b>' . __('pages.server_show.panel') . '</b> : ' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "\n" .
-                '<b>' . __('pages.server_show.username') . '</b> : ' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "\n" .
-                '<b>' . __('pages.server_show.password') . '</b> : ' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "\n" .
-                '<b>' . __('pages.server_show.status') . '</b> : ' . $this->selectedServer->status->title() . "\n" .
-                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "\n" .
-                '<b>' . __('pages.server_show.payment_price') . '</b> : ' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . "تومان \n";
+                '<b>' . __('pages.server_show.name') . '</b> : <code>' . (empty($this->selectedServer->name) ? '⛔️' : $this->selectedServer->name) . "</code>\n" .
+                '<b>' . __('pages.server_show.show_title') . '</b> : <code>' . (empty($this->selectedServer->show_title) ? '⛔️' : $this->selectedServer->show_title) . "</code>\n" .
+                '<b>' . __('pages.server_show.inbound_id') . "</b> :\n<code>" . (empty($this->selectedServer->inbound_id) ? '⛔️' : $this->selectedServer->inbound_id) . "</code>\n" .
+                '<b>' . __('pages.server_show.address') . '</b> : <code>' . (empty($this->selectedServer->address) ? '⛔️' : $this->selectedServer->address) . "</code>\n" .
+                '<b>' . __('pages.server_show.domain') . '</b> : <code>' . (empty($this->selectedServer->domain) ? '⛔️' : $this->selectedServer->domain) . "</code>\n" .
+                '<b>' . __('pages.server_show.port') . '</b> : <code>' . (empty($this->selectedServer->port) ? '⛔️' : $this->selectedServer->port) . "</code>\n" .
+                '<b>' . __('pages.server_show.panel') . '</b> : <code>' . (empty($this->selectedServer->panel) ? '⛔️' : $this->selectedServer->panel) . "</code>\n" .
+                '<b>' . __('pages.server_show.username') . '</b> : <code>' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "</code>\n" .
+                '<b>' . __('pages.server_show.password') . '</b> : <code>' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "</code>\n" .
+                '<b>' . __('pages.server_show.status') . '</b> : <code>' . $this->selectedServer->status->title() . "</code>\n" .
+                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n<code>" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "</code>\n" .
+                '<b>' . __('pages.server_show.payment_price') . '</b> : <code>' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . ' تومان ' . "</code>\n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
                 $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
                     (empty($connectedBotUsername) ? '⛔️' : "\n@" . implode("\n@", $connectedBotUsername));

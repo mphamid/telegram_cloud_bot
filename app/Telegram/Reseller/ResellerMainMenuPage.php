@@ -9,6 +9,7 @@ use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
+use App\Telegram\Admin\UserManagement\UserManagementPage;
 
 class ResellerMainMenuPage extends TelegramPage
 {
@@ -26,20 +27,22 @@ class ResellerMainMenuPage extends TelegramPage
         $userCount = $this->receiverBot->users()->count();
         $accountCount = $this->receiverBot->account()->count();
         $message = __('pages.reseller_main.welcome') . "\n" . __('pages.reseller_main.summery_report') . "\n";
-        $message .= '<b>' . __('pages.reseller_main.connected_users') . '</b> : ' . $userCount . "\n";
-        $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : ' . number_format($this->receiverBot->credit) . ' ' . $creditCurrency . "\n";
-        $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : ' . $serverCount . "\n";
-        $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : ' . $accountCount . "\n";
-        $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : ' . $this->receiverBot->server_selection->title() . "\n";
+        $message .= '<b>' . __('pages.reseller_main.connected_users') . '</b> : <code>' . $userCount . "</code>\n";
+        $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : <code>' . number_format($this->receiverBot->credit) . ' ' . $creditCurrency . "</code>\n";
+        $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : <code>' . $serverCount . "</code>\n";
+        $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : <code>' . $accountCount . "</code>\n";
+        $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : <code>' . $this->receiverBot->server_selection->title() . "</code>\n";
         $sumOfUserBalance = $this->receiverBot->userWallets()->sum('balance');
-        $message .= '<b>' . __('pages.bot_show.sum_of_user_balance') . '</b> : ' . number_format($sumOfUserBalance) . ' ' . $creditCurrency . "\n";
+        $message .= '<b>' . __('pages.bot_show.sum_of_user_balance') . '</b> : <code>' . number_format($sumOfUserBalance) . ' ' . $creditCurrency . "</code>\n";
         $sumOfUserBlockBalance = $this->receiverBot->userWallets()->sum('blocked_balance');
-        $message .= '<b>' . __('pages.bot_show.sum_of_user_block_balance') . '</b> : ' . number_format($sumOfUserBlockBalance) . ' ' . $creditCurrency . "\n";
+        $message .= '<b>' . __('pages.bot_show.sum_of_user_block_balance') . '</b> : <code>' . number_format($sumOfUserBlockBalance) . ' ' . $creditCurrency . "</code>\n";
         return $message;
     }
 
     protected function keyboard()
     {
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
+            ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()];
         $botShowPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->receiverBot->username);
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.admin_main_page.server_list'))
             ->setPage((new PageDto())->setPage(ServerListPage::class))->render()];
