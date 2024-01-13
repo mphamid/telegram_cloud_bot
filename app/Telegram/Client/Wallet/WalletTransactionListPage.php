@@ -42,7 +42,7 @@ class WalletTransactionListPage extends TelegramPage
         $buttonArray = [];
         /** @var WalletTransaction $transaction */
         foreach ($transactions as $index => $transaction) {
-            $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('m-d H:i');
+            $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('dM(H)');
             $title = $transaction->type->title() . ' - ' . $jalaliDate . ' - ' . number_format($transaction->balance);
             $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
@@ -65,10 +65,11 @@ class WalletTransactionListPage extends TelegramPage
 
     private function navigationButton(): array
     {
+        $manageWalletPage = (new PageDto())->setPage(UserWalletPage::class);
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
-
         return [
-            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+            (new ChangePageButton())->setTitle(__('client_pages.manage_wallet'))->setPage($manageWalletPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()
         ];
     }
 }
