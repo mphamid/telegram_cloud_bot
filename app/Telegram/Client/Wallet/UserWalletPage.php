@@ -27,7 +27,7 @@ class UserWalletPage extends TelegramPage
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
         parent::process($user, $receiverBot, $pageDto, $messageId);
-        if (!is_null($pageDto->getId())) {
+        if (!empty($pageDto->getId())) {
             $this->user = User::query()->where('id', $pageDto->getId())->first();
         }
     }
