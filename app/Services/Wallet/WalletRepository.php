@@ -54,13 +54,13 @@ interface WalletRepository
     /**
      * @param Bot $bot
      * @param User $user
-     * @param string $serverId
+     * @param string|null $serverId
      * @param SpentCreditTypeEnum $typeEnum
      * @param string $amount
      * @param string $profit
      * @return bool
      */
-    public function decreaseBotCredit(Bot $bot, User $user, string $serverId, SpentCreditTypeEnum $typeEnum, string $amount, string $profit): bool;
+    public function decreaseBotCredit(Bot $bot, User $user, ?string $serverId, SpentCreditTypeEnum $typeEnum, string $amount, string $profit): bool;
 
     /**
      * @param Bot $bot

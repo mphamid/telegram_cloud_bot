@@ -12,7 +12,7 @@ return new class () extends Migration {
     {
         Schema::create('spent_bot_credits', function (Blueprint $table) {
             $table->id();
-            $table->foreignUlid('server_id');
+            $table->foreignUlid('server_id')->nullable()->default(null);
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
             $table->float('credit', 20, 2);

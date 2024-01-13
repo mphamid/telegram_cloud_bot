@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum SpentCreditTypeEnum: string
 {
-    case ChargeAccount = 'charge';
-    case CreateAccount = 'create';
+    case ChargeWallet = 'charge_wallet';
+    case ChargeAccount = 'charge_account';
+    case CreateAccount = 'create_account';
 }

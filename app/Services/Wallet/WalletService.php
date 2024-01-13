@@ -67,7 +67,7 @@ class WalletService implements WalletRepository
     /**
      * @inheritDoc
      */
-    public function decreaseBotCredit(Bot $bot, User $user, string $serverId, SpentCreditTypeEnum $typeEnum, string $amount, string $profit): bool
+    public function decreaseBotCredit(Bot $bot, User $user, ?string $serverId, SpentCreditTypeEnum $typeEnum, string $amount, string $profit): bool
     {
         SpentBotCredit::query()->create([
             'server_id' => $serverId,
@@ -90,12 +90,10 @@ class WalletService implements WalletRepository
     {
         try {
             DB::beginTransaction();
-            $profit = ($amount * ($bot->charge_fee / 100));
             if (!$this->decreaseUserWallet($bot, $user, $amount, $account, TransactionTypeEnum::chargeAccount)) {
                 insufficientAlert($bot->username, $user->id);
                 throw new WalletException(WalletException::NOT_ENOUGH_USER_CREDIT);
             }
-            $this->decreaseBotCredit($bot, $user, $serverId, SpentCreditTypeEnum::ChargeAccount, $amount, $profit);
             DB::commit();
             return true;
         } catch (Throwable $exception) {
@@ -137,6 +135,8 @@ class WalletService implements WalletRepository
                 'applicator_type' => get_class($morph),
                 'applicator_id' => $morph->id,
             ]);
+            $profit = ($amount * ($bot->charge_fee / 100));
+            $this->decreaseBotCredit($bot, $user, null, SpentCreditTypeEnum::ChargeWallet, $amount, $profit);
             DB::commit();
             return $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
         } catch (Exception $exception) {
