@@ -11,6 +11,7 @@ use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
 use App\Enums\ServerSelectionType;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Order;
@@ -66,7 +67,7 @@ class SelectServerPage extends TelegramPage
      */
     public function selectNextServer(Bot $receiverBot): ?Server
     {
-        $serverQuery = $receiverBot->servers()->where('is_active', true)->orderBy('id');
+        $serverQuery = $receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->orderBy('id');
         if ($serverQuery->count() == 1) {
             return $serverQuery->first();
         }
@@ -83,7 +84,7 @@ class SelectServerPage extends TelegramPage
     {
         $serverId = $requestDto->getValue();
         $server = $requestDto->getReceiverBot()->servers()
-            ->where('is_active', true)
+            ->where('status', ServerStatusEnum::Active->value)
             ->where('id', $serverId)
             ->first();
         if (is_null($server)) {
@@ -121,7 +122,7 @@ class SelectServerPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $serverCount = $this->receiverBot->servers()->where('is_active', true)->count();
+        $serverCount = $this->receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->count();
         if ($serverCount == 0) {
             return __('client_pages.select_server.no_server');
         }

@@ -3,9 +3,13 @@
 namespace App\Telegram\Client\Wallet;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Models\Bot;
+use App\Models\User;
 use App\Telegram\Client\ClientMainMenuPage;
 use App\Telegram\Client\Wallet\PaymentMethod\CartToCartPage;
 
@@ -13,6 +17,17 @@ class SelectPaymentMethodPage extends TelegramPage
 {
     public string $callBackKey = 'SPM';
 
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
+    {
+        TelegramPageManager::getPageClass((new CartToCartPage())->callBackKey)
+            ->process(
+                user: $user,
+                receiverBot: $receiverBot,
+                pageDto: (new ChangePageDto())->setPage(CartToCartPage::class)->setId($pageDto->getId()),
+                messageId: $messageId
+            );
+        return;
+    }
 
     public function allowAccessLevel(): array
     {
