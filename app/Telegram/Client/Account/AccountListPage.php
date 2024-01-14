@@ -10,7 +10,6 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
 use App\Models\Bot;
 use App\Telegram\Client\ClientMainMenuPage;
-use Morilog\Jalali\Jalalian;
 
 class AccountListPage extends TelegramPage
 {
@@ -42,21 +41,21 @@ class AccountListPage extends TelegramPage
         $numberOfButtonInRow = 2;
         $arrayIndex = 0;
         $buttonArray[$arrayIndex++] = [
-            (new TitleButton())->setTitle('عنوان')->render(),
+            (new TitleButton())->setTitle('حجم باقی مانده')->render(),
             (new TitleButton())->setTitle('وضعیت')->render(),
-            (new TitleButton())->setTitle('حجم باقی مانده')->render()
+            (new TitleButton())->setTitle('عنوان')->render(),
         ];
         $page = (new PageDto())->setPage(AccountShowPage::class);
         /** @var Bot $bot */
         foreach ($accounts as $index => $account) {
             $page->setId($account->id);
-
-            $jalaliDate = Jalalian::fromCarbon($account->created_at)->format('m-d H:i');
             $title = $account->title;
-            $buttonArray[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($title)
-                ->setPage($page)
-                ->render();
+            $bt = (new ChangePageButton())->setPage($page);
+            $buttonArray[$arrayIndex][] = array_merge(
+                $bt->setTitle($title)->render(),
+                $bt->setTitle($account->is_active ? "✅" : "❌")->render(),
+                $bt->setTitle(formatBytes($account->server->payment_cycle - $account->unpaid_bandwidth))->render(),
+            );
             if (fmod($index + 1, $numberOfButtonInRow) == 0) {
                 $arrayIndex++;
             }
