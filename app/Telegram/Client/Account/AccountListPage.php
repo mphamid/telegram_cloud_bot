@@ -4,6 +4,7 @@ namespace App\Telegram\Client\Account;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
@@ -40,7 +41,11 @@ class AccountListPage extends TelegramPage
             ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
         $numberOfButtonInRow = 2;
         $arrayIndex = 0;
-        $buttonArray = [];
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle('عنوان')->render(),
+            (new TitleButton())->setTitle('وضعیت')->render(),
+            (new TitleButton())->setTitle('حجم باقی مانده')->render()
+        ];
         $page = (new PageDto())->setPage(AccountShowPage::class);
         /** @var Bot $bot */
         foreach ($accounts as $index => $account) {

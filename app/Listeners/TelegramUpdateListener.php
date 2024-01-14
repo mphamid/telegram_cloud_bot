@@ -64,11 +64,16 @@ class TelegramUpdateListener
         /** @var CallbackQuery $callbackQuery */
         $callbackQuery = $telegramUpdateEvent->update->callbackQuery;
         if (!is_null($callbackQuery)) {
-            $messageId = $telegramUpdateEvent->update->getMessage()->get('message_id');
-            TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $callbackQuery, $messageId);
+            $text = '';
+            if (is_int(strpos($callbackQuery->data, '|'))) {
+                $messageId = $telegramUpdateEvent->update->getMessage()->get('message_id');
+                TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $callbackQuery, $messageId);
+            } else {
+                $text = $callbackQuery->data;
+            }
             try {
                 Telegram::bot($telegramUpdateEvent->botUsername)
-                    ->answerCallbackQuery(['callback_query_id' => $callbackQuery->get('id'), 'text' => '', 'show_alert' => false]);
+                    ->answerCallbackQuery(['callback_query_id' => $callbackQuery->get('id'), 'text' => $text, 'show_alert' => false]);
             } catch (Exception $exception) {
             }
 
