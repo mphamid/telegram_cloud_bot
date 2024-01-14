@@ -69,7 +69,6 @@ class PaymentShowPage extends TelegramPage
                 DB::rollBack();
                 throw $exception;
             }
-            alert($botUsername, $paymentUser->account_id, __('pages.payment_management.accept_message', ['amount' => number_format($value)]), 0);
         }
         //Reject Payment
         if ($variableName == 'rp') {

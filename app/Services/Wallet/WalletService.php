@@ -2,6 +2,7 @@
 
 namespace App\Services\Wallet;
 
+use App\Base\TelegramPageManager;
 use App\Enums\SpentCreditTypeEnum;
 use App\Enums\TransactionTypeEnum;
 use App\Models\Account;
@@ -58,10 +59,11 @@ class WalletService implements WalletRepository
             ]);
             $result = $wallet->update(['balance' => DB::raw('`balance`-' . $amount)]);
             DB::commit();
+            return $result;
         } catch (Exception $exception) {
             DB::rollBack();
         }
-        return $result;
+        return false;
     }
 
     /**
@@ -137,8 +139,13 @@ class WalletService implements WalletRepository
             ]);
             $profit = ($amount * ($bot->charge_fee / 100));
             $this->decreaseBotCredit($bot, $user, null, SpentCreditTypeEnum::ChargeWallet, $amount, $profit);
+            $result = $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
             DB::commit();
-            return $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
+            alert($bot->username, $user->account_id, __('pages.payment_management.accept_message', ['amount' => number_format($amount)]), 0);
+            $receiverBot = $user->bot()->where('id', $bot->id)->first();
+            TelegramPageManager::processCallBackQuery($user, $bot, $receiverBot->pivot->last_payment_state, null);
+
+            return $result;
         } catch (Exception $exception) {
             Log::critical('increase user wallet :', [$exception]);
             DB::rollBack();
