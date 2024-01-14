@@ -43,6 +43,7 @@ return [
         Cart2CartEnum::RevievedPhotoMessage->value . '_default' => 'تصویر ارسالی شما دریافت شد و برای پشتیبان ارسال شد به محض تایید حساب کاربری شما شارژ خواهد شد',
         'create_account_price' => 'مبلغ خرید اکانت جدید',
         'charge_account_price' => 'مبلغ شارژ اکانت',
+        'every_bandwidth_price' => 'هر :bandwidth قیمت : :price',
     ],
     'bot_show' => [
         'number_of_user' => 'تعداد کاربران متصل به بات',

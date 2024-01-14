@@ -31,7 +31,7 @@ class User extends Model
 
     public function bot()
     {
-        return $this->belongsToMany(Bot::class)->withPivot('last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
+        return $this->belongsToMany(Bot::class)->withPivot('last_payment_state', 'last_state', 'is_active', 'prompt_message_id', 'menu_message_id');
     }
 
     public function wallets()

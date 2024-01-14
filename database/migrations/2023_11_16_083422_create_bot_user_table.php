@@ -15,6 +15,7 @@ return new class () extends Migration {
             $table->foreignUlid('user_id');
             $table->unique(['bot_id', 'user_id'], 'user_belongs_to_bot');
             $table->string('callback_query_id')->nullable()->default(null);
+            $table->string('last_payment_state')->nullable()->default(null);
             $table->string('last_state')->nullable()->default(null);
             $table->integer('last_state_time')->nullable()->default(null);
             $table->string('prompt_message_id')->nullable()->default(null);

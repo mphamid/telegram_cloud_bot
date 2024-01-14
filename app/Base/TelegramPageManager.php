@@ -6,6 +6,7 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\User;
+use App\Telegram\Client\Wallet\SelectPaymentMethodPage;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -71,7 +72,9 @@ class TelegramPageManager
         if ($pivot->last_state == $data && $pivot->last_state_time + $timeOut > time()) {
             return;
         }
+        $lastPaymentState = ($pageClass instanceof SelectPaymentMethodPage) ? $pivot->last_state : null;
         $user->bot()->updateExistingPivot($receiverBot->id, [
+            'last_payment_state' => $lastPaymentState,
             'last_state' => $data,
             'last_state_time' => time(),
             'menu_message_id' => $messageId,

@@ -17,7 +17,7 @@ use App\Models\Order;
 use App\Services\Account\AccountRepository;
 use App\Telegram\Client\Account\AccountShowPage;
 use App\Telegram\Client\ClientMainMenuPage;
-use App\Telegram\Client\Wallet\UserWalletPage;
+use App\Telegram\Client\Wallet\SelectPaymentMethodPage;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class ConfirmBuyAccountPage extends TelegramPage
@@ -143,7 +143,7 @@ class ConfirmBuyAccountPage extends TelegramPage
         if ($this->insufficientBalance) {
             $completedButton = [(new ChangePageButton())
                 ->setTitle(__('client_pages.confirm_buy_account.increase_balance'))
-                ->setPage((new PageDto())->setPage(UserWalletPage::class))->render()];
+                ->setPage((new PageDto())->setPage(SelectPaymentMethodPage::class))->render()];
         } else {
             $completedButton = $actionButton
                 ->setTitle(__('client_pages.confirm_buy_account.confirm_order'))

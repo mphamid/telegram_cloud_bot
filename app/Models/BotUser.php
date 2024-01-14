@@ -14,6 +14,7 @@ class BotUser extends Model
         'bot_id',
         'user_id',
         'callback_query_id',
+        'last_payment_state',
         'last_state',
         'last_state_time',
         'prompt_message_id',
