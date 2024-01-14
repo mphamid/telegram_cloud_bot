@@ -57,7 +57,7 @@ class TelegramPageManager
 
             return;
         }
-        if (!in_array($user->accessLevel, $pageClass->allowAccessLevel())) {
+        if (!is_null($user->accessLevel) && !in_array($user->accessLevel, $pageClass->allowAccessLevel())) {
             Log::critical('Access Denied : ' . $user->accessLevel->value . ' : ' . class_basename($pageClass));
             alert(
                 botUsername: $receiverBot->username,

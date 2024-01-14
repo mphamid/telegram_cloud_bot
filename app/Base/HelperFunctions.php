@@ -76,3 +76,13 @@ function insufficientAlert(string $botUsername, int $accountId): void
         'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
     ]);
 }
+
+function persianToEnglishNumber($string): array|string
+{
+    $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    $arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+    $num = range(0, 9);
+    $convertedPersianNums = str_replace($persian, $num, $string);
+    return str_replace($arabic, $num, $convertedPersianNums);
+}

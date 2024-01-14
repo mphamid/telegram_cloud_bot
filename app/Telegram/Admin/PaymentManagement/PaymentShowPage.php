@@ -45,6 +45,7 @@ class PaymentShowPage extends TelegramPage
         $paymentUser = $payment->user;
         //Accept Payment
         if ($variableName == 'ap') {
+            $value = persianToEnglishNumber($value);
             if (!is_numeric($value)) {
                 alert($botUsername, $user->account_id, 'Please enter valid number', 7);
                 return false;
