@@ -5,6 +5,7 @@ namespace App\Telegram\Admin\ServerManagement;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
@@ -92,18 +93,23 @@ class ServerListPage extends TelegramPage
                 return $query->where('username', $botUsername);
             });
         }
-        $numberOfBotInRow = 2;
         $arrayIndex = 0;
-        $botButton = [];
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.server_show.domain'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.panel'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.status'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.name'))->render(),
+        ];
         /** @var Server $server */
         foreach ($allServer->get() as $index => $server) {
-            $botButton[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($server->name . ' ' . ($server->status == ServerStatusEnum::Active ? '✅' : '❌'))
-                ->setPage((new PageDto())->setPage(ServerShowPage::class)->setId($server->id))
-                ->render();
-            if (fmod($index + 1, $numberOfBotInRow) == 0) {
-                $arrayIndex++;
-            }
+            $page = (new PageDto())->setPage(ServerShowPage::class)->setId($server->id);
+            $bt = (new ChangePageButton())->setPage($page);
+            $buttonArray[$arrayIndex++] = [
+                $bt->setTitle($server->domain)->render(),
+                $bt->setTitle($server->panel)->render(),
+                $bt->setTitle($server->status->title())->render(),
+                $bt->setTitle($server->name)->render(),
+            ];
         }
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
             $mainMenu = (new PageDto())->setPage(AdminMainMenuPage::class);
@@ -111,9 +117,9 @@ class ServerListPage extends TelegramPage
             $mainMenu = (new PageDto())->setPage(ResellerMainMenuPage::class);
         }
 
-        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(ServerListPage::class))->setTitle(__('pages.server_list.add_new_server'))->setVariableName('add_new_server')->render();
-        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()];
+        $buttonArray[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(ServerListPage::class))->setTitle(__('pages.server_list.add_new_server'))->setVariableName('add_new_server')->render();
+        $buttonArray[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainMenu)->render()];
 
-        return $this->inlineKeyboard(array_values($botButton));
+        return $this->inlineKeyboard(array_values($buttonArray));
     }
 }

@@ -46,7 +46,9 @@ class SearchUserPage extends TelegramPage
 
         return $userCount == 0
             ? __('pages.user_management.search_notfound')
-            : __('pages.user_management.search_success', ['num' => $userCount]);
+            : __('pages.user_management.search_success_query', ['query' => $this->pageDto->getId()]) . "\n" .
+            __('pages.user_management.search_success', ['num' => $userCount]) . "\n" .
+            __('pages.user_management.search_retry');
     }
 
     protected function keyboard()

@@ -4,6 +4,7 @@ namespace App\Telegram\Client\Wallet;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\WalletTransaction;
@@ -21,9 +22,7 @@ class WalletTransactionListPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $message = 'لیست تراکنش های انجام شده';
-
-        return $message;
+        return __('pages.transaction.main');
     }
 
     /**
@@ -37,20 +36,21 @@ class WalletTransactionListPage extends TelegramPage
             ->where('user_wallet_id', $userWalletId)
             ->orderBy('id', 'DESC')
             ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
-        $numberOfButtonInRow = 2;
         $arrayIndex = 0;
-        $buttonArray = [];
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.transaction.amount'))->render(),
+            (new TitleButton())->setTitle(__('pages.transaction.date'))->render(),
+            (new TitleButton())->setTitle(__('pages.transaction.type'))->render(),
+        ];
         /** @var WalletTransaction $transaction */
         foreach ($transactions as $index => $transaction) {
-            $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('dM(H)');
-            $title = $transaction->type->title() . ' - ' . $jalaliDate . ' - ' . number_format($transaction->balance);
-            $buttonArray[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($title)
-                ->setPage($this->pageDto)
-                ->render();
-            if (fmod($index + 1, $numberOfButtonInRow) == 0) {
-                $arrayIndex++;
-            }
+            $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('dMY (H:m)');
+            $bt = (new ChangePageButton())->setPage($this->pageDto);
+            $buttonArray[$arrayIndex++] = [
+                $bt->setTitle(number_format($transaction->balance))->render(),
+                $bt->setTitle($jalaliDate)->render(),
+                $bt->setTitle($transaction->type->title())->render(),
+            ];
         }
         $arrayIndex++;
         $page = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
@@ -68,8 +68,8 @@ class WalletTransactionListPage extends TelegramPage
         $manageWalletPage = (new PageDto())->setPage(UserWalletPage::class);
         $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
         return [
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
             (new ChangePageButton())->setTitle(__('client_pages.manage_wallet'))->setPage($manageWalletPage)->render(),
-            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()
         ];
     }
 }

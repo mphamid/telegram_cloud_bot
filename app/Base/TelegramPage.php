@@ -114,6 +114,9 @@ abstract class TelegramPage
     public function getPaginateKey(Paginator|LengthAwarePaginator $allActiveServer, PageDto $page): array
     {
         $buttonArray = [];
+        if ($allActiveServer->onFirstPage() && !$allActiveServer->hasMorePages()) {
+            return $buttonArray;
+        }
         if ($allActiveServer->count() == 0) {
             $buttonArray [] = (new ChangePageButton())->setTitle(__('pages.empty_result'))->setPage($page)->render();
             return $buttonArray;
@@ -122,16 +125,16 @@ abstract class TelegramPage
             $page->setPageNumber($allActiveServer->currentPage() - 1);
             $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.previous_page'))->setPage($page)->render();
         } else {
-            $buttonArray[] = (new TitleButton())->setTitle(__('pages.previous_page'))->setMessage(__('pages.on_first_page'))->render();
+            $buttonArray[] = (new TitleButton())->setTitle('---')->setMessage(__('pages.on_first_page'))->render();
         }
         if ($allActiveServer instanceof LengthAwarePaginator) {
-            $buttonArray[] = (new TitleButton())->setTitle($allActiveServer->currentPage() . '/' . $allActiveServer->total())->render();
+            $buttonArray[] = (new TitleButton())->setTitle($allActiveServer->total() . ' Record  Page' . $allActiveServer->currentPage() . '/' . $allActiveServer->lastPage())->render();
         }
         if ($allActiveServer->hasMorePages()) {
             $page->setPageNumber($allActiveServer->currentPage() + 1);
             $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.next_page'))->setPage($page)->render();
         } elseif (!$allActiveServer->onFirstPage()) {
-            $buttonArray[] = (new TitleButton())->setTitle(__('pages.next_page'))->setMessage(__('pages.on_last_page'))->render();
+            $buttonArray[] = (new TitleButton())->setTitle('---')->setMessage(__('pages.on_last_page'))->render();
         }
 
         return $buttonArray;

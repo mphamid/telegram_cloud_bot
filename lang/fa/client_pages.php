@@ -41,6 +41,7 @@ return [
         'can_not_cancel' => '❗️ امکان انصراف این خرید وجود ندارد❗️',
     ],
     'account_show' => [
+        'main' => 'لیست اکانت ها در زیر آورده شده',
         'buy_date' => 'تاریخ خرید',
         'used_bandwidth' => 'حجم مصرفی',
         'connected_server' => 'سرور متصل',

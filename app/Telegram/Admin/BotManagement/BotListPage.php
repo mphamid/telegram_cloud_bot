@@ -5,6 +5,7 @@ namespace App\Telegram\Admin\BotManagement;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
@@ -61,29 +62,36 @@ class BotListPage extends TelegramPage
     protected function keyboard()
     {
         $allBots = Bot::query()->get();
-        $numberOfBotInRow = 2;
         $arrayIndex = 0;
-        $botButton = [];
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.bot_show.credit'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_show.username'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_show.status'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_show.name'))->render(),
+        ];
         $page = (new PageDto())->setPage(BotShowPage::class);
         /** @var Bot $bot */
         foreach ($allBots as $index => $bot) {
             $page->setId($bot->username);
             $title = (empty($bot->name) ? $bot->username : $bot->name)
-                . ($bot->username == config('telegram.admin.bot_username') ? ' ⭐️' : '')
-                . ($bot->is_active ? __('telegram.active') : __('telegram.inactive'));
-            $botButton[$arrayIndex][] = (new ChangePageButton())
+                . ($bot->username == config('telegram.admin.bot_username') ? ' ⭐️' : '');
+            $buttonArray[$arrayIndex][] = (new ChangePageButton())
                 ->setTitle($title)
                 ->setPage($page)
                 ->render();
-            if (fmod($index, $numberOfBotInRow) == 0) {
-                $arrayIndex++;
-            }
+            $bt = (new ChangePageButton())->setPage($page);
+            $buttonArray[$arrayIndex++] = [
+                $bt->setTitle(number_format($bot->credit))->render(),
+                $bt->setTitle($bot->username)->render(),
+                $bt->setTitle($bot->is_active ? "✅" : "❌")->render(),
+                $bt->setTitle($title)->render(),
+            ];
         }
         $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
 
-        $botButton[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(BotListPage::class))->setTitle(__('pages.bot_list.add_new_bot'))->setVariableName('add_new_bot')->render();
-        $botButton[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()];
+        $buttonArray[++$arrayIndex] = (new PromptButton())->setPage((new PageDto())->setPage(BotListPage::class))->setTitle(__('pages.bot_list.add_new_bot'))->setVariableName('add_new_bot')->render();
+        $buttonArray[++$arrayIndex] = [(new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render()];
 
-        return $this->inlineKeyboard(array_values($botButton));
+        return $this->inlineKeyboard(array_values($buttonArray));
     }
 }

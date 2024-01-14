@@ -22,9 +22,7 @@ class AccountListPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $message = 'لیست اکانت ها در زیر آورده شده';
-
-        return $message;
+        return __('client_pages.account_show.main');
     }
 
     /**
@@ -37,7 +35,7 @@ class AccountListPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->where('user_id', $this->user->id)
             ->orderBy('id', 'DESC')
-            ->paginate(3, ['*'], 'page', $this->pageDto->getPageNumber());
+            ->paginate(5, ['*'], 'page', $this->pageDto->getPageNumber());
         $numberOfButtonInRow = 2;
         $arrayIndex = 0;
         $buttonArray[$arrayIndex++] = [
@@ -49,7 +47,8 @@ class AccountListPage extends TelegramPage
         /** @var Bot $bot */
         foreach ($accounts as $index => $account) {
             $page->setId($account->id);
-            $title = $account->title;
+            $rowNumber = ($index + 1) + ($accounts->perPage() * ($accounts->currentPage() - 1));
+            $title = $rowNumber . ' . ' . $account->title;
             $bt = (new ChangePageButton())->setPage($page);
             $buttonArray[$arrayIndex++] = [
                 $bt->setTitle(formatBytes($account->server->payment_cycle - $account->unpaid_bandwidth))->render(),
