@@ -37,7 +37,7 @@ class AccountListPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->where('user_id', $this->user->id)
             ->orderBy('id', 'DESC')
-            ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
+            ->paginate(3, ['*'], 'page', $this->pageDto->getPageNumber());
         $numberOfButtonInRow = 2;
         $arrayIndex = 0;
         $buttonArray[$arrayIndex++] = [
@@ -51,14 +51,11 @@ class AccountListPage extends TelegramPage
             $page->setId($account->id);
             $title = $account->title;
             $bt = (new ChangePageButton())->setPage($page);
-            $buttonArray[$arrayIndex][] = array_merge(
-                $bt->setTitle($title)->render(),
-                $bt->setTitle($account->is_active ? "✅" : "❌")->render(),
+            $buttonArray[$arrayIndex++] = [
                 $bt->setTitle(formatBytes($account->server->payment_cycle - $account->unpaid_bandwidth))->render(),
-            );
-            if (fmod($index + 1, $numberOfButtonInRow) == 0) {
-                $arrayIndex++;
-            }
+                $bt->setTitle($account->is_active ? "✅" : "❌")->render(),
+                $bt->setTitle($title)->render(),
+            ];
         }
         $arrayIndex++;
         $page = (new PageDto())->setPage(self::class);

@@ -3,12 +3,14 @@
 namespace App\Base;
 
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
@@ -103,12 +105,13 @@ abstract class TelegramPage
     {
         return true;
     }
+
     public function receivePhoto(SendPhotoRequestDto $requestDto): bool
     {
         return true;
     }
 
-    public function getPaginateKey(Paginator $allActiveServer, PageDto $page): array
+    public function getPaginateKey(Paginator|LengthAwarePaginator $allActiveServer, PageDto $page): array
     {
         $buttonArray = [];
         if ($allActiveServer->count() == 0) {
@@ -118,10 +121,17 @@ abstract class TelegramPage
         if (!$allActiveServer->onFirstPage()) {
             $page->setPageNumber($allActiveServer->currentPage() - 1);
             $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.previous_page'))->setPage($page)->render();
+        } else {
+            $buttonArray[] = (new TitleButton())->setTitle(__('pages.previous_page'))->setMessage(__('pages.on_first_page'))->render();
+        }
+        if ($allActiveServer instanceof LengthAwarePaginator) {
+            $buttonArray[] = (new TitleButton())->setTitle($allActiveServer->currentPage() . '/' . $allActiveServer->total())->render();
         }
         if ($allActiveServer->hasMorePages()) {
             $page->setPageNumber($allActiveServer->currentPage() + 1);
             $buttonArray[] = (new ChangePageButton())->setTitle(__('pages.next_page'))->setPage($page)->render();
+        } elseif (!$allActiveServer->onFirstPage()) {
+            $buttonArray[] = (new TitleButton())->setTitle(__('pages.next_page'))->setMessage(__('pages.on_last_page'))->render();
         }
 
         return $buttonArray;

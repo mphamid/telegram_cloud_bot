@@ -9,6 +9,8 @@ return [
     'change' => '🖍تغییر ',
     'next_page' => '< صفحه بعدی',
     'previous_page' => 'صفحه قبلی >',
+    'on_first_page' => 'در صفحه اول هستید',
+    'on_last_page' => 'در صفحه آخر هستید',
     'empty_result' => '❗️ هیچ رکورد برای نمایش وجود ندارد ❗️',
     'record_not_found' => '❗️ رکورد مورد نظر یافت نشد❗️',
     'disable_future' => 'این قابلیت غیر فعال است',
