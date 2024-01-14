@@ -143,7 +143,9 @@ class WalletService implements WalletRepository
             DB::commit();
             alert($bot->username, $user->account_id, __('pages.payment_management.accept_message', ['amount' => number_format($amount)]), 0);
             $receiverBot = $user->bot()->where('id', $bot->id)->first();
-            TelegramPageManager::processCallBackQuery($user, $bot, $receiverBot->pivot->last_payment_state, null);
+            if (!empty($receiverBot->pivot->last_payment_state)) {
+                TelegramPageManager::processCallBackQuery($user, $bot, $receiverBot->pivot->last_payment_state, null);
+            }
 
             return $result;
         } catch (Exception $exception) {

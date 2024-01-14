@@ -72,13 +72,15 @@ class TelegramPageManager
         if ($pivot->last_state == $data && $pivot->last_state_time + $timeOut > time()) {
             return;
         }
-        $lastPaymentState = ($pageClass instanceof SelectPaymentMethodPage) ? $pivot->last_state : null;
-        $user->bot()->updateExistingPivot($receiverBot->id, [
-            'last_payment_state' => $lastPaymentState,
+        $pivotUpdateArray = [
             'last_state' => $data,
             'last_state_time' => time(),
             'menu_message_id' => $messageId,
-        ]);
+        ];
+        if ($pageClass instanceof SelectPaymentMethodPage) {
+            $pivotUpdateArray['last_payment_state'] = $pivot->last_state;
+        }
+        $user->bot()->updateExistingPivot($receiverBot->id, $pivotUpdateArray);
         switch ($callbackTypeEnum->value) {
             case CallbackTypeEnum::PromptQuestion->value:
                 $params = [
