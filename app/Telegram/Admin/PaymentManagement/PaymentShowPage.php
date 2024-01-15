@@ -3,13 +3,16 @@
 namespace App\Telegram\Admin\PaymentManagement;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\Enums\PaymentStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Wallet\WalletRepository;
+use App\Telegram\Client\Wallet\UserWalletPage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -77,6 +80,13 @@ class PaymentShowPage extends TelegramPage
             $payment->save();
             //sent a message to User with $value
             alert($botUsername, $paymentUser->account_id, __('pages.payment_management.reject_message', ['message' => $value]), 0);
+            $paymentUser->accessLevel = AccessLevelEnum::Client;
+            TelegramPageManager::processCallBackQuery(
+                user: $paymentUser,
+                receiverBot: $paymentUser->bot()->where('username', $botUsername)->first(),
+                callbackQuery: CallbackTypeEnum::ChangePage->value . '|' . (new UserWalletPage())->callBackKey . '|',
+                replyToSender: false
+            );
         }
         //remove all support messages
         $sentMessages = $payment->paymentSentMessages()

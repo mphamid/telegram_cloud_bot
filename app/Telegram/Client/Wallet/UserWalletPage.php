@@ -60,6 +60,7 @@ class UserWalletPage extends TelegramPage
 
     protected function keyboard()
     {
+        $botButton = [];
         $changePageButton = (new ChangePageButton());
         if ($this->senderUser->accessLevel == AccessLevelEnum::Client) {
             $page = (new PageDto())->setPage(SelectPaymentMethodPage::class);

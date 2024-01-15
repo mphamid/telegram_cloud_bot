@@ -8,6 +8,7 @@ enum ServerStatusEnum: string
     case Deactivate = 'deactivate';
     case Disable = 'disable';
     case WrongData = 'wrong_data';
+    case TimeOut = 'timeout';
 
     public function title()
     {
