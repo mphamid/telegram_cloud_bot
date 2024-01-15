@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Telegram\Admin\BotManagement\BotCreditListPage;
 use App\Telegram\Admin\BotManagement\BotShowPage;
 use App\Telegram\Admin\ServerManagement\ServerListPage;
 use App\Telegram\Admin\UserManagement\UserManagementPage;
@@ -43,9 +44,15 @@ class ResellerMainMenuPage extends TelegramPage
     {
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
             ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()];
-        $botShowPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->receiverBot->username);
+
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.admin_main_page.server_list'))
             ->setPage((new PageDto())->setPage(ServerListPage::class))->render()];
+
+        $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->receiverBot->username);
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.bot_show.manage_credit'))
+            ->setPage($botCreditPage)->render()];
+
+        $botShowPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->receiverBot->username);
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.reseller_main.bot_setting'))
             ->setPage($botShowPage)->render()];
 

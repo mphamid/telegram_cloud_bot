@@ -39,11 +39,11 @@ class AdminMainMenuPage extends TelegramPage
         $totalCredit = Bot::query()->sum('credit');
         $totalProfit = SpentBotCredit::where('withdraw_by_admin', false)->sum('profit');
         $message = __('pages.admin_main_page.welcome') . "\n";
-        $message .= '<b>' . __('pages.admin_main_page.bot_count') . '</b> : ' . $botCount . "\n";
-        $message .= '<b>' . __('pages.admin_main_page.server_count') . '</b> : ' . $serverCount . "\n";
-        $message .= '<b>' . __('pages.admin_main_page.user_count') . '</b> : ' . $userCount . "\n";
-        $message .= '<b>' . __('pages.admin_main_page.total_credit') . '</b> : ' . number_format($totalCredit) . ' ' . $creditCurrency . "\n";
-        $message .= '<b>' . __('pages.admin_main_page.suspend_profit') . '</b> : ' . number_format($totalProfit) . ' ' . $creditCurrency . "\n";
+        $message .= '<b>' . __('pages.admin_main_page.bot_count') . '</b> : <code>' . $botCount . "</code>\n";
+        $message .= '<b>' . __('pages.admin_main_page.server_count') . '</b> : <code>' . $serverCount . "</code>\n";
+        $message .= '<b>' . __('pages.admin_main_page.user_count') . '</b> : <code>' . $userCount . "</code>\n";
+        $message .= '<b>' . __('pages.admin_main_page.total_credit') . '</b> : <code>' . number_format($totalCredit) . ' ' . $creditCurrency . "</code>\n";
+        $message .= '<b>' . __('pages.admin_main_page.suspend_profit') . '</b> : <code>' . number_format($totalProfit) . ' ' . $creditCurrency . "</code>";
 
         return $message;
     }

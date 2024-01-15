@@ -75,10 +75,6 @@ class BotListPage extends TelegramPage
             $page->setId($bot->username);
             $title = (empty($bot->name) ? $bot->username : $bot->name)
                 . ($bot->username == config('telegram.admin.bot_username') ? ' ⭐️' : '');
-            $buttonArray[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($title)
-                ->setPage($page)
-                ->render();
             $bt = (new ChangePageButton())->setPage($page);
             $buttonArray[$arrayIndex++] = [
                 $bt->setTitle(number_format($bot->credit))->render(),

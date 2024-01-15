@@ -5,12 +5,14 @@ namespace App\Telegram\Admin\BotManagement;
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\BotCreditLog;
 use App\Models\User;
 use App\Telegram\Admin\AdminMainMenuPage;
+use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -32,7 +34,7 @@ class BotCreditListPage extends TelegramPage
 
     public function allowAccessLevel(): array
     {
-        return [AccessLevelEnum::Admin];
+        return [AccessLevelEnum::Admin, AccessLevelEnum::Reseller];
     }
 
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
@@ -130,24 +132,30 @@ class BotCreditListPage extends TelegramPage
         $botCredits = BotCreditLog::query()
             ->where('bot_id', $bot->id)
             ->orderBy('id', 'DESC')
-            ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
-        $numberOfButtonInRow = 2;
+            ->paginate(5, ['*'], 'page', $this->pageDto->getPageNumber());
         $arrayIndex = 0;
-        $buttonArray = [];
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.bot_credit.date'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_credit.amount'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_credit.type'))->render(),
+        ];
         $page = (new PageDto())->setPage(BotShowCreditPage::class)->setId($this->id);
         /** @var Bot $bot */
         foreach ($botCredits as $index => $credit) {
-            $page->setId($credit->id);
-
-            $jalaliDate = Jalalian::fromCarbon($credit->created_at)->format('m-d H:i');
-            $title = $jalaliDate . ' | ' . number_format($credit->credit);
-            $buttonArray[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($title)
-                ->setPage($page)
-                ->render();
-            if (fmod($index + 1, $numberOfButtonInRow) == 0) {
-                $arrayIndex++;
+            if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+                $page->setId($credit->id);
+                $bt = (new ChangePageButton())->setPage($page);
+            } else {
+                $bt = new TitleButton();
             }
+
+            $jalaliDate = Jalalian::fromCarbon($credit->created_at)->format('dMY (H:m)');
+            $type = $credit->credit > 0 ? __('pages.bot_credit.incremental') : __('pages.bot_credit.decremental');
+            $buttonArray[$arrayIndex++] = [
+                $bt->setTitle($jalaliDate)->render(),
+                $bt->setTitle(number_format($credit->credit))->render(),
+                $bt->setTitle($type)->render(),
+            ];
         }
         $arrayIndex++;
         $page = (new PageDto())->setPage(self::class)->setId($this->id);
@@ -158,10 +166,12 @@ class BotCreditListPage extends TelegramPage
         $thisPage = (new PageDto())->setPage(self::class)->setId($this->id);
         $promptButton = (new PromptButton())->setPage($thisPage);
 
-        $buttonArray[++$arrayIndex] = array_merge(
-            $promptButton->setTitle(__('pages.bot_credit.increase'))->setVariableName('i')->render(),
-            $promptButton->setTitle(__('pages.bot_credit.decrease'))->setVariableName('d')->render()
-        );
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $buttonArray[++$arrayIndex] = array_merge(
+                $promptButton->setTitle(__('pages.bot_credit.increase'))->setVariableName('i')->render(),
+                $promptButton->setTitle(__('pages.bot_credit.decrease'))->setVariableName('d')->render()
+            );
+        }
 
         $buttonArray[++$arrayIndex] = $this->navigationButton();
 
@@ -170,12 +180,19 @@ class BotCreditListPage extends TelegramPage
 
     private function navigationButton(): array
     {
-        $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
-        $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
+        if ($this->user->accessLevel == AccessLevelEnum::Admin) {
+            $adminMainPage = (new PageDto())->setPage(AdminMainMenuPage::class);
+            $editBotPage = (new PageDto())->setPage(BotShowPage::class)->setId($this->id);
+
+            return [
+                (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
+                (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),
+            ];
+        }
+        $resellerMainPage = (new PageDto())->setPage(ResellerMainMenuPage::class);
 
         return [
-            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($adminMainPage)->render(),
-            (new ChangePageButton())->setTitle(__('pages.bot_show.back_to_bot_edit'))->setPage($editBotPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($resellerMainPage)->render(),
         ];
     }
 }
