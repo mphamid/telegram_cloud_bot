@@ -16,6 +16,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use mphamid\ServiceRepository\ServiceException;
 use Throwable;
 
 class Sanaei extends PanelAbstract
@@ -131,7 +132,7 @@ class Sanaei extends PanelAbstract
             throw new ServerException(ServerException::CANT_LOGIN_TO_SERVER);
         }
 
-        return $httpClient->withCookies(...$cookieData);
+        return $httpClient->timeout(10)->withCookies(...$cookieData);
     }
 
     private function getCookies()
@@ -272,7 +273,13 @@ class Sanaei extends PanelAbstract
     private function post(string $address, array $formData = [], bool $withCookie = true)
     {
         try {
-            return $this->getClient($withCookie)->post($address, $formData)->throw();
+            $result = $this->getClient($withCookie)->post($address, $formData)->throw();
+            if (is_null($result)) {
+                throw new Exception('null result');
+            }
+            return $result;
+        } catch (ServiceException $exception) {
+            return null;
         } catch (Throwable $exception) {
             $this->changeServerStatus(ServerStatusEnum::TimeOut);
             return null;
@@ -282,7 +289,13 @@ class Sanaei extends PanelAbstract
     private function get(string $address)
     {
         try {
-            return $this->getClient()->get($address)->throw();
+            $result = $this->getClient()->get($address)->throw();
+            if (is_null($result)) {
+                throw new Exception('null result');
+            }
+            return $result;
+        } catch (ServiceException $exception) {
+            return null;
         } catch (Throwable $exception) {
             $this->changeServerStatus(ServerStatusEnum::TimeOut);
             return null;
@@ -293,7 +306,7 @@ class Sanaei extends PanelAbstract
     {
         $server = Server::find($this->serverInfo->getId());
         if (!is_null($server)) {
-            $server->update(['status', $serverStatus]);
+            $server->update(['status' => $serverStatus->value]);
         }
     }
 }

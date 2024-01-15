@@ -102,7 +102,7 @@ class ServerShowPage extends TelegramPage
                     $value = ServerStatusEnum::Active->value;
                 }
                 $user->bot()->updateExistingPivot($receiverBot, ['last_state' => null]);
-                if ($value == ServerStatusEnum::Active->value && !(bool)resolve(AccountService::class)->getInbound($id)) {
+                if ($value == ServerStatusEnum::Active->value && !resolve(AccountService::class)->getInbound($id)) {
                     return false;
                 }
             }
