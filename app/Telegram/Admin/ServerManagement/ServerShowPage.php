@@ -18,7 +18,6 @@ use App\Telegram\Admin\AdminMainMenuPage;
 use App\Telegram\Reseller\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Validator;
-
 use function App\Telegram\Admin\BotManagement\pp;
 
 class ServerShowPage extends TelegramPage
@@ -99,7 +98,7 @@ class ServerShowPage extends TelegramPage
                     }
                     $value = ServerStatusEnum::Active->value;
                 }
-                if ($this->selectedServer->status == ServerStatusEnum::WrongData) {
+                if (in_array($this->selectedServer->status, [ServerStatusEnum::WrongData, ServerStatusEnum::TimeOut])) {
                     $value = ServerStatusEnum::Active->value;
                 }
                 $user->bot()->updateExistingPivot($receiverBot, ['last_state' => null]);
@@ -244,7 +243,7 @@ class ServerShowPage extends TelegramPage
                 ServerStatusEnum::Active => ServerStatusEnum::Deactivate->title(),
                 ServerStatusEnum::Deactivate => ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Disable->title() : ServerStatusEnum::Active->title(),
                 ServerStatusEnum::Disable => ($this->user->accessLevel == AccessLevelEnum::Admin) ? ServerStatusEnum::Active->title() : __('pages.server_show.activation'),
-                ServerStatusEnum::WrongData => ServerStatusEnum::Active->title(),
+                ServerStatusEnum::WrongData, ServerStatusEnum::TimeOut => ServerStatusEnum::Active->title(),
             };
             $buttonTitle .= ' ' . __('telegram.doing');
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();

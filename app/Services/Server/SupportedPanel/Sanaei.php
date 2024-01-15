@@ -13,10 +13,10 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Throwable;
 
 class Sanaei extends PanelAbstract
 {
@@ -65,30 +65,30 @@ class Sanaei extends PanelAbstract
     /**
      * @param string|Account $account
      * @return bool
-     * @throws ServerException
-     * @throws RequestException
      */
     public function resetBandwidth(string|Account $account): bool
     {
         if (is_string($account)) {
             $account = Account::query()->where('id', $account)->first();
         }
-        $clientTraffic = $this->getClient()
-            ->post('/panel/inbound/' . $account->inbound_id . '/resetClientTraffic/' . $account->key)
-            ->throw();
-        if ($clientTraffic->json('success')) {
+        $clientTraffic = $this->post('/panel/inbound/' . $account->inbound_id . '/resetClientTraffic/' . $account->key);
+        if (!is_null($clientTraffic) && $clientTraffic->json('success')) {
             return true;
         }
         return false;
     }
 
+    /**
+     * @param string|Account $account
+     * @return AccountUsageLog|null
+     */
     public function getBandwidth(string|Account $account): ?AccountUsageLog
     {
         if (is_string($account)) {
             $account = Account::query()->where('id', $account)->first();
         }
-        $clientTraffic = $this->getClient()->get('/panel/api/inbounds/getClientTraffics/' . $account->key);
-        if (!$clientTraffic->json('success')) {
+        $clientTraffic = $this->get('/panel/api/inbounds/getClientTraffics/' . $account->key);
+        if (is_null($clientTraffic) || !$clientTraffic->json('success')) {
             return null;
         }
         $trafficObject = $clientTraffic->json('obj');
@@ -164,12 +164,12 @@ class Sanaei extends PanelAbstract
             'username' => $this->serverInfo->getUsername(),
             'password' => $this->serverInfo->getPassword(),
         ];
-        $response = $this->getClient(false)->post('/login', $formData);
+        $response = $this->post('/login', $formData, false);
+        if (is_null($response)) {
+            return false;
+        }
         if (!$response->json('success')) {
-            $server = Server::query()->where('id', $this->serverInfo->getId())->first();
-            if (!is_null($server)) {
-                $server->update(['status' => ServerStatusEnum::WrongData]);
-            }
+            $this->changeServerStatus(ServerStatusEnum::WrongData);
             return false;
         }
         $sessionCookie = $response->cookies()->getCookieByName('session');
@@ -204,8 +204,8 @@ class Sanaei extends PanelAbstract
             'id' => $this->serverInfo->getInboundId(),
             'settings' => json_encode(['clients' => [$clientArray]]),
         ];
-        $response = $this->getClient()->post('/panel/inbound/addClient', $requestArray);
-        if (!$response->successful()) {
+        $response = $this->post('/panel/inbound/addClient', $requestArray);
+        if (is_null($response) || !$response->successful()) {
             return false;
         }
         if (!$response->json('success')) {
@@ -233,17 +233,16 @@ class Sanaei extends PanelAbstract
     }
 
     /**
+     * @param int $inboundId
+     * @param bool $updateData
      * @return false|Model
      *
-     * @throws ServerException
+     * @throws Exception
      */
     public function getInboundData(int $inboundId, bool $updateData = false): ?Model
     {
-        $response = $this->getClient()->get('/panel/api/inbounds/get/' . $inboundId);
-        if (!$response->successful()) {
-            return null;
-        }
-        if (!$response->json('success')) {
+        $response = $this->get('/panel/api/inbounds/get/' . $inboundId);
+        if (is_null($response) || !$response->successful() || !$response->json('success')) {
             return null;
         }
         $inboundObject = $response->json('obj');
@@ -267,5 +266,34 @@ class Sanaei extends PanelAbstract
         }
 
         return $server->inbounds()->firstOrCreate(['inbound_id' => $inboundId], $dataArray);
+    }
+
+
+    private function post(string $address, array $formData = [], bool $withCookie = true)
+    {
+        try {
+            return $this->getClient($withCookie)->post($address, $formData)->throw();
+        } catch (Throwable $exception) {
+            $this->changeServerStatus(ServerStatusEnum::TimeOut);
+            return null;
+        }
+    }
+
+    private function get(string $address)
+    {
+        try {
+            return $this->getClient()->get($address)->throw();
+        } catch (Throwable $exception) {
+            $this->changeServerStatus(ServerStatusEnum::TimeOut);
+            return null;
+        }
+    }
+
+    private function changeServerStatus(ServerStatusEnum $serverStatus): void
+    {
+        $server = Server::find($this->serverInfo->getId());
+        if (!is_null($server)) {
+            $server->update(['status', $serverStatus]);
+        }
     }
 }
