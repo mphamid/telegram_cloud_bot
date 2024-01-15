@@ -96,7 +96,16 @@ class TelegramUpdateListener
             $this->deleteMessage($botUsername, $chatId, $this->receiverBot->pivot->prompt_message_id); // delete prompt message
             [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
             $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
+            if (!is_null($this->user->accessLevel) && !in_array($this->user->accessLevel, $pageClass->allowAccessLevel())) {
+                Log::critical('Access Denied : ' . $this->user->accessLevel->value . ' : ' . class_basename($pageClass));
+                alert(
+                    botUsername: $this->receiverBot->username,
+                    accountId: $this->user->account_id,
+                    message: __('telegram.access_denied')
+                );
 
+                return;
+            }
             // Click Cancel Button
             if ($message->get('text') == __('telegram.cancel_button')) {
                 $message = $this->removeKeyboard($botUsername, $chatId);
