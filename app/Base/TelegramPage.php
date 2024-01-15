@@ -28,7 +28,7 @@ abstract class TelegramPage
     protected PageDto $pageDto;
 
     protected Bot $receiverBot;
-
+    private bool $replyToSender = true;
     protected array $variableMessage = [];
 
     /**
@@ -48,12 +48,19 @@ abstract class TelegramPage
         $this->update = new UpdateObject(request()->json());
     }
 
+    public function replyToSender(bool $replyFlag): static
+    {
+        $this->replyToSender = $replyFlag;
+
+        return $this;
+    }
+
     /**
      * @throws TelegramSDKException
      */
     public function reply(?int $editMessage = null): void
     {
-        $chatId = $this->update->getChat()->id ?? null;
+        $chatId = $this->replyToSender ? ($this->update->getChat()->id ?? null) : $this->user->account_id;
         $params = [
             'chat_id' => $chatId,
             'text' => $this->replyMessage() . "\n‌",

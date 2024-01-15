@@ -143,11 +143,16 @@ class WalletService implements WalletRepository
             $result = $wallet->update(['balance' => DB::raw('`balance`+' . $amount)]);
             DB::commit();
             alert($bot->username, $user->account_id, __('pages.payment_management.accept_message', ['amount' => number_format($amount)]), 0);
-            /*$receiverBot = $user->bot()->where('username', $bot->username)->first();
+            $receiverBot = $user->bot()->where('username', $bot->username)->first();
             $user->accessLevel = AccessLevelEnum::Client;
             if (!empty($receiverBot->pivot->last_payment_state)) {
-                TelegramPageManager::processCallBackQuery($user, $receiverBot, $receiverBot->pivot->last_payment_state, null);
-            }*/
+                TelegramPageManager::processCallBackQuery(
+                    user: $user,
+                    receiverBot: $receiverBot,
+                    callbackQuery: $receiverBot->pivot->last_payment_state,
+                    replyToSender: false
+                );
+            }
 
             return $result;
         } catch (Exception $exception) {
@@ -155,7 +160,6 @@ class WalletService implements WalletRepository
             DB::rollBack();
             throw $exception;
         }
-        return false;
     }
 
     /**

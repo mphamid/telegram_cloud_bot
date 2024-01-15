@@ -43,11 +43,11 @@ class TelegramPageManager
      * @throws TelegramSDKException
      * @throws Exception
      */
-    public static function processCallBackQuery(User $user, $receiverBot, string|CallbackQuery $callbackQuery, ?string $messageId = null): void
+    public static function processCallBackQuery(User $user, $receiverBot, string|CallbackQuery $callbackQuery, ?string $messageId = null, bool $replyToSender = true): void
     {
-        $data = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
+        $callbackQueryString = ($callbackQuery instanceof CallbackQuery) ? $callbackQuery->data : $callbackQuery;
         /** @var TelegramPage $pageClass */
-        [$dto, $pageClass, $callbackTypeEnum] = self::parseCallbackData($data);
+        [$dto, $pageClass, $callbackTypeEnum] = self::parseCallbackData($callbackQueryString);
         if (is_null($pageClass)) {
             alert(
                 botUsername: $receiverBot->username,
@@ -57,6 +57,7 @@ class TelegramPageManager
 
             return;
         }
+        $pageClass->replyToSender($replyToSender);
         if (!is_null($user->accessLevel) && !in_array($user->accessLevel, $pageClass->allowAccessLevel())) {
             Log::critical('Access Denied : ' . $user->accessLevel->value . ' : ' . class_basename($pageClass));
             alert(
@@ -69,11 +70,11 @@ class TelegramPageManager
         }
         $pivot = $receiverBot->pivot;
         $timeOut = 5;
-        if ($pivot->last_state == $data && $pivot->last_state_time + $timeOut > time()) {
+        if ($pivot->last_state == $callbackQueryString && $pivot->last_state_time + $timeOut > time()) {
             return;
         }
         $pivotUpdateArray = [
-            'last_state' => $data,
+            'last_state' => $callbackQueryString,
             'last_state_time' => time(),
             'menu_message_id' => $messageId,
         ];
@@ -92,7 +93,7 @@ class TelegramPageManager
                 ];
                 $sendMessage = Telegram::bot($receiverBot->username)->sendMessage($params);
                 $user->bot()->updateExistingPivot($receiverBot->id, [
-                    'last_state' => $data,
+                    'last_state' => $callbackQueryString,
                     'prompt_message_id' => $sendMessage->get('message_id'),
                     'menu_message_id' => $messageId,
                 ]);
@@ -118,7 +119,7 @@ class TelegramPageManager
             case CallbackTypeEnum::RunAction->value:
                 $methodName = $pageClass->getActionMethodName($dto->getActionName());
                 $user->bot()->updateExistingPivot($receiverBot->id, [
-                    'last_state' => $data,
+                    'last_state' => $callbackQueryString,
                     'menu_message_id' => $messageId,
                 ]);
                 $request = (new RunActionRequestDto())
