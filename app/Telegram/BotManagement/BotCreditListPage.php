@@ -173,6 +173,13 @@ class BotCreditListPage extends TelegramPage
             );
         }
 
+        if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+            $buttonArray[++$arrayIndex] =
+                [(new ChangePageButton())->setPage((new PageDto())
+                    ->setPage(BotChargeCreditPage::class))
+                    ->setTitle(__('pages.bot_credit.increase'))
+                    ->render()];
+        }
         $buttonArray[++$arrayIndex] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
