@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Telegram\Wallet\PaymentMethod;
+
+use App\Base\TelegramPage;
+use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\SendPhotoRequestDto;
+use App\Enums\PaymentMethodEnum;
+use App\Enums\PaymentMethodVariable\Cart2CartEnum;
+use App\Enums\PaymentStatusEnum;
+use App\Enums\ServerStatusEnum;
+use App\Enums\Telegram\AccessLevelEnum;
+use App\Events\ReceivedCartToCartPhotoEvent;
+use App\Models\Payment;
+use App\Telegram\ClientMainMenuPage;
+use App\Telegram\Wallet\UserWalletPage;
+
+class CartToCartPage extends TelegramPage
+{
+    public string $callBackKey = 'CTC';
+
+    public function __construct()
+    {
+        $this->variableMessage = [
+            'sf' => __('client_pages.payment_method.cart_to_cart_prompt'),
+        ];
+    }
+
+    public function allowAccessLevel(): array
+    {
+        return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
+    }
+
+    public function receivePhoto(SendPhotoRequestDto $requestDto): bool
+    {
+        $variable = $requestDto->getPromptQuestionDto()->getVariableName();
+        if ($variable == 'sf') {
+            $photo = $requestDto->getPhotos()->first();
+
+            $payment = Payment::create([
+                'bot_id' => $requestDto->getReceiverBot()->id,
+                'user_id' => $requestDto->getUser()->id,
+                'payment_method' => PaymentMethodEnum::cartToCart->value,
+                'file_id' => $photo->get('file_id'),
+                'status' => PaymentStatusEnum::inProgress,
+                'description' => $requestDto->getCaption() ?? '',
+                'amount' => null,
+                'acceptor_id' => null,
+            ]);
+            $resellers = $requestDto->getReceiverBot()->admins()->where('is_active', true)->get();
+            foreach ($resellers as $reseller) {
+                ReceivedCartToCartPhotoEvent::dispatch($requestDto->getReceiverBot()->username, $payment->id, $reseller->id);
+            }
+            $revievedPhotoMessageRow = $requestDto->getReceiverBot()->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
+            $revievedPhotoMessage = empty($revievedPhotoMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::RevievedPhotoMessage->value . '_default') : $revievedPhotoMessageRow->value;
+            alert(
+                botUsername: $requestDto->getReceiverBot()->username,
+                accountId: $requestDto->getUser()->account_id,
+                message: $revievedPhotoMessage
+            );
+            return true;
+        }
+        return false;
+    }
+
+    protected function replyMessage(): string
+    {
+        $buyMessageRow = $this->receiverBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
+        $botMessage = empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
+        $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
+        $firstServer = $this->receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->first();
+        $every = __('pages.cart_to_cart.every_bandwidth_price', ['bandwidth' => formatBytes($firstServer->payment_cycle), 'price' => number_format($firstServer->payment_price) . ' ' . $creditCurrency]);
+        return $botMessage . "\n" .
+            __('pages.cart_to_cart.create_account_price') . ' : <code>' . number_format($this->receiverBot->create_price) . ' ' . $creditCurrency . '</code>' . "\n" .
+            __('pages.cart_to_cart.charge_account_price') . ' : <code>' . $every . '</code>';
+    }
+
+    protected function keyboard()
+    {
+        $botButton[] = (new PromptButton())->setTitle(__('client_pages.payment_method.send_photo'))
+            ->setPage($this->pageDto)
+            ->setVariableName('sf')
+            ->render();
+        $changePageButton = new ChangePageButton();
+
+        $userWalletPage = (new PageDto())->setPage(UserWalletPage::class);
+        $mainPage = (new PageDto())->setPage(ClientMainMenuPage::class);
+        $botButton[] = [
+            $changePageButton->setTitle(__('client_pages.manage_wallet'))->setPage($userWalletPage)->render(),
+            $changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render()
+        ];
+
+        return $this->inlineKeyboard(array_values($botButton));
+    }
+}

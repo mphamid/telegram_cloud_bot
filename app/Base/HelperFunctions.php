@@ -4,7 +4,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\Bot;
-use App\Telegram\Client\ClientMainMenuPage;
+use App\Telegram\ClientMainMenuPage;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Telegram\Bot\Laravel\Facades\Telegram;

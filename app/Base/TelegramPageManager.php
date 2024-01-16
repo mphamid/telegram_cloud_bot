@@ -6,7 +6,7 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
 use App\Models\User;
-use App\Telegram\Client\Wallet\SelectPaymentMethodPage;
+use App\Telegram\Wallet\SelectPaymentMethodPage;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;

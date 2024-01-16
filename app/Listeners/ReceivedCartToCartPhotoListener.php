@@ -8,7 +8,7 @@ use App\Enums\PaymentStatusEnum;
 use App\Events\ReceivedCartToCartPhotoEvent;
 use App\Models\Payment;
 use App\Models\User;
-use App\Telegram\Admin\PaymentManagement\PaymentShowPage;
+use App\Telegram\PaymentManagement\PaymentShowPage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
