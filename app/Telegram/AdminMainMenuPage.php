@@ -57,8 +57,8 @@ class AdminMainMenuPage extends TelegramPage
                 ->setPage((new PageDto())->setPage(ServerListPage::class))->render()],
             [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
                 ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()],
-            [(new ChangePageButton())->setTitle(__('pages.report.button'))
-                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()],
+            /*[(new ChangePageButton())->setTitle(__('pages.report.button'))
+                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()],*/
         ]);
     }
 }
