@@ -13,6 +13,7 @@ use App\Models\Bot;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use function App\Telegram\Admin\BotManagement\pp;
@@ -166,6 +167,8 @@ class BotConnectionPage extends TelegramPage
     public function connectToTelegram(RunActionRequestDto $request): bool
     {
         loadBotConfiguration();
+        resolve(BotsManager::class)->setConfig(config('telegram'));
+
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
         if ($selectedBot->id == $request->getReceiverBot()->id) {
             return $this->SameBotError($request->getReceiverBot(), $request->getUser());
