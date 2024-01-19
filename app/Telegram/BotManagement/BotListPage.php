@@ -3,9 +3,11 @@
 namespace App\Telegram\BotManagement;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\Buttons\TitleButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
@@ -34,7 +36,7 @@ class BotListPage extends TelegramPage
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         return match ($variableName) {
-            'add_new_bot' => $this->addNewBot($value),
+            'add_new_bot' => $this->addNewBot($user, $receiverBot, $value),
             default => false
         };
     }
@@ -42,7 +44,7 @@ class BotListPage extends TelegramPage
     /**
      * @throws Exception
      */
-    public function addNewBot(?string $value): bool
+    public function addNewBot(User $user, $receiverBot, ?string $value): bool
     {
         $validator = Validator::make(['bot_username' => $value], [
             'bot_username' => "regex:/[\w]*bot/i",
@@ -50,8 +52,18 @@ class BotListPage extends TelegramPage
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
-
-        return (bool)Bot::query()->create(['name' => '', 'username' => $value, 'welcome_message' => '', 'token' => '', 'is_active' => false]);
+        if (Bot::query()->where('username', $value)->first()) {
+            throw new Exception('Duplicate Username');
+        }
+        Bot::query()->create(['name' => '', 'username' => $value, 'welcome_message' => '', 'token' => '', 'is_active' => false]);
+        TelegramPageManager::getPageClass((new BotShowPage())->callBackKey)
+            ->process(
+                user: $user,
+                receiverBot: $receiverBot,
+                pageDto: (new ChangePageDto())->setPage(BotShowPage::class)->setId($value),
+                messageId: $receiverBot->pivot->menu_message_id
+            );
+        return false;
     }
 
     protected function replyMessage(): string

@@ -3,19 +3,23 @@
 namespace App\Telegram\BotManagement;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
+
 use function App\Telegram\Admin\BotManagement\pp;
 
 class BotConnectionPage extends TelegramPage
@@ -167,7 +171,9 @@ class BotConnectionPage extends TelegramPage
     public function connectToTelegram(RunActionRequestDto $request): bool
     {
         loadBotConfiguration();
-        resolve(BotsManager::class)->setConfig(config('telegram'));
+        App::forgetInstance(BotsManager::class);
+        App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+
 
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
         if ($selectedBot->id == $request->getReceiverBot()->id) {
@@ -278,8 +284,15 @@ class BotConnectionPage extends TelegramPage
                 return false;
             }
             $selectedBot->delete();
+            TelegramPageManager::getPageClass((new BotListPage())->callBackKey)
+                ->process(
+                    user: $request->getUser(),
+                    receiverBot: $request->getReceiverBot(),
+                    pageDto: (new ChangePageDto())->setPage(BotListPage::class),
+                    messageId: $request->getReceiverBot()->pivot->menu_message_id
+                );
 
-            return true;
+            return false;
         } catch (Exception $exception) {
 
         }
