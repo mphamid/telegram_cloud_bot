@@ -86,3 +86,18 @@ function persianToEnglishNumber($string): array|string
     $convertedPersianNums = str_replace($persian, $num, $string);
     return str_replace($arabic, $num, $convertedPersianNums);
 }
+
+function createProgressBar(int $percentage = 0, int $totalCharacters = 20): string
+{
+    // Validate inputs
+    $totalCharacters = max(1, $totalCharacters); // Ensure at least one character
+    $percentage = max(0, min(100, $percentage)); // Ensure percentage is between 0 and 100
+
+    // Calculate the number of characters for the progress and remaining
+    $progressChars = round($totalCharacters * ($percentage / 100));
+    $remainingChars = $totalCharacters - $progressChars;
+
+    // Build the progress bar string
+    // Output the progress bar
+    return $percentage . '% [' . str_repeat('█', $progressChars) . str_repeat('░', $remainingChars) . ']';
+}
