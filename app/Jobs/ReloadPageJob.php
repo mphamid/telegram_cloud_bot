@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\Models\Bot;
 use App\Models\User;
@@ -32,6 +33,7 @@ class ReloadPageJob implements ShouldQueue
         private readonly string  $callBackKey,
         private readonly User    $user,
         private readonly Bot     $bot,
+        private readonly int     $progressPercentage,
     ) {
     }
 
@@ -43,19 +45,19 @@ class ReloadPageJob implements ShouldQueue
     public function handle(): void
     {
         $receiverBot = $this->user->bot()->where('id', $this->bot->id)->first();
-
         if (is_null($receiverBot->pivot)) {
             return;
         }
+        /** @var TelegramPage $pageClass */
         list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($receiverBot->pivot->last_state);
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
         }
-        TelegramPageManager::processCallBackQuery(
+        $pageClass->replyToSender(false)->process(
             user: $this->user,
             receiverBot: $receiverBot,
-            callbackQuery: $receiverBot->pivot->last_state,
-            replyToSender: false
+            pageDto: $dto,
+            messageId: $receiverBot->pivot->menu_message_id
         );
     }
 }
