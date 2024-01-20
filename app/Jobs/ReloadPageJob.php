@@ -47,7 +47,7 @@ class ReloadPageJob implements ShouldQueue
         if (is_null($receiverBot->pivot)) {
             return;
         }
-        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($receiverBot->pivot->last_statee);
+        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($receiverBot->pivot->last_state);
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
         }
