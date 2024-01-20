@@ -3,10 +3,7 @@
 namespace App\Jobs;
 
 use App\Base\TelegramPageManager;
-use App\DTO\Telegram\Callback\ChangePageDto;
-use App\DTO\Telegram\PageDto;
 use App\Models\Bot;
-use App\Models\BotUser;
 use App\Models\User;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -14,7 +11,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class ReloadPageJob implements ShouldQueue
@@ -36,7 +32,6 @@ class ReloadPageJob implements ShouldQueue
         private readonly string  $callBackKey,
         private readonly User    $user,
         private readonly Bot     $bot,
-        private readonly PageDto $pageDto,
     ) {
     }
 
@@ -47,21 +42,20 @@ class ReloadPageJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $botUser = BotUser::where('user_id', $this->user->id)->where('bot_id', $this->bot->id)->first();
-        if (is_null($botUser)) {
+        $receiverBot = $this->user->bot()->where('id', $this->bot->id)->first();
+
+        if (is_null($receiverBot->pivot)) {
             return;
         }
-        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($botUser->last_state);
+        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($receiverBot->pivot->last_statee);
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
         }
-
-        TelegramPageManager::getPageClass($this->callBackKey)
-            ->process(
-                user: $this->user,
-                receiverBot: $this->receiverBot,
-                pageDto: (new ChangePageDto())->setPage(self::class)->setId($this->pageDto->getId()),
-                messageId: $botUser->menu_message_id
-            );
+        TelegramPageManager::processCallBackQuery(
+            user: $this->user,
+            receiverBot: $receiverBot,
+            callbackQuery: $receiverBot->pivot->last_state,
+            replyToSender: false
+        );
     }
 }

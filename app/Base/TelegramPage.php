@@ -169,7 +169,6 @@ abstract class TelegramPage
             callBackKey: $this->callBackKey,
             user: $this->user,
             bot: $this->receiverBot,
-            pageDto: $this->pageDto
         );
         dispatch($job)->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
         return "\n" . $result . "\n";
