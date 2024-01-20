@@ -53,7 +53,7 @@ class ReloadPageJob implements ShouldQueue
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
         }
-        $pageClass->replyToSender(false)->process(
+        $pageClass->replyToSender(false)->setProgressPercentage($this->progressPercentage)->process(
             user: $this->user,
             receiverBot: $receiverBot,
             pageDto: $dto,

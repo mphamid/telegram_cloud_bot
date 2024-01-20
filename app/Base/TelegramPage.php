@@ -50,6 +50,13 @@ abstract class TelegramPage
         $this->update = new UpdateObject(request()->json());
     }
 
+    public function setProgressPercentage(int $progressPercentage): static
+    {
+        $this->progressPercentage = $progressPercentage;
+
+        return $this;
+    }
+
     public function replyToSender(bool $replyFlag): static
     {
         $this->replyToSender = $replyFlag;
