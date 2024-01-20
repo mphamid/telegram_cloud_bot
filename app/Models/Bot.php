@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float $charge_fee
  * @property float $create_price
  * @property string $welcome_message
+ * @property mixed $pivot
  */
 class Bot extends Model
 {

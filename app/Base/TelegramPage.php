@@ -165,7 +165,13 @@ abstract class TelegramPage
             return '';
         }
         $result = createProgressBar($this->progressPercentage, $totalCharacters);
-        dispatch(new ReloadPageJob($this))->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
+        $job = new ReloadPageJob(
+            callBackKey: $this->callBackKey,
+            user: $this->user,
+            receiverBot: $this->receiverBot,
+            pageDto: $this->pageDto
+        );
+        dispatch($job)->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
         return "\n" . $result . "\n";
     }
 }
