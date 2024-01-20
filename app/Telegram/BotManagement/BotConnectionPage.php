@@ -15,11 +15,11 @@ use App\Models\Bot;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
-
 use function App\Telegram\Admin\BotManagement\pp;
 
 class BotConnectionPage extends TelegramPage
@@ -172,7 +172,7 @@ class BotConnectionPage extends TelegramPage
     {
         loadBotConfiguration();
         App::forgetInstance(BotsManager::class);
-        App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+        App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
 
 
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
@@ -284,6 +284,9 @@ class BotConnectionPage extends TelegramPage
                 return false;
             }
             $selectedBot->delete();
+            Cache::rememberForever('botCount', function () {
+                return Bot::query()->where('token', '<>', '')->count();
+            });
             TelegramPageManager::getPageClass((new BotListPage())->callBackKey)
                 ->process(
                     user: $request->getUser(),

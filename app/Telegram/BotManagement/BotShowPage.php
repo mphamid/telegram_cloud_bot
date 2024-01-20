@@ -93,6 +93,11 @@ class BotShowPage extends TelegramPage
             }
             $this->selectedBot->update([$variables[$variableName] => $value]);
 
+            if ($variableName == 't') {
+                Cache::rememberForever('botCount', function () {
+                    return Bot::query()->where('token', '<>', '')->count();
+                });
+            }
             return true;
         }
 
