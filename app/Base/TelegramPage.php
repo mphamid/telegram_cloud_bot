@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
+use App\Jobs\ReloadPageJob;
 use App\Models\Bot;
 use App\Models\User;
 use Exception;
@@ -23,11 +24,11 @@ abstract class TelegramPage
 
     protected Update $update;
 
-    protected User $user;
+    public User $user;
 
-    protected PageDto $pageDto;
+    public PageDto $pageDto;
 
-    protected Bot $receiverBot;
+    public Bot $receiverBot;
     private bool $replyToSender = true;
     protected array $variableMessage = [];
 
@@ -150,5 +151,21 @@ abstract class TelegramPage
     protected function inlineKeyboard(array $array): bool|string
     {
         return json_encode(['inline_keyboard' => $array]);
+    }
+
+    /**
+     * @param int $percentage
+     * @param int $totalCharacters
+     * @param int $refreshSec
+     * @return string
+     */
+    public function progressBar(int $percentage = 0, int $totalCharacters = 20, int $refreshSec = 3): string
+    {
+        if ($percentage >= 100) {
+            return '';
+        }
+        $result = createProgressBar($percentage, $totalCharacters);
+        dispatch(new ReloadPageJob($this))->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
+        return $result;
     }
 }
