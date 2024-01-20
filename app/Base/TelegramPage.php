@@ -168,7 +168,7 @@ abstract class TelegramPage
         $job = new ReloadPageJob(
             callBackKey: $this->callBackKey,
             user: $this->user,
-            receiverBot: $this->receiverBot,
+            bot: $this->receiverBot,
             pageDto: $this->pageDto
         );
         dispatch($job)->delay(now()->addSeconds($refreshSec))->onQueue('telegram');

@@ -13,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class ReloadPageJob implements ShouldQueue
@@ -23,14 +24,20 @@ class ReloadPageJob implements ShouldQueue
     use SerializesModels;
 
     /**
+     * @var Bot|mixed|null
+     */
+    private mixed $receiverBot;
+
+    /**
      * Create a new job instance.
      */
     public function __construct(
         private readonly string  $callBackKey,
         private readonly User    $user,
-        private readonly Bot     $receiverBot,
+        private readonly Bot    $bot,
         private readonly PageDto $pageDto,
     ) {
+        $this->receiverBot = $user->bot()->where('username', $bot->username)->first();
     }
 
     /**
@@ -40,6 +47,10 @@ class ReloadPageJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (is_null($this->receiverBot->pivot)) {
+            Log::critical('receiver Bot', [$this->receiverBot]);
+            return;
+        }
         list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
