@@ -30,6 +30,11 @@ class ReloadPageJob implements ShouldQueue
      */
     public function handle(): void
     {
+        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->telegramPage->receiverBot->last_state);
+        if (!$this->telegramPage instanceof $pageClass) {
+            return;
+        }
+
         TelegramPageManager::getPageClass($this->telegramPage->callBackKey)
             ->process(
                 user: $this->telegramPage->user,

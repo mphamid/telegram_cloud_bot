@@ -166,6 +166,6 @@ abstract class TelegramPage
         }
         $result = createProgressBar($this->progressPercentage, $totalCharacters);
         dispatch(new ReloadPageJob($this))->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
-        return $result;
+        return "\n" . $result . "\n";
     }
 }
