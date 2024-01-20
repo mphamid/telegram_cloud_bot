@@ -29,6 +29,7 @@ abstract class TelegramPage
     public PageDto $pageDto;
 
     public Bot $receiverBot;
+    public int $progressPercentage = 0;
     private bool $replyToSender = true;
     protected array $variableMessage = [];
 
@@ -154,17 +155,16 @@ abstract class TelegramPage
     }
 
     /**
-     * @param int $percentage
      * @param int $totalCharacters
      * @param int $refreshSec
      * @return string
      */
-    public function progressBar(int $percentage = 0, int $totalCharacters = 20, int $refreshSec = 3): string
+    public function progressBar(int $totalCharacters = 20, int $refreshSec = 3): string
     {
-        if ($percentage >= 100) {
+        if ($this->progressPercentage >= 100) {
             return '';
         }
-        $result = createProgressBar($percentage, $totalCharacters);
+        $result = createProgressBar($this->progressPercentage, $totalCharacters);
         dispatch(new ReloadPageJob($this))->delay(now()->addSeconds($refreshSec))->onQueue('telegram');
         return $result;
     }
