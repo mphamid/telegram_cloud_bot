@@ -6,6 +6,7 @@ use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Models\Bot;
+use App\Models\BotUser;
 use App\Models\User;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -34,10 +35,9 @@ class ReloadPageJob implements ShouldQueue
     public function __construct(
         private readonly string  $callBackKey,
         private readonly User    $user,
-        private readonly Bot    $bot,
+        private readonly Bot     $bot,
         private readonly PageDto $pageDto,
     ) {
-        $this->receiverBot = $user->bot()->where('username', $bot->username)->first();
     }
 
     /**
@@ -47,11 +47,11 @@ class ReloadPageJob implements ShouldQueue
      */
     public function handle(): void
     {
-        if (is_null($this->receiverBot->pivot)) {
-            Log::critical('receiver Bot', [$this->receiverBot]);
+        $botUser = BotUser::where('user_id', $this->user->id)->where('bot_id', $this->bot->id)->first();
+        if (is_null($botUser)) {
             return;
         }
-        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
+        list($dto, $pageClass, $callbackTypeEnum) = TelegramPageManager::parseCallbackData($botUser->last_state);
         if ($this->callBackKey != $pageClass->callBackKey) {
             return;
         }
@@ -61,7 +61,7 @@ class ReloadPageJob implements ShouldQueue
                 user: $this->user,
                 receiverBot: $this->receiverBot,
                 pageDto: (new ChangePageDto())->setPage(self::class)->setId($this->pageDto->getId()),
-                messageId: $this->receiverBot->pivot->menu_message_id
+                messageId: $botUser->menu_message_id
             );
     }
 }
