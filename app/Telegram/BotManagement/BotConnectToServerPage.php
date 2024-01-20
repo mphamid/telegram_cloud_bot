@@ -9,6 +9,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
+use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\Server;
@@ -79,7 +80,7 @@ class BotConnectToServerPage extends TelegramPage
     {
         $botUsername = $this->id;
         $allActiveServer = Server::query()
-            ->where('is_active', true)
+            ->where('status', ServerStatusEnum::Active)
             ->whereDoesntHave('bots', function ($query) use ($botUsername) {
                 return $query->where('username', $botUsername);
             })->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());

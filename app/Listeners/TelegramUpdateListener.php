@@ -15,7 +15,9 @@ use App\Telegram\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\CallbackQuery;
@@ -175,6 +177,13 @@ class TelegramUpdateListener
      */
     private function checkUserAndBot(TelegramUpdateEvent $telegramUpdateEvent): bool
     {
+        // Check bot register in singleton botManager
+        $botManager = resolve(BotsManager::class);
+        if (count($botManager->getBots()) != Bot::query()->where('token', '<>', '')->count()) {
+            loadBotConfiguration();
+            App::forgetInstance(BotsManager::class);
+            App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+        }
         $chat = $telegramUpdateEvent->update?->getChat();
         if ($chat->isEmpty()) {
             return false;

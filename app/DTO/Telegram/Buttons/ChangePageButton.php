@@ -14,7 +14,7 @@ use mphamid\ServiceRepository\BaseDto;
  */
 class ChangePageButton extends BaseDto
 {
-    protected string $title;
+    protected ?string $title;
 
     protected PageDto $page;
 
@@ -23,7 +23,7 @@ class ChangePageButton extends BaseDto
         $dto = (new ChangePageDto())
             ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId());
-
-        return ['text' => $this->title, 'callback_data' => $dto->toCallbackData()];
+        $text = empty($this->title) ? '--' : $this->title;
+        return ['text' => $text, 'callback_data' => $dto->toCallbackData()];
     }
 }
