@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Telegram\BotManagement;
+namespace App\Telegram\PaymentManagement;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\AdminMainMenuPage;
+use App\Telegram\BotManagement\BotShowPage;
 use App\Telegram\PaymentMethods\CartToCartSettingPage;
 use App\Telegram\ResellerMainMenuPage;
 
-class BotPaymentListPage extends TelegramPage
+class PaymentMethodsPage extends TelegramPage
 {
     public string $callBackKey = 'BPL';
 

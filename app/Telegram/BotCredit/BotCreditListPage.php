@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\BotManagement;
+namespace App\Telegram\BotCredit;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
@@ -12,6 +12,7 @@ use App\Models\Bot;
 use App\Models\BotCreditLog;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
+use App\Telegram\BotManagement\BotShowPage;
 use App\Telegram\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use Morilog\Jalali\Jalalian;
 use Throwable;
 
-class BotChargeCreditPage extends TelegramPage
+class BotCreditListPage extends TelegramPage
 {
     public string $callBackKey = 'BCL';
 
@@ -173,6 +174,13 @@ class BotChargeCreditPage extends TelegramPage
             );
         }
 
+        if ($this->user->accessLevel == AccessLevelEnum::Reseller) {
+            $buttonArray[++$arrayIndex] =
+                [(new ChangePageButton())->setPage((new PageDto())
+                    ->setPage(BotChargeCreditPage::class))
+                    ->setTitle(__('pages.bot_credit.increase'))
+                    ->render()];
+        }
         $buttonArray[++$arrayIndex] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));

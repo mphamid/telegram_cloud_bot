@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\BotManagement;
+namespace App\Telegram\BotCredit;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ActionButton;

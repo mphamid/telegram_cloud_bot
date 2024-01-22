@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\BotManagement;
+namespace App\Telegram\BotConnections;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ActionButton;
@@ -11,6 +11,7 @@ use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
+use App\Telegram\BotManagement\BotShowPage;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Exceptions\TelegramSDKException;

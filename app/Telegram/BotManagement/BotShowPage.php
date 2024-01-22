@@ -14,6 +14,9 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
+use App\Telegram\BotConnections\BotConnectionPage;
+use App\Telegram\BotCredit\BotCreditListPage;
+use App\Telegram\PaymentManagement\PaymentMethodsPage;
 use App\Telegram\ResellerMainMenuPage;
 use Exception;
 use Illuminate\Support\Facades\Cache;
@@ -174,7 +177,7 @@ class BotShowPage extends TelegramPage
             $botConnectionPage = (new PageDto())->setPage(BotConnectionPage::class)->setId($this->id);
             $botCreditPage = (new PageDto())->setPage(BotCreditListPage::class)->setId($this->id);
             $botWelcomePage = (new PageDto())->setPage(BotWelcomeMessagePage::class)->setId($this->id);
-            $botPaymentListPage = (new PageDto())->setPage(BotPaymentListPage::class)->setId($this->id);
+            $botPaymentListPage = (new PageDto())->setPage(PaymentMethodsPage::class)->setId($this->id);
 
             if ($this->selectedBot->username != config('telegram.admin.bot_username')) {
                 $actionButtons[] =

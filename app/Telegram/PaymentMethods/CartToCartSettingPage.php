@@ -11,7 +11,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
-use App\Telegram\BotManagement\BotPaymentListPage;
+use App\Telegram\PaymentManagement\PaymentMethodsPage;
 use App\Telegram\ResellerMainMenuPage;
 use Exception;
 
@@ -84,7 +84,7 @@ class CartToCartSettingPage extends TelegramPage
         $mainPage = ($this->user->accessLevel == AccessLevelEnum::Admin)
             ? (new PageDto())->setPage(AdminMainMenuPage::class)
             : (new PageDto())->setPage(ResellerMainMenuPage::class);
-        $botPaymentListPage = (new PageDto())->setPage(BotPaymentListPage::class)->setId($this->pageDto->getId());
+        $botPaymentListPage = (new PageDto())->setPage(PaymentMethodsPage::class)->setId($this->pageDto->getId());
 
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),

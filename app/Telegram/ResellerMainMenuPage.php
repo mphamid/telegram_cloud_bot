@@ -7,7 +7,7 @@ use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Telegram\BotManagement\BotCreditListPage;
+use App\Telegram\BotCredit\BotCreditListPage;
 use App\Telegram\BotManagement\BotShowPage;
 use App\Telegram\ServerManagement\ServerListPage;
 use App\Telegram\UserManagement\UserManagementPage;
