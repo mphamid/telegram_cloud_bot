@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Telegram\PaymentMethods;
+namespace App\Telegram\PaymentManagement;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
@@ -11,7 +11,6 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
-use App\Telegram\PaymentManagement\PaymentMethodsPage;
 use App\Telegram\ResellerMainMenuPage;
 use Exception;
 

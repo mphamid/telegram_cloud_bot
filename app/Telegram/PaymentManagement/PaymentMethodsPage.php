@@ -8,7 +8,6 @@ use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\BotManagement\BotShowPage;
-use App\Telegram\PaymentMethods\CartToCartSettingPage;
 use App\Telegram\ResellerMainMenuPage;
 
 class PaymentMethodsPage extends TelegramPage
