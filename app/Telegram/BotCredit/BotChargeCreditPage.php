@@ -22,7 +22,7 @@ use Throwable;
 
 class BotChargeCreditPage extends TelegramPage
 {
-    public string $callBackKey = 'BCL';
+    public string $callBackKey = 'BCC';
 
     private ?string $id;
 
