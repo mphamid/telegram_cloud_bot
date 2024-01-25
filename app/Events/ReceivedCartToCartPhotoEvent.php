@@ -15,7 +15,7 @@ class ReceivedCartToCartPhotoEvent
     /**
      * Create a new event instance.
      */
-    public function __construct(public string $botUserName, public string $paymentId, public string $userId)
+    public function __construct(public string $botUserName, public string $paymentId, public string $receiverUserId, public string $senderUserId)
     {
     }
 

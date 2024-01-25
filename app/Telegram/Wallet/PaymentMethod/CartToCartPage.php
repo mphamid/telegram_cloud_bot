@@ -51,7 +51,7 @@ class CartToCartPage extends TelegramPage
             ]);
             $resellers = $requestDto->getReceiverBot()->admins()->where('is_active', true)->get();
             foreach ($resellers as $reseller) {
-                ReceivedCartToCartPhotoEvent::dispatch($requestDto->getReceiverBot()->username, $payment->id, $reseller->id);
+                ReceivedCartToCartPhotoEvent::dispatch($requestDto->getReceiverBot()->username, $payment->id, $reseller->id, $requestDto->getUser()->id);
             }
             $revievedPhotoMessageRow = $requestDto->getReceiverBot()->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
             $revievedPhotoMessage = empty($revievedPhotoMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::RevievedPhotoMessage->value . '_default') : $revievedPhotoMessageRow->value;

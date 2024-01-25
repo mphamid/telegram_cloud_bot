@@ -36,8 +36,9 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
         if (is_null($payment)) {
             return;
         }
-        $user = User::query()->where('id', $event->userId)->first();
-        $message = __('pages.payment_management.new_pending_payment', ['username' => $user->username, 'description' => $payment->description]);
+        $receiverUser = User::query()->where('id', $event->receiverUserId)->first();
+        $senderUser = User::query()->where('id', $event->senderUserId)->first();
+        $message = __('pages.payment_management.new_pending_payment', ['username' => $senderUser->username, 'description' => $payment->description]);
         $page = (new PageDto())->setPage(PaymentShowPage::class)->setId($event->paymentId);
         $promptButton = (new PromptButton())->setPage($page);
         $botButton[] = $promptButton->setTitle(__('pages.payment_management.accept_payment'))
@@ -48,14 +49,14 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
             ->render();
 
         $sendMessage = Telegram::bot($event->botUserName)->sendPhoto([
-            'chat_id' => $user->account_id,
+            'chat_id' => $receiverUser->account_id,
             'photo' => $payment->file_id,
             'caption' => $message,
             'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
         ]);
         $payment->paymentSentMessages()
             ->create([
-                'user_id' => $user->id,
+                'user_id' => $senderUser->id,
                 'message_id' => $sendMessage->get('message_id'),
                 'receiver_type' => 'support',
             ]);
