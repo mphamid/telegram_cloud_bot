@@ -134,7 +134,7 @@ class ServerShowPage extends TelegramPage
             'port' => 'int',
             'username' => 'min:3',
             'password' => 'min:3',
-            'panel' => 'in:sanaei,alireza,normal',
+            'panel' => 'in:sanaei',//,alireza,normal
             'status' => 'bool',
 //            'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',

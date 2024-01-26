@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Log;
 use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\Laravel\Facades\Telegram;
-use function App\Telegram\Admin\BotManagement\pp;
 
 class BotConnectionPage extends TelegramPage
 {
