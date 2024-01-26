@@ -60,6 +60,11 @@ class UserWalletPage extends TelegramPage
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
+        $this->senderUser = $user;
+        if (!empty($id)) {
+            $this->user = User::query()->where('id', $id)->first();
+        }
+        $this->receiverBot = $receiverBot;
         $this->id = $id;
 
         return match ($variableName) {
@@ -151,7 +156,7 @@ class UserWalletPage extends TelegramPage
             $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
         }
         if ($this->senderUser->accessLevel == AccessLevelEnum::Reseller) {
-            $thisPage = (new PageDto())->setPage(self::class)->setId($this->id);
+            $thisPage = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
             $promptButton = (new PromptButton())->setPage($thisPage);
 
             $page = (new PageDto())->setPage(UserShowPage::class)->setId($this->pageDto->getId());
