@@ -40,7 +40,7 @@ class ServerShowPage extends TelegramPage
             'ps' => __('pages.server_show.prompt.password'),
             'pa' => __('pages.server_show.prompt.panel'),
             'c' => __('pages.server_show.prompt.connect_to_admin'),
-            'pc' => __('pages.server_show.prompt.payment_cycle'),
+//            'pc' => __('pages.server_show.prompt.payment_cycle'),
             'pp' => __('pages.server_show.prompt.payment_price'),
             'ii' => __('pages.server_show.prompt.inbound_id'),
             'd' => __('pages.server_show.prompt.domain'),
@@ -80,7 +80,7 @@ class ServerShowPage extends TelegramPage
             'pa' => 'panel',
             's' => 'status',
             'c' => 'connect_to_admin',
-            'pc' => 'payment_cycle',
+//            'pc' => 'payment_cycle',
             'pp' => 'payment_price',
             'ii' => 'inbound_id',
             'd' => 'domain',
@@ -136,7 +136,7 @@ class ServerShowPage extends TelegramPage
             'password' => 'min:3',
             'panel' => 'in:sanaei,alireza,normal',
             'status' => 'bool',
-            'payment_cycle' => 'integer|min:512|max:10240',
+//            'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',
             'inbound_id' => 'integer',
             'domain' => 'string',
@@ -204,7 +204,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.username') . '</b> : <code>' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "</code>\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : <code>' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "</code>\n" .
                 '<b>' . __('pages.server_show.status') . '</b> : <code>' . $this->selectedServer->status->title() . "</code>\n" .
-                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n<code>" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "</code>\n" .
+//                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n<code>" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "</code>\n" .
                 '<b>' . __('pages.server_show.payment_price') . '</b> : <code>' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . ' تومان ' . "</code>\n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
                 $message .= '<b>' . __('pages.server_show.connect_to_bots') . '</b> : ' .
@@ -249,10 +249,11 @@ class ServerShowPage extends TelegramPage
             $buttonTitle .= ' ' . __('telegram.doing');
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();
             $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
-            $actionButtons[] = array_merge(
+            /*$actionButtons[] = array_merge(
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()
-            );
+            );*/
+            $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render();
         }
         $botListPage = (new PageDto())->setPage(ServerListPage::class);
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {

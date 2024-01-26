@@ -172,7 +172,7 @@ class BotConnectionPage extends TelegramPage
     {
         loadBotConfiguration();
         App::forgetInstance(BotsManager::class);
-        App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+        App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
 
 
         $selectedBot = Bot::query()->where('username', $request->getId())->first();

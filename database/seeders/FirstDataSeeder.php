@@ -80,7 +80,7 @@ class FirstDataSeeder extends Seeder
             'panel' => 'sanaei',
             'is_active' => true,
             'inbound_id' => 3,
-            'payment_cycle' => '1024',
+            'payment_cycle' => '1073741824',
             'payment_price' => '100000',
         ]);
         $shopBot->servers()->sync($server);

@@ -209,6 +209,7 @@ return [
     'default_fee' => env('DEFAULT_FEE', 5),
     'bot_credit_currency' => env('BOT_CREDIT_CURRENCY', 'IRT'),
     'create_price' => env('CREATE_PRICE', '50000'),
+    'charge_tolerance_percentage' => env('CHARGE_TOLERANCE_PERCENTAGE', '10'),
     'admin' => [
         'user_ids' => explode(',', env('ADMIN_USER_IDS')),
         'bot_username' => env('ADMIN_BOT_USERNAME'),

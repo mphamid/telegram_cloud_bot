@@ -59,7 +59,7 @@ class ServerListPage extends TelegramPage
         $selectedServer = Server::query()->create([
             'name' => $value,
             'show_title' => $value,
-            'payment_cycle' => 1024,
+            'payment_cycle' => 1073741824,
             'payment_price' => 100000,
             'ip_address' => '',
             'port' => 0,

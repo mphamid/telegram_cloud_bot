@@ -86,17 +86,18 @@ class AccountService implements AccountRepository
             return false;
         }
         $usedBandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
+        $checkUsedBandwidth = $usedBandwidth + ($usedBandwidth * (config('telegram.charge_tolerance_percentage') / 100));
         $account = $accountUsageLog->account;
         try {
             DB::beginTransaction();
-            if ($account->payment_cycle <= $usedBandwidth) {
+            if ($account->payment_cycle <= $checkUsedBandwidth) {
                 $walletService = resolve(WalletRepository::class);
                 $walletService->chargeAccount(
                     bot: $account->bot,
                     user: $account->user,
                     serverId: $account->server_id,
                     account: $account,
-                    amount: $account->server->payment_price
+                    amount: (($usedBandwidth / $account->payment_cycle) * $account->server->payment_price)
                 );
                 if ($this->restartBandwidth($account)) {
                     $usedBandwidth = 0;
