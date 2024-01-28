@@ -71,10 +71,13 @@ class CartToCartPage extends TelegramPage
         $botMessage = empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
         $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
         $firstServer = $this->receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->first();
-        $every = __('pages.cart_to_cart.every_bandwidth_price', ['bandwidth' => formatBytes($firstServer?->payment_cycle), 'price' => number_format($firstServer?->payment_price) . ' ' . $creditCurrency]);
-        return $botMessage . "\n" .
-            __('pages.cart_to_cart.create_account_price') . ' : <code>' . number_format($this->receiverBot->create_price) . ' ' . $creditCurrency . '</code>' . "\n" .
-            __('pages.cart_to_cart.charge_account_price') . ' : <code>' . $every . '</code>';
+        $botMessage .= "\n";
+        $botMessage .= __('pages.cart_to_cart.create_account_price') . ' : <code>' . number_format($this->receiverBot->create_price) . ' ' . $creditCurrency . '</code>' . "\n";
+        if (is_null($firstServer)) {
+            $every = __('pages.cart_to_cart.every_bandwidth_price', ['bandwidth' => formatBytes($firstServer->payment_cycle), 'price' => number_format($firstServer->payment_price) . ' ' . $creditCurrency]);
+            $botMessage .= __('pages.cart_to_cart.charge_account_price') . ' : <code>' . $every . '</code>';
+        }
+        return $botMessage;
     }
 
     protected function keyboard()
