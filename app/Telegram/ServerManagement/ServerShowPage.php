@@ -110,7 +110,7 @@ class ServerShowPage extends TelegramPage
                 }
             }
             if ($variableName == 'ss') {
-                $value = ($this->selectedServer->sale_status == ServerSaleStatusEnum::Active->value)
+                $value = ($this->selectedServer->sale_status->value == ServerSaleStatusEnum::Active->value)
                     ? ServerSaleStatusEnum::Deactivate->value
                     : ServerSaleStatusEnum::Active->value;
             }
@@ -142,7 +142,8 @@ class ServerShowPage extends TelegramPage
             'username' => 'min:3',
             'password' => 'min:3',
             'panel' => 'in:sanaei',//,alireza,normal
-            'status' => 'bool',
+            'status' => 'string',
+            'sale_status' => 'string',
 //            'payment_cycle' => 'integer|min:512|max:10240',
             'payment_price' => 'integer',
             'inbound_id' => 'integer',
