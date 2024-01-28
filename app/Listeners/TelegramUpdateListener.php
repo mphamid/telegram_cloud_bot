@@ -9,6 +9,7 @@ use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\TelegramUpdateEvent;
 use App\Models\Bot;
 use App\Models\User;
+use App\Services\Wallet\WalletRepository;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\ClientMainMenuPage;
 use App\Telegram\ResellerMainMenuPage;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\BotsManager;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -224,17 +226,20 @@ class TelegramUpdateListener
             $this->user->bot()->syncWithoutDetaching($this->bot->id);
             $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
             if ($this->receiverBot->user_first_credit > 0) {
-                $wallet = $this->user->wallets()
-                    ->where('currency', 'IRT')
-                    ->where('bot_id', $this->receiverBot->id)
-                    ->first();
-                if (is_null($wallet)) {
-                    $this->user->wallets()->create([
-                        'bot_id' => $this->receiverBot->id,
-                        'currency' => 'IRT',
-                        'balance' => $this->receiverBot->user_first_credit,
-                        'blocked_balance' => 0
-                    ]);
+                try {
+                    DB::connection('mysql')->beginTransaction();
+                    $walletService = resolve(WalletRepository::class);
+                    $walletService->increaseUserWallet(
+                        bot: $this->receiverBot,
+                        user: $this->user,
+                        amount: $this->receiverBot->user_first_credit,
+                        morph: $this->receiverBot
+                    );
+                    DB::connection('mysql')->commit();
+                } catch (\Throwable $exception) {
+                    Log::critical('manual increase user wallet by reseller', [$exception]);
+                    DB::rollBack();
+                    return false;
                 }
             }
             return true;
