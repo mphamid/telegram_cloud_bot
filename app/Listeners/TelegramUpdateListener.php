@@ -186,7 +186,7 @@ class TelegramUpdateListener
         if (count($botManager->getBots()) != $botCount) {
             loadBotConfiguration();
             App::forgetInstance(BotsManager::class);
-            App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+            App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
         }
         $chat = $telegramUpdateEvent->update?->getChat();
         if ($chat->isEmpty()) {
@@ -223,7 +223,20 @@ class TelegramUpdateListener
         if (is_null($receiverBot)) {
             $this->user->bot()->syncWithoutDetaching($this->bot->id);
             $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
-
+            if ($this->receiverBot->user_first_credit > 0) {
+                $wallet = $this->user->wallets()
+                    ->where('currency', 'IRT')
+                    ->where('bot_id', $this->receiverBot->id)
+                    ->first();
+                if (is_null($wallet)) {
+                    $this->user->wallets()->create([
+                        'bot_id' => $this->receiverBot->id,
+                        'currency' => 'IRT',
+                        'balance' => $this->receiverBot->user_first_credit,
+                        'blocked_balance' => 0
+                    ]);
+                }
+            }
             return true;
         }
         $this->receiverBot = $receiverBot;

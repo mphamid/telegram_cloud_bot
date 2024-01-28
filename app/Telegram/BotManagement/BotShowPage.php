@@ -35,6 +35,7 @@ class BotShowPage extends TelegramPage
             'f' => __('pages.bot_show.prompt.create_fee'),
             'cf' => __('pages.bot_show.prompt.charge_fee'),
             'cp' => __('pages.bot_show.prompt.create_price'),
+            'ufc' => __('pages.bot_show.prompt.user_first_credit'),
         ];
     }
 
@@ -80,7 +81,7 @@ class BotShowPage extends TelegramPage
         if ($this->selectedBot->id == $receiverBot->id && !in_array($variableName, ['n', 'cp'])) {
             return $this->SameBotError($receiverBot, $user);
         }
-        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'create_fee', 'cf' => 'charge_fee', 'cp' => 'create_price'];
+        $variables = ['n' => 'name', 'u' => 'username', 't' => 'token', 'a' => 'is_active', 'f' => 'create_fee', 'cf' => 'charge_fee', 'cp' => 'create_price', 'ufc' => 'user_first_credit'];
         if (array_key_exists($variableName, $variables)) {
             if ($variableName == 'a') {
                 $value = boolval($value);
@@ -163,6 +164,7 @@ class BotShowPage extends TelegramPage
                 $message .= '<b>' . __('pages.bot_show.charge_fee') . '</b> : <code>' . $selectedBot->charge_fee . " %</code>\n";
             }
             $message .= '<b>' . __('pages.bot_show.create_price') . '</b> : <code>' . number_format($selectedBot->create_price) . ' ' . $creditCurrency . "</code>\n";
+            $message .= '<b>' . __('pages.bot_show.user_first_credit') . '</b> : <code>' . number_format($selectedBot->user_first_credit) . ' ' . $creditCurrency . "</code>\n";
         }
 
         return $message;
@@ -209,6 +211,8 @@ class BotShowPage extends TelegramPage
                 } else {
                     $actionButtons[] = $serverSelectionButton;
                 }
+                $actionButtons[] = $promptButton->setTitle(__('pages.change') . __('pages.bot_show.user_first_credit'))->setVariableName('ufc')
+                    ->render();
                 $actionButtons[] =
                     [(new ChangePageButton())->setTitle(__('pages.bot_show.change_welcome_message'))->setPage($botWelcomePage)->render()];
                 $actionButtons[] =
