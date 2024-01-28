@@ -145,6 +145,8 @@ return [
         'password' => 'کلمه عبور',
         'panel' => 'پنل',
         'status' => 'وضعیت',
+        'sale_status' => 'وضعیت فروش',
+        'sale_status_title' => 'تغییر دادن وضعیت فروش',
         'activation' => 'فعال سازی',
         'payment_cycle' => 'سیکل محاسبه حجم',
         'payment_price' => 'مبلغ پرداختی بابت هر گیگ حجم',

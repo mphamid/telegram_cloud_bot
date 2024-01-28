@@ -20,12 +20,14 @@ class Server extends Model
         'password',
         'panel',
         'status',
+        'sale_status',
         'inbound_id',
         'payment_cycle',
         'payment_price',
     ];
     protected $casts = [
-        'status' => ServerStatusEnum::class
+        'status' => ServerStatusEnum::class,
+        'sale_status' => ServerStatusEnum::class
     ];
 
     public function bots()

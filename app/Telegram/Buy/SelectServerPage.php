@@ -10,6 +10,7 @@ use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\OrderStatusEnum;
+use App\Enums\ServerSaleStatusEnum;
 use App\Enums\ServerSelectionType;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
@@ -67,7 +68,10 @@ class SelectServerPage extends TelegramPage
      */
     public function selectNextServer(Bot $receiverBot): ?Server
     {
-        $serverQuery = $receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->orderBy('id');
+        $serverQuery = $receiverBot->servers()
+            ->where('status', ServerStatusEnum::Active->value)
+            ->where('sale_status', ServerSaleStatusEnum::Active->value)
+            ->orderBy('id');
         if ($serverQuery->count() == 1) {
             return $serverQuery->first();
         }
@@ -85,6 +89,7 @@ class SelectServerPage extends TelegramPage
         $serverId = $requestDto->getValue();
         $server = $requestDto->getReceiverBot()->servers()
             ->where('status', ServerStatusEnum::Active->value)
+            ->where('sale_status', ServerSaleStatusEnum::Active->value)
             ->where('id', $serverId)
             ->first();
         if (is_null($server)) {
@@ -133,7 +138,10 @@ class SelectServerPage extends TelegramPage
 
     protected function keyboard()
     {
-        $allServer = $this->receiverBot->servers()->where('is_active', true)->get();
+        $allServer = $this->receiverBot->servers()
+            ->where('status', ServerStatusEnum::Active->value)
+            ->where('sale_status', ServerSaleStatusEnum::Active->value)
+            ->get();
         $numberOfBotInRow = 2;
         $arrayIndex = 0;
         $botButton = [];

@@ -10,6 +10,7 @@ use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentMethodVariable\Cart2CartEnum;
 use App\Enums\PaymentStatusEnum;
+use App\Enums\ServerSaleStatusEnum;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\ReceivedCartToCartPhotoEvent;
@@ -70,7 +71,10 @@ class CartToCartPage extends TelegramPage
         $buyMessageRow = $this->receiverBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
         $botMessage = empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
         $creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
-        $firstServer = $this->receiverBot->servers()->where('status', ServerStatusEnum::Active->value)->first();
+        $firstServer = $this->receiverBot->servers()
+            ->where('status', ServerStatusEnum::Active->value)
+            ->where('sale_status', ServerSaleStatusEnum::Active->value)
+            ->first();
         $botMessage .= "\n";
         $botMessage .= __('pages.cart_to_cart.create_account_price') . ' : <code>' . number_format($this->receiverBot->create_price) . ' ' . $creditCurrency . '</code>' . "\n";
         if (is_null($firstServer)) {

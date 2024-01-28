@@ -7,6 +7,7 @@ use App\DTO\Telegram\Buttons\BooleanButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\Enums\ServerSaleStatusEnum;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
@@ -79,6 +80,7 @@ class ServerShowPage extends TelegramPage
             'ps' => 'password',
             'pa' => 'panel',
             's' => 'status',
+            'ss' => 'sale_status',
             'c' => 'connect_to_admin',
 //            'pc' => 'payment_cycle',
             'pp' => 'payment_price',
@@ -106,6 +108,11 @@ class ServerShowPage extends TelegramPage
                 if ($value == ServerStatusEnum::Active->value && !resolve(AccountService::class)->getInbound($id)) {
                     return false;
                 }
+            }
+            if ($variableName == 'ss') {
+                $value = ($this->selectedServer->sale_status == ServerSaleStatusEnum::Active->value)
+                    ? ServerSaleStatusEnum::Deactivate->value
+                    : ServerSaleStatusEnum::Active->value;
             }
             if ($variableName == 'pc') {
                 $value = $value * 1024 * 1024;
@@ -204,6 +211,7 @@ class ServerShowPage extends TelegramPage
                 '<b>' . __('pages.server_show.username') . '</b> : <code>' . (empty($this->selectedServer->username) ? '⛔️' : $this->selectedServer->username) . "</code>\n" .
                 '<b>' . __('pages.server_show.password') . '</b> : <code>' . (empty($this->selectedServer->password) ? '⛔️' : maskText($this->selectedServer->password, 1)) . "</code>\n" .
                 '<b>' . __('pages.server_show.status') . '</b> : <code>' . $this->selectedServer->status->title() . "</code>\n" .
+                '<b>' . __('pages.server_show.sale_status') . '</b> : <code>' . $this->selectedServer->sale_status->title() . "</code>\n" .
 //                '<b>' . __('pages.server_show.payment_cycle') . "</b> :\n<code>" . (empty($this->selectedServer->payment_cycle) ? '⛔️' : formatBytes($this->selectedServer->payment_cycle)) . "</code>\n" .
                 '<b>' . __('pages.server_show.payment_price') . '</b> : <code>' . (empty($this->selectedServer->payment_price) ? '⛔️' : number_format($this->selectedServer->payment_price)) . ' تومان ' . "</code>\n";
             if ($this->user->accessLevel == AccessLevelEnum::Admin) {
@@ -249,6 +257,7 @@ class ServerShowPage extends TelegramPage
             $buttonTitle .= ' ' . __('telegram.doing');
             $actionButtons[] = $promptButton->setTitle(__('pages.edit') . __('pages.server_show.domain'))->setVariableName('d')->render();
             $actionButtons[] = $booleanButton->setTitle($buttonTitle)->setVariableName('s')->setVariableValue(1)->render();
+            $actionButtons[] = $booleanButton->setTitle(__('pages.server_show.sale_status_title'))->setVariableName('ss')->setVariableValue(1)->render();
             /*$actionButtons[] = array_merge(
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_cycle'))->setVariableName('pc')->render(),
                 $promptButton->setTitle(__('pages.edit') . __('pages.server_show.payment_price'))->setVariableName('pp')->render()

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ServerSaleStatusEnum;
 use App\Enums\ServerStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -25,6 +26,7 @@ return new class () extends Migration {
             $table->unsignedBigInteger('payment_cycle')->default('1073741824');
             $table->float('payment_price', 20, 2);
             $table->string('status')->default(ServerStatusEnum::Disable->value);
+            $table->string('sale_status')->default(ServerSaleStatusEnum::Active->value);
             $table->timestamps();
         });
     }
