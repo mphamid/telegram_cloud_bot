@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Enums\BulkMessageUserStatusEnum;
+use App\Models\BulkMessageUser;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Throwable;
+
+class BulkSendJob implements ShouldQueue
+{
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
+
+    private BulkMessageUser $bulkMessageUser;
+
+    /**
+     * Create a new job instance.
+     */
+    public function __construct(string $receiverUserId)
+    {
+        $this->bulkMessageUser = BulkMessageUser::query()
+            ->with(['user', 'bot', 'bulkMessage'])
+            ->where('id', $receiverUserId)
+            ->first();
+    }
+
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        try {
+            $message = '123';/*Telegram::bot($this->bulkMessageUser->bot->username)->sendMessage([
+                'chat_id' => $this->bulkMessageUser->user->account_id,
+                'parse_mode' => 'HTML',
+                'text' => $this->bulkMessageUser->bulkMessage->text
+            ]);*/
+            $this->bulkMessageUser->status = BulkMessageUserStatusEnum::Success;
+            $this->bulkMessageUser->message_id = $message->get('message_id');
+        } catch (Throwable $exception) {
+            $this->bulkMessageUser->status = BulkMessageUserStatusEnum::Failed;
+        }
+        $this->bulkMessageUser->save();
+
+    }
+}

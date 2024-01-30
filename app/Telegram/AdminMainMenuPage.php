@@ -11,6 +11,7 @@ use App\Models\Bot;
 use App\Models\Server;
 use App\Models\SpentBotCredit;
 use App\Models\User;
+use App\Telegram\BatchMessage\BatchSelectTypePage;
 use App\Telegram\BotManagement\BotListPage;
 use App\Telegram\ServerManagement\ServerListPage;
 use App\Telegram\UserManagement\UserManagementPage;
@@ -57,7 +58,7 @@ class AdminMainMenuPage extends TelegramPage
             [(new ChangePageButton())->setTitle(__('pages.user_management.button'))
                 ->setPage((new PageDto())->setPage(UserManagementPage::class))->render()],
             [(new ChangePageButton())->setTitle(__('pages.batch_message.button'))
-                ->setPage((new PageDto())->setPage(ReportListPage::class))->render()],
+                ->setPage((new PageDto())->setPage(BatchSelectTypePage::class))->render()],
             /*[(new ChangePageButton())->setTitle(__('pages.report.button'))
                 ->setPage((new PageDto())->setPage(ReportListPage::class))->render()],*/
         ]);

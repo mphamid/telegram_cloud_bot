@@ -3,22 +3,19 @@
 namespace App\Telegram\BatchMessage;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\Enums\BulkMessageStatusEnum;
 use App\Enums\BulkMessageTypeEnum;
-use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
-use App\Models\Bot;
 use App\Models\BulkMessage;
-use App\Models\Server;
-use App\Models\SpentBotCredit;
 use App\Models\User;
-use App\Telegram\BotManagement\BotListPage;
-use App\Telegram\ReportListPage;
-use App\Telegram\ServerManagement\ServerListPage;
-use App\Telegram\UserManagement\UserManagementPage;
+use App\Telegram\AdminMainMenuPage;
+use App\Telegram\ResellerMainMenuPage;
+use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class BatchSelectTypePage extends TelegramPage
 {
@@ -37,6 +34,15 @@ class BatchSelectTypePage extends TelegramPage
         return [AccessLevelEnum::Admin];
     }
 
+    /**
+     * @param User $user
+     * @param $receiverBot
+     * @param string|null $id
+     * @param string $variableName
+     * @param string|null $value
+     * @return bool
+     * @throws TelegramSDKException
+     */
     public function setVariable(User $user, $receiverBot, ?string $id, string $variableName, ?string $value): bool
     {
         $createArray = [
@@ -51,7 +57,13 @@ class BatchSelectTypePage extends TelegramPage
             'su' => BulkMessageTypeEnum::ServerUsers->value
         };
         $bulkMessage = BulkMessage::query()->create(['send_date' => $createArray]);
-
+        TelegramPageManager::getPageClass((new BulkMessage())->callBackKey)
+            ->process(
+                user: $user,
+                receiverBot: $receiverBot,
+                pageDto: (new ChangePageDto())->setPage(BulkMessage::class)->setId($bulkMessage->id),
+                messageId: $receiverBot->pivot->menu_message_id
+            );
         return false;
     }
 
@@ -63,9 +75,24 @@ class BatchSelectTypePage extends TelegramPage
     protected function keyboard()
     {
         $promptButton = (new PromptButton())->setPage($this->pageDto);
-        return $this->inlineKeyboard([
-            [$promptButton->setTitle(__('pages.batch_message.user_group.all_user'))
-                ->setVariableName('au')->render()],
-        ]);
+        $buttonArray[] = [
+            $promptButton->setTitle(__('pages.batch_message.user_group.all_user'))
+            ->setVariableName('au')->render()
+        ];
+        $buttonArray[] = $this->navigationButton();
+
+        return $this->inlineKeyboard(array_values($buttonArray));
+
+    }
+
+    private function navigationButton(): array
+    {
+        $mainPage = ($this->user->accessLevel == AccessLevelEnum::Admin)
+            ? (new PageDto())->setPage(AdminMainMenuPage::class)
+            : (new PageDto())->setPage(ResellerMainMenuPage::class);
+
+        return [
+            (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+        ];
     }
 }

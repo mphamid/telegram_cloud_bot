@@ -8,4 +8,26 @@ use Illuminate\Database\Eloquent\Model;
 class BulkMessageUser extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'bulk_message_id',
+        'bot_id',
+        'user_id',
+        'message_id',
+        'status'
+    ];
+
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
+    public function bot()
+    {
+        return $this->hasOne(Bot::class);
+    }
+
+    public function bulkMessage()
+    {
+        return $this->hasOne(BulkMessage::class);
+    }
 }

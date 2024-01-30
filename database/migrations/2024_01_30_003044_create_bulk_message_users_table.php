@@ -5,8 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,9 +13,15 @@ return new class extends Migration
     {
         Schema::create('bulk_message_users', function (Blueprint $table) {
             $table->foreignUlid('bulk_message_id');
+            $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
+            $table->string('message_id')->nullable()->default(null);
             $table->string('status')->default(BulkMessageUserStatusEnum::Init->value);
             $table->timestamps();
+        });
+        Schema::table('payment_sent_messages', function (Blueprint $table) {
+            $table->foreign('bot_id')->references('id')->on('bots');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 

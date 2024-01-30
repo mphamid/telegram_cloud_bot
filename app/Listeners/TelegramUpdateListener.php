@@ -188,7 +188,7 @@ class TelegramUpdateListener
         if (count($botManager->getBots()) != $botCount) {
             loadBotConfiguration();
             App::forgetInstance(BotsManager::class);
-            App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+            App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
         }
         $chat = $telegramUpdateEvent->update?->getChat();
         if ($chat->isEmpty()) {

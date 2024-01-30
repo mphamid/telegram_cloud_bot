@@ -18,6 +18,11 @@ class BulkMessage extends Model
         'status' => BulkMessageStatusEnum::class,
     ];
 
+    public function receiverUser()
+    {
+        return $this->hasMany(BulkMessageUser::class);
+    }
+
     public function sendTo()
     {
         return $this->morphTo('send_to');

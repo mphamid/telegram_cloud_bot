@@ -24,7 +24,19 @@ class Bot extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'username', 'token', 'credit', 'create_fee', 'charge_fee', 'create_price', 'user_first_credit', 'welcome_message', 'server_selection', 'is_active'];
+    protected $fillable = [
+        'name',
+        'username',
+        'token',
+        'credit',
+        'create_fee',
+        'charge_fee',
+        'create_price',
+        'user_first_credit',
+        'welcome_message',
+        'server_selection',
+        'is_active'
+    ];
 
     protected $casts = [
         'server_selection' => ServerSelectionType::class,
