@@ -57,11 +57,11 @@ class BatchSelectTypePage extends TelegramPage
             'su' => BulkMessageTypeEnum::ServerUsers->value
         };
         $bulkMessage = BulkMessage::query()->create($createArray);
-        TelegramPageManager::getPageClass((new BulkMessage())->callBackKey)
+        TelegramPageManager::getPageClass((new BatchMessagePage())->callBackKey)
             ->process(
                 user: $user,
                 receiverBot: $receiverBot,
-                pageDto: (new ChangePageDto())->setPage(BulkMessage::class)->setId($bulkMessage->id),
+                pageDto: (new ChangePageDto())->setPage(BatchMessagePage::class)->setId($bulkMessage->id),
                 messageId: $receiverBot->pivot->menu_message_id
             );
         return false;

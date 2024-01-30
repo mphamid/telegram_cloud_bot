@@ -4,7 +4,6 @@ namespace App\Exceptions;
 
 use App\Models\Bot;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Illuminate\Support\Facades\App;
 use mphamid\ServiceRepository\ServiceException;
 use Telegram\Bot\Objects\Update as UpdateObject;
 use Throwable;
@@ -31,9 +30,10 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
     public function render($request, Throwable $e)
     {
-        if ($request->routeIs('telegram.webhook') ) {
+        if ($request->routeIs('telegram.webhook')) {
             $bot = Bot::query()->findOrFail($request->bot);
             $webhookUpdate = new UpdateObject($request->json());
             if (empty($webhookUpdate)) {
@@ -47,6 +47,7 @@ class Handler extends ExceptionHandler
                 accountId: $webhookUpdate->getChat()->get('id'),
                 message: $errorMessage
             );
+            return response()->json(['status' => 'error']);
         }
         return parent::render($request, $e);
     }

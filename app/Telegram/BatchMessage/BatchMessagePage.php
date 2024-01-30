@@ -27,7 +27,7 @@ class BatchMessagePage extends TelegramPage
 
     public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
     {
-        $this->bulkMessage = BulkMessage::query()->where('id', $this->pageDto->getId())->first();
+        $this->bulkMessage = BulkMessage::query()->where('id', $pageDto->getId())->first();
         if (is_null($this->bulkMessage)) {
             TelegramPageManager::getPageClass((new BatchSelectTypePage())->callBackKey)
                 ->process(
@@ -59,13 +59,13 @@ class BatchMessagePage extends TelegramPage
     {
         $message = __('pages.batch_message.message_preview') . "\n";
         $message .= "<blockquote>" . $this->bulkMessage->text . "</blockquote>\n";
-        $message .= __('pages.batch_message.sent_types') . " :<code>" . $this->bulkMessage->type->value . "</code>\n";
+        $message .= __('pages.batch_message.sent_type') . " :<code>" . $this->bulkMessage->type->title() . "</code>\n";
         $numberOfUser = null;
         if ($this->bulkMessage->type == BulkMessageTypeEnum::All) {
             $numberOfUser = BotUser::where('is_active', true)->count();
         }
         if (!is_null($numberOfUser)) {
-            $message .= __('pages.batch_message.number_of_user', ['num' => $this->bulkMessage->type->value]);
+            $message .= __('pages.batch_message.number_of_user', ['num' => $numberOfUser]);
         }
 
         return $message;
@@ -74,8 +74,10 @@ class BatchMessagePage extends TelegramPage
     protected function keyboard()
     {
         $actionButton = (new ActionButton())->setPage($this->pageDto);
-        $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.cancel_send'))->setActionName('d')->render();
-        $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.start_send'))->setActionName('s')->render();
+        if ($this->bulkMessage->status == BulkMessageStatusEnum::Init) {
+            $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.cancel_send'))->setActionName('d')->render();
+            $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.start_send'))->setActionName('s')->render();
+        }
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
@@ -93,14 +95,14 @@ class BatchMessagePage extends TelegramPage
         ];
     }
 
-    private function delete(RunActionRequestDto $requestDto): bool
+    public function delete(RunActionRequestDto $requestDto): bool
     {
         return BulkMessage::where('id', $requestDto->getId())
             ->where('status', BulkMessageStatusEnum::Init->value)
             ->delete();
     }
 
-    private function start(RunActionRequestDto $requestDto): bool
+    public function start(RunActionRequestDto $requestDto): bool
     {
         $bulkMessage = BulkMessage::where('id', $requestDto->getId())
             ->where('status', BulkMessageStatusEnum::Init->value)->first();
