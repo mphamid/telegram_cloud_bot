@@ -33,7 +33,7 @@ class Handler extends ExceptionHandler
     }
     public function render($request, Throwable $e)
     {
-        if ($request->routeIs('telegram.webhook') && !App::maintenanceMode()) {
+        if ($request->routeIs('telegram.webhook') ) {
             $bot = Bot::query()->findOrFail($request->bot);
             $webhookUpdate = new UpdateObject($request->json());
             if (empty($webhookUpdate)) {

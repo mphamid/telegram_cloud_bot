@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Enums\BulkMessageStatusEnum;
 use App\Enums\BulkMessageTypeEnum;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class BulkMessage extends Model
 {
     use HasFactory;
+    use HasUlids;
 
     protected $fillable = ['text', 'send_date', 'progress', 'type', 'status'];
 

@@ -123,20 +123,7 @@ class TelegramUpdateListener
             // Response prompt
             if (!empty($this->receiverBot->pivot->last_state)) {
                 [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
-                $result = false;
-                try {
-                    $result = $pageClass->setVariable($this->user, $this->receiverBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
-                } catch (Exception $exception) {
-                    alert(
-                        botUsername: $botUsername,
-                        accountId: $chatId,
-                        message: '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
-                        timeout: 5
-                    );
-
-                    // you can track user message in this block
-                    return;
-                }
+                $result = $pageClass->setVariable($this->user, $this->receiverBot, $dto->getId(), $dto->getVariableName(), $message->get('text'));
                 if ($result) {
                     TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $pageDto->toCallbackData(), $this->receiverBot->pivot->menu_message_id);
                 }
@@ -148,24 +135,14 @@ class TelegramUpdateListener
         if (!is_null($photos)) {
             if (!empty($this->receiverBot->pivot->last_state)) {
                 [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
-                try {
-                    $request = (new SendPhotoRequestDto())
-                        ->setUser($this->user)
-                        ->setReceiverBot($this->receiverBot)
-                        ->setId($dto->getId())
-                        ->setPromptQuestionDto($dto)
-                        ->setPhotos($photos)
-                        ->setCaption($message->get('caption'));
-                    $result = $pageClass->receivePhoto($request);
-                } catch (Exception $exception) {
-                    alert(
-                        botUsername: $botUsername,
-                        accountId: $chatId,
-                        message: '❗️ <b>' . $exception->getMessage() . '</b> ❗️',
-                        timeout: 5
-                    );
-                    return;
-                }
+                $request = (new SendPhotoRequestDto())
+                    ->setUser($this->user)
+                    ->setReceiverBot($this->receiverBot)
+                    ->setId($dto->getId())
+                    ->setPromptQuestionDto($dto)
+                    ->setPhotos($photos)
+                    ->setCaption($message->get('caption'));
+                $result = $pageClass->receivePhoto($request);
                 if ($result) {
                     $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
                     $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
