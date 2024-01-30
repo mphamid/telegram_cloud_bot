@@ -19,7 +19,7 @@ return new class () extends Migration {
             $table->string('status')->default(BulkMessageUserStatusEnum::Init->value);
             $table->timestamps();
         });
-        Schema::table('payment_sent_messages', function (Blueprint $table) {
+        Schema::table('bulk_message_users', function (Blueprint $table) {
             $table->foreign('bot_id')->references('id')->on('bots');
             $table->foreign('user_id')->references('id')->on('users');
         });
