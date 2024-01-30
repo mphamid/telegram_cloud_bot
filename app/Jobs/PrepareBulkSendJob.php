@@ -59,6 +59,7 @@ class PrepareBulkSendJob implements ShouldQueue
                     }
                 });
             $this->bulkMessage->status = BulkMessageStatusEnum::Sending;
+            $this->bulkMessage->send_date = Carbon::now()->format('Y-m-d H:i:s');
             $this->bulkMessage->save();
         }
     }

@@ -56,7 +56,7 @@ class BatchSelectTypePage extends TelegramPage
             'bu' => BulkMessageTypeEnum::BotUsers->value,
             'su' => BulkMessageTypeEnum::ServerUsers->value
         };
-        $bulkMessage = BulkMessage::query()->create(['send_date' => $createArray]);
+        $bulkMessage = BulkMessage::query()->create($createArray);
         TelegramPageManager::getPageClass((new BulkMessage())->callBackKey)
             ->process(
                 user: $user,
@@ -75,10 +75,8 @@ class BatchSelectTypePage extends TelegramPage
     protected function keyboard()
     {
         $promptButton = (new PromptButton())->setPage($this->pageDto);
-        $buttonArray[] = [
-            $promptButton->setTitle(__('pages.batch_message.user_group.all_user'))
-            ->setVariableName('au')->render()
-        ];
+        $buttonArray[] = $promptButton->setTitle(__('pages.batch_message.user_group.all_user'))
+            ->setVariableName('au')->render();
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
