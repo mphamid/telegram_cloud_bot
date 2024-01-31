@@ -43,7 +43,7 @@ class PrepareBulkSendJob implements ShouldQueue
         }
         if ($this->bulkMessage->type == BulkMessageTypeEnum::All) {
             $messageCount = 0;
-            $delaySecond = 10;
+            $delaySecond = 5;
             $messagePerSecond = 30;
             $runTime = Carbon::now()->addSeconds($delaySecond);
             BotUser::query()->where('is_active', true)->orderBy('user_id')

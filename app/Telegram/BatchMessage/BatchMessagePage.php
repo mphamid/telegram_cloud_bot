@@ -60,6 +60,7 @@ class BatchMessagePage extends TelegramPage
         $message = __('pages.batch_message.message_preview') . "\n";
         $message .= "<blockquote>" . $this->bulkMessage->text . "</blockquote>\n";
         $message .= __('pages.batch_message.sent_type') . " :<code>" . $this->bulkMessage->type->title() . "</code>\n";
+        $message .= __('pages.batch_message.send_status') . " :<code>" . $this->bulkMessage->status->title() . "</code>\n";
         $numberOfUser = null;
         if ($this->bulkMessage->type == BulkMessageTypeEnum::All) {
             $numberOfUser = BotUser::where('is_active', true)->count();
@@ -72,10 +73,12 @@ class BatchMessagePage extends TelegramPage
             } else {
                 $message .= __('pages.batch_message.now_number_of_user', ['num' => $numberOfUser]);
             }
+            $message .= "\n";
         }
-        $this->progressPercentage = $this->bulkMessage->progress;
-        $message .= $this->showProgressBar();
-        $message .= __('pages.batch_message.send_status') . " :<code>" . $this->bulkMessage->status->title() . "</code>\n";
+        if (in_array($this->bulkMessage->status, [BulkMessageStatusEnum::Prepare, BulkMessageStatusEnum::Sending])) {
+            $this->progressPercentage = $this->bulkMessage->progress;
+            $message .= $this->showProgressBar();
+        }
         return $message;
     }
 
