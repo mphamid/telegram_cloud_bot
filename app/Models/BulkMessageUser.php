@@ -21,15 +21,15 @@ class BulkMessageUser extends Model
 
     public function user()
     {
-        return $this->hasOne(User::class);
+        return $this->belongsTo(User::class);
     }
     public function bot()
     {
-        return $this->hasOne(Bot::class);
+        return $this->belongsTo(Bot::class);
     }
 
     public function bulkMessage()
     {
-        return $this->hasOne(BulkMessage::class);
+        return $this->belongsTo(BulkMessage::class);
     }
 }
