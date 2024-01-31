@@ -12,6 +12,7 @@ return new class () extends Migration {
     public function up(): void
     {
         Schema::create('bulk_message_users', function (Blueprint $table) {
+            $table->ulid('id')->primary();
             $table->foreignUlid('bulk_message_id');
             $table->foreignUlid('bot_id');
             $table->foreignUlid('user_id');
