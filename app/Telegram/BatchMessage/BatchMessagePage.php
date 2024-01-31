@@ -97,6 +97,13 @@ class BatchMessagePage extends TelegramPage
 
     private function navigationButton(): array
     {
+        if (empty($this->user->accessLevel)) {
+            if (in_array($this->user->account_id, config('telegram.admin.user_ids'))) {
+                $this->user->accessLevel = AccessLevelEnum::Admin;
+            } else {
+                $this->user->accessLevel = AccessLevelEnum::Reseller;
+            }
+        }
         $mainPage = ($this->user->accessLevel == AccessLevelEnum::Admin)
             ? (new PageDto())->setPage(AdminMainMenuPage::class)
             : (new PageDto())->setPage(ResellerMainMenuPage::class);
