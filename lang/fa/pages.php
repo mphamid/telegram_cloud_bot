@@ -232,6 +232,8 @@ return [
         'please_select_server' => 'لطفا سرور مورد نظر را انتخاب کنید',
         'sent_type' => 'نوع ارسال پیام',
         'send_status' => 'وضعیت ارسال',
+        'progress' => 'پیشرفت',
+        'send_date' => 'زمان ارسال',
         'feature_number_of_user' => 'تعداد :num پیام به کاربران ارسال خواهد شد',
         'now_number_of_user' => 'در حال ارسال :num پیام به کاربران',
         'passed_number_of_user' => 'تعداد :num پیام ارسال شد',

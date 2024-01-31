@@ -18,6 +18,7 @@ class BulkMessage extends Model
     protected $casts = [
         'type' => BulkMessageTypeEnum::class,
         'status' => BulkMessageStatusEnum::class,
+        'date' => 'date',
     ];
 
     public function receiverUser()
