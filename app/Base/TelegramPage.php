@@ -166,7 +166,7 @@ abstract class TelegramPage
      * @param int $refreshSec
      * @return string
      */
-    public function progressBar(int $refreshSec = 3, int $totalCharacters = 20): string
+    public function showProgressBar(int $refreshSec = 3, int $totalCharacters = 20): string
     {
         if ($this->progressPercentage >= 100) {
             return '';

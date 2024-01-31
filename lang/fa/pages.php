@@ -231,7 +231,10 @@ return [
         'please_select_bot' => 'لطفا بات مورد نظر را انتخاب کنید',
         'please_select_server' => 'لطفا سرور مورد نظر را انتخاب کنید',
         'sent_type' => 'نوع ارسال پیام',
-        'number_of_user' => 'تعداد :num پیام به کاربران ارسال خواهد شد',
+        'send_status' => 'وضعیت ارسال',
+        'feature_number_of_user' => 'تعداد :num پیام به کاربران ارسال خواهد شد',
+        'now_number_of_user' => 'در حال ارسال :num پیام به کاربران',
+        'passed_number_of_user' => 'تعداد :num پیام ارسال شد',
         'cancel_send' => '❌ انصراف از ارسال',
         'start_send' => '✅ شروع ارسال',
         'user_group' => [

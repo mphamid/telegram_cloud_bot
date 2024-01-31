@@ -65,9 +65,17 @@ class BatchMessagePage extends TelegramPage
             $numberOfUser = BotUser::where('is_active', true)->count();
         }
         if (!is_null($numberOfUser)) {
-            $message .= __('pages.batch_message.number_of_user', ['num' => $numberOfUser]);
+            if ($this->bulkMessage->status == BulkMessageStatusEnum::Completed) {
+                $message .= __('pages.batch_message.passed_number_of_user', ['num' => $numberOfUser]);
+            } elseif ($this->bulkMessage->status == BulkMessageStatusEnum::Init) {
+                $message .= __('pages.batch_message.feature_number_of_user', ['num' => $numberOfUser]);
+            } else {
+                $message .= __('pages.batch_message.now_number_of_user', ['num' => $numberOfUser]);
+            }
         }
-
+        $this->progressPercentage = $this->bulkMessage->progress;
+        $message .= $this->showProgressBar();
+        $message .= __('pages.batch_message.send_status') . " :<code>" . $this->bulkMessage->status->title() . "</code>\n";
         return $message;
     }
 

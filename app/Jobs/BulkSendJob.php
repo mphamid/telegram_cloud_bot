@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Enums\BulkMessageStatusEnum;
 use App\Enums\BulkMessageUserStatusEnum;
 use App\Models\BulkMessageUser;
 use Illuminate\Bus\Queueable;
@@ -48,6 +49,15 @@ class BulkSendJob implements ShouldQueue
             $this->bulkMessageUser->status = BulkMessageUserStatusEnum::Failed;
         }
         $this->bulkMessageUser->save();
-
+        $bulkMessageRow = $this->bulkMessageUser->bulkMessage;
+        $totalMessages = $bulkMessageRow->receiverUser()->count();
+        $initMessages = $bulkMessageRow->receiverUser()->where('status', BulkMessageUserStatusEnum::Init->value)->count();
+        if ($initMessages == 0) {
+            $bulkMessageRow->status = BulkMessageStatusEnum::Completed;
+            $bulkMessageRow->progress = 100;
+        } else {
+            $bulkMessageRow->progress = (($totalMessages - $initMessages) / $totalMessages) * 100;
+        }
+        $bulkMessageRow->save();
     }
 }
