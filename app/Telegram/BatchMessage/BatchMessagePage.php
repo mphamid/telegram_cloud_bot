@@ -6,6 +6,7 @@ use App\Base\TelegramPage;
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\RunActionRequestDto;
@@ -16,9 +17,11 @@ use App\Jobs\PrepareBulkSendJob;
 use App\Models\Bot;
 use App\Models\BotUser;
 use App\Models\BulkMessage;
+use App\Models\Server;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\ResellerMainMenuPage;
+use App\Telegram\ServerManagement\ServerShowPage;
 
 class BatchMessagePage extends TelegramPage
 {
@@ -51,6 +54,8 @@ class BatchMessagePage extends TelegramPage
         return match ($getActionName) {
             'd' => 'delete',
             's' => 'start',
+            'sb' => 'setBot',
+            'ss' => 'setServer',
             default => $getActionName
         };
     }
@@ -60,10 +65,29 @@ class BatchMessagePage extends TelegramPage
         $message = __('pages.batch_message.message_preview') . "\n";
         $message .= "<blockquote>" . $this->bulkMessage->text . "</blockquote>\n";
         $message .= __('pages.batch_message.sent_type') . " :<code>" . $this->bulkMessage->type->title() . "</code>\n";
+        if (!is_null($this->bulkMessage->sendTo)) {
+            if ($this->bulkMessage->type == BulkMessageTypeEnum::BotUsers) {
+                /** @var Bot $bot */
+                $bot = $this->bulkMessage->sendTo;
+                $message .= __('pages.batch_message.selected_bot') . " :\n<code>" . $bot->name . ' (' . $bot->username . ")</code>\n";
+            }
+            if ($this->bulkMessage->type == BulkMessageTypeEnum::ServerUsers) {
+                /** @var Server $server */
+                $server = $this->bulkMessage->sendTo;
+                $message .= __('pages.batch_message.selected_server') . " :\n<code>" . $server->show_title . ' (' . $server->bots()->first()->username . ")</code>\n";
+            }
+        }
         $message .= __('pages.batch_message.send_status') . " :<code>" . $this->bulkMessage->status->title() . "</code>\n";
         $numberOfUser = null;
         if ($this->bulkMessage->type == BulkMessageTypeEnum::All) {
             $numberOfUser = BotUser::where('is_active', true)->count();
+        }
+        if (!is_null($this->bulkMessage->sendTo)) {
+            if ($this->bulkMessage->type == BulkMessageTypeEnum::BotUsers) {
+                $numberOfUser = $this->bulkMessage->sendTo->users()->count();
+            } elseif ($this->bulkMessage->type == BulkMessageTypeEnum::ServerUsers) {
+                $numberOfUser = $this->bulkMessage->sendTo->accounts()->count('user_id');
+            }
         }
         if (!is_null($numberOfUser)) {
             if ($this->bulkMessage->status == BulkMessageStatusEnum::Completed) {
@@ -84,13 +108,17 @@ class BatchMessagePage extends TelegramPage
 
     protected function keyboard()
     {
-        $actionButton = (new ActionButton())->setPage($this->pageDto);
         if ($this->bulkMessage->status == BulkMessageStatusEnum::Init) {
+            if (is_null($this->bulkMessage->sendTo)) {
+                $buttonArray = $this->typeActionButtons();
+            }
+            $actionButton = (new ActionButton())->setPage($this->pageDto);
             $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.cancel_send'))->setActionName('d')->render();
-            $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.start_send'))->setActionName('s')->render();
+            if (!is_null($this->bulkMessage->sendTo) || $this->bulkMessage->type == BulkMessageTypeEnum::All) {
+                $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.start_send'))->setActionName('s')->render();
+            }
         }
         $buttonArray[] = $this->navigationButton();
-
         return $this->inlineKeyboard(array_values($buttonArray));
 
     }
@@ -103,6 +131,8 @@ class BatchMessagePage extends TelegramPage
 
         return [
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.batch_message.button'))
+                ->setPage((new PageDto())->setPage(BatchSelectTypePage::class))->render(),
         ];
     }
 
@@ -125,5 +155,114 @@ class BatchMessagePage extends TelegramPage
         dispatch(new PrepareBulkSendJob($bulkMessage->id))->onQueue('bulkSend');
 
         return true;
+    }
+
+    public function setBot(RunActionRequestDto $requestDto): bool
+    {
+        $bulkMessage = BulkMessage::where('id', $requestDto->getId())
+            ->where('status', BulkMessageStatusEnum::Init->value)->first();
+        if (is_null($bulkMessage)) {
+            return false;
+        }
+        $bot = Bot::query()->where('username', $requestDto->getValue())->first();
+        if (is_null($bot)) {
+            return false;
+        }
+        $bulkMessage->sendTo()->associate($bot);
+        $bulkMessage->save();
+        dispatch(new PrepareBulkSendJob($bulkMessage->id))->onQueue('bulkSend');
+
+        return true;
+    }
+
+
+    public function setServer(RunActionRequestDto $requestDto): bool
+    {
+        $bulkMessage = BulkMessage::where('id', $requestDto->getId())
+            ->where('status', BulkMessageStatusEnum::Init->value)->first();
+        if (is_null($bulkMessage)) {
+            return false;
+        }
+        $server = Server::query()->where('id', $requestDto->getValue())->first();
+        if (is_null($server)) {
+            return false;
+        }
+        $bulkMessage->sendTo()->associate($server);
+        $bulkMessage->save();
+        dispatch(new PrepareBulkSendJob($bulkMessage->id))->onQueue('bulkSend');
+
+        return true;
+    }
+
+    private function typeActionButtons()
+    {
+        if ($this->bulkMessage->type == BulkMessageTypeEnum::BotUsers) {
+            return $this->selectBot();
+        }
+        if ($this->bulkMessage->type == BulkMessageTypeEnum::ServerUsers) {
+            return $this->selectServer();
+        }
+        return [];
+    }
+
+    private function selectServer(): array
+    {
+        $Servers = Server::query()->with('bots')->paginate(5, ['*'], 'page', $this->pageDto->getPageNumber());
+        $buttonArray[] = [
+            (new TitleButton())->setTitle(__('pages.server_show.domain'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.panel'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.status'))->render(),
+            (new TitleButton())->setTitle(__('pages.server_show.name'))->render(),
+        ];
+        $bt = (new ActionButton())->setPage($this->pageDto)->setActionName('ss');
+        /** @var Server $server */
+        foreach ($Servers as $server) {
+            $bt->setValue($server->id);
+            $buttonArray[] = array_merge(
+                $bt->setTitle($server->domain)->render(),
+                $bt->setTitle($server->panel)->render(),
+                $bt->setTitle($server->status->title())->render(),
+                $bt->setTitle($server->name)->render()
+            );
+        }
+        $page = (new PageDto())->setPage(self::class);
+        $paginationKey = $this->getPaginateKey($Servers, $page);
+        if (!empty($paginationKey)) {
+            $buttonArray[] = $paginationKey;
+        }
+
+        return $buttonArray;
+    }
+
+    private function selectBot(): array
+    {
+        $allBots = Bot::query()->paginate(5, ['*'], 'page', $this->pageDto->getPageNumber());
+        $arrayIndex = 0;
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.bot_show.username'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_show.status'))->render(),
+            (new TitleButton())->setTitle(__('pages.bot_show.name'))->render(),
+        ];
+        $bt = (new ActionButton())->setPage($this->pageDto)->setActionName('sb');
+        /** @var Bot $bot */
+        foreach ($allBots as $bot) {
+            if ($bot->username == config('telegram.admin.bot_username')) {
+                continue;
+            }
+            $bt->setValue($bot->username);
+            $title = empty($bot->name) ? $bot->username : $bot->name;
+            $buttonArray[$arrayIndex++] = array_merge(
+                $bt->setTitle($bot->username)->render(),
+                $bt->setTitle($bot->is_active ? "✅" : "❌")->render(),
+                $bt->setTitle($title)->render()
+            );
+        }
+        $page = (new PageDto())->setPage(self::class);
+        $paginationKey = $this->getPaginateKey($allBots, $page);
+        if (!empty($paginationKey)) {
+            $buttonArray[] = $paginationKey;
+        }
+
+        return $buttonArray;
     }
 }

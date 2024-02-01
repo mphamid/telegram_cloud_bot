@@ -18,7 +18,7 @@ return new class () extends Migration {
             $table->tinyInteger('progress');
             $table->string('status')->default(BulkMessageStatusEnum::Init->value);
             $table->string('type')->nullable();
-            $table->nullableMorphs('send_to');
+            $table->nullableUlidMorphs('send_to');
             $table->timestamps();
         });
     }

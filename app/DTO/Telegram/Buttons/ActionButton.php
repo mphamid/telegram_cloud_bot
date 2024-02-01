@@ -18,7 +18,7 @@ use mphamid\ServiceRepository\BaseDto;
  */
 class ActionButton extends BaseDto
 {
-    protected string $title;
+    protected ?string $title;
 
     protected PageDto $page;
 
@@ -28,12 +28,13 @@ class ActionButton extends BaseDto
 
     public function render(): array
     {
+        $text = empty($this->title) ? '--' : $this->title;
         $dto = (new RunActionDto())
             ->setPageKey($this->page->getPageKeyWithPageNumber())
             ->setId($this->page->getId())
             ->setActionName($this->actionName)
             ->setValue($this->value);
-        $returnArray[] = ['text' => $this->title, 'callback_data' => $dto->toCallbackData()];
+        $returnArray[] = ['text' => $text, 'callback_data' => $dto->toCallbackData()];
 
         return $returnArray;
     }

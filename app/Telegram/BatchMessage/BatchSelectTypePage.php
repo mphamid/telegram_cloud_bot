@@ -29,6 +29,8 @@ class BatchSelectTypePage extends TelegramPage
     {
         $this->variableMessage = [
             'au' => __('pages.batch_message.message_prompt.all_user'),
+            'bu' => __('pages.batch_message.message_prompt.all_bot_user'),
+            'su' => __('pages.batch_message.message_prompt.all_server_user'),
         ];
     }
 
@@ -110,6 +112,10 @@ class BatchSelectTypePage extends TelegramPage
         $promptButton = (new PromptButton())->setPage($this->pageDto);
         $buttonArray[] = $promptButton->setTitle(__('pages.batch_message.user_group.all_user'))
             ->setVariableName('au')->render();
+        $buttonArray[] = $promptButton->setTitle(__('pages.batch_message.user_group.all_bot_user'))
+            ->setVariableName('bu')->render();
+        $buttonArray[] = $promptButton->setTitle(__('pages.batch_message.user_group.all_server_user'))
+            ->setVariableName('su')->render();
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));
@@ -123,6 +129,7 @@ class BatchSelectTypePage extends TelegramPage
             : (new PageDto())->setPage(ResellerMainMenuPage::class);
 
         return [
+            (new ChangePageButton())->setTitle(__('pages.refresh'))->setPage($this->pageDto)->render(),
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
         ];
     }
