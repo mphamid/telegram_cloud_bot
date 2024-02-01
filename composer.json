@@ -19,7 +19,8 @@
         "mphamid/service-repository": "^1.0",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "symfony/process": "^6.4",
-        "vxm/laravel-async": "^4.1"
+        "vxm/laravel-async": "^4.1",
+        "ext-gd": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",

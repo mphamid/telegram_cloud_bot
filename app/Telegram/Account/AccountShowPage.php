@@ -61,6 +61,17 @@ class AccountShowPage extends TelegramPage
         if (!File::exists($filePath)) {
             QrCode::format('png')->size(300)
                 ->generate($account->link, $filePath);
+            $border = 30;
+            $im = imagecreatefrompng($filePath);
+            $width = ImageSx($im);
+            $height = ImageSy($im);
+            $img_adj_width = $width + 2 * $border;
+            $img_adj_height = $height + 2 * $border;
+            $newImage = imagecreatetruecolor($img_adj_width, $img_adj_height);
+            $border_color = imagecolorallocate($newImage, 255, 255, 255);
+            imagefilledrectangle($newImage, 0, 0, $img_adj_width, $img_adj_height, $border_color);
+            imageCopyResized($newImage, $im, $border, $border, 0, 0, $width, $height, $width, $height);
+            ImagePNG($newImage, $filePath);
         }
         try {
             Telegram::bot($requestDto->getReceiverBot()->username)->deleteMessage([
@@ -94,7 +105,7 @@ class AccountShowPage extends TelegramPage
         $message .= '<b>' . __('client_pages.account_show.buy_date') . "</b> :\n <code>" . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . "</b> :\n <code>" . formatBytes($account->unpaid_bandwidth) . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . $remainingCredit . ' ' . __('currency.IRT') . "</code>\n";
-//        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . "</b> :\n <code>" . formatBytes($remainingBandwidth) . "</code>\n";
+        //        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . "</b> :\n <code>" . formatBytes($remainingBandwidth) . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.connected_server') . "</b> : <code>" . $account->server->show_title . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.status') . "</b> : <code>" . ($account->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>\n";
 
