@@ -202,7 +202,7 @@ class TelegramUpdateListener
         if (is_null($receiverBot)) {
             $this->user->bot()->syncWithoutDetaching($this->bot->id);
             $this->receiverBot = $this->user->bot()->where('username', $telegramUpdateEvent->botUsername)->first();
-            if ($this->receiverBot->user_first_credit > 0) {
+            if ($this->receiverBot->user_first_credit > 0 && !$this->isResellerUser($telegramUpdateEvent)) {
                 try {
                     DB::connection('mysql')->beginTransaction();
                     $walletService = resolve(WalletRepository::class);

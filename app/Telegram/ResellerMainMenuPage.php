@@ -29,7 +29,7 @@ class ResellerMainMenuPage extends TelegramPage
         $accountCount = $this->receiverBot->account()->count();
         $message = __('pages.reseller_main.welcome') . "\n" . __('pages.reseller_main.summery_report') . "\n";
         $message .= '<b>' . __('pages.reseller_main.connected_users') . '</b> : <code>' . $userCount . "</code>\n";
-        $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : <code>' . number_format($this->receiverBot->credit) . ' ' . $creditCurrency . "</code>\n";
+        $message .= '<b>' . __('pages.reseller_main.credit_amount') . '</b> : <code>' . number_format($this->receiverBot->credit ?? 0) . ' ' . $creditCurrency . "</code>\n";
         $message .= '<b>' . __('pages.reseller_main.active_server_count') . '</b> : <code>' . $serverCount . "</code>\n";
         $message .= '<b>' . __('pages.reseller_main.account_count') . '</b> : <code>' . $accountCount . "</code>\n";
         $message .= '<b>' . __('pages.bot_show.server_selection_type') . '</b> : <code>' . $this->receiverBot->server_selection->title() . "</code>\n";

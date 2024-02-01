@@ -30,7 +30,7 @@ class WalletTransactionListPage extends TelegramPage
      */
     protected function keyboard()
     {
-        $userWallet = $this->user->wallets()->where('currency', 'IRT')->first();
+        $userWallet = $this->user->wallets()->where('bot_id', $this->receiverBot->id)->where('currency', 'IRT')->first();
         $userWalletId = is_null($userWallet) ? 0 : $userWallet->id;
         $transactions = WalletTransaction::query()
             ->where('user_wallet_id', $userWalletId)

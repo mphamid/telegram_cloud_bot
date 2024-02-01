@@ -129,8 +129,8 @@ class BatchSelectTypePage extends TelegramPage
             : (new PageDto())->setPage(ResellerMainMenuPage::class);
 
         return [
-            (new ChangePageButton())->setTitle(__('pages.refresh'))->setPage($this->pageDto)->render(),
             (new ChangePageButton())->setTitle(__('pages.back_to_main_menu'))->setPage($mainPage)->render(),
+            (new ChangePageButton())->setTitle(__('pages.refresh'))->setPage($this->pageDto)->render(),
         ];
     }
 }

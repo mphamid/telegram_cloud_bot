@@ -97,7 +97,11 @@ class ServerShowPage extends TelegramPage
                 }
                 if ($this->selectedServer->status == ServerStatusEnum::Disable) {
                     if ($user->accessLevel != AccessLevelEnum::Admin) {
-                        throw new Exception(__('pages.server_show.cant_change_status'));
+                        alert(
+                            botUsername: $receiverBot->username,
+                            accountId: $user->account_id,
+                            message: __('pages.server_show.cant_change_status')
+                        );
                     }
                     $value = ServerStatusEnum::Active->value;
                 }
