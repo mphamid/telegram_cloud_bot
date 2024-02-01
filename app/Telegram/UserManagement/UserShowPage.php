@@ -9,6 +9,7 @@ use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
+use App\Services\Wallet\WalletRepository;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\ClientMainMenuPage;
 use App\Telegram\ResellerMainMenuPage;
@@ -84,6 +85,7 @@ class UserShowPage extends TelegramPage
         if (is_null($userQuery)) {
             return __('pages.user_management.user_not_found');
         }
+        $wallet = resolve(WalletRepository::class)->getUserWallet($this->receiverBot, $userQuery);
         $message =
             '<b>' . __('pages.user_management.field.account_id') . '</b> : ' . (empty($userQuery->account_id) ? '⛔️' : $userQuery->account_id) . "\n" .
             '<b>' . __('pages.user_management.field.username') . '</b> : ' . (empty($userQuery->username) ? '⛔️' : $userQuery->username) . "\n" .
@@ -91,8 +93,10 @@ class UserShowPage extends TelegramPage
             '<b>' . __('pages.user_management.field.lastname') . '</b> : ' . (empty($userQuery->last_name) ? '⛔️' : $userQuery->last_name) . "\n" .
             '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
             '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
-            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" .
-            '<b>' . __('pages.user_management.field.wallet_amount') . '</b> : ' . (empty($userQuery->wallets->balance) ? '⛔️' : $userQuery->wallets->balance) . "\n";
+            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" ;
+        $message .= '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . number_format($wallet->balance) . "</code>\n";
+        $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . number_format($wallet->blocked_balance) . "</code>\n";
+
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
             $message .= '<b>' . __('pages.user_management.connected_bots') . "</b> : \n" . (empty($userQuery->bot) ? '⛔️' : '@' . implode("\n@", $userQuery->bot->pluck('username')->toArray())) . "\n";
         }

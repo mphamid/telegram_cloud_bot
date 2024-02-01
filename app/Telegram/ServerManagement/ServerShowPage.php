@@ -102,6 +102,7 @@ class ServerShowPage extends TelegramPage
                             accountId: $user->account_id,
                             message: __('pages.server_show.cant_change_status')
                         );
+                        return false;
                     }
                     $value = ServerStatusEnum::Active->value;
                 }
