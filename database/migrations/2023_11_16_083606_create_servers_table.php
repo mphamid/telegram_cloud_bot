@@ -23,7 +23,7 @@ return new class () extends Migration {
             $table->string('password', 255);
             $table->string('panel', 255);
             $table->unsignedInteger('inbound_id')->nullable();
-            $table->unsignedBigInteger('payment_cycle')->default('1073741824');
+            $table->unsignedBigInteger('payment_cycle')->default('3221225472');
             $table->float('payment_price', 20, 2);
             $table->string('status')->default(ServerStatusEnum::Disable->value);
             $table->string('sale_status')->default(ServerSaleStatusEnum::Active->value);
