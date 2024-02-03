@@ -21,7 +21,7 @@ use App\Models\Server;
 use App\Models\User;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\ResellerMainMenuPage;
-use App\Telegram\ServerManagement\ServerShowPage;
+use Carbon\Carbon;
 
 class BatchMessagePage extends TelegramPage
 {
@@ -108,15 +108,18 @@ class BatchMessagePage extends TelegramPage
 
     protected function keyboard()
     {
+        $actionButton = (new ActionButton())->setPage($this->pageDto);
         if ($this->bulkMessage->status == BulkMessageStatusEnum::Init) {
             if (is_null($this->bulkMessage->sendTo)) {
                 $buttonArray = $this->typeActionButtons();
             }
-            $actionButton = (new ActionButton())->setPage($this->pageDto);
             $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.cancel_send'))->setActionName('d')->render();
             if (!is_null($this->bulkMessage->sendTo) || $this->bulkMessage->type == BulkMessageTypeEnum::All) {
                 $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.start_send'))->setActionName('s')->render();
             }
+        }
+        if ($this->bulkMessage->status != BulkMessageStatusEnum::Init && Carbon::now()->greaterThan($this->bulkMessage->created_at->addHours(5))) {
+            $buttonArray[] = $actionButton->setTitle(__('pages.batch_message.cancel_send'))->setActionName('d')->render();
         }
         $buttonArray[] = $this->navigationButton();
         return $this->inlineKeyboard(array_values($buttonArray));
@@ -139,7 +142,7 @@ class BatchMessagePage extends TelegramPage
     public function delete(RunActionRequestDto $requestDto): bool
     {
         return BulkMessage::where('id', $requestDto->getId())
-            ->where('status', BulkMessageStatusEnum::Init->value)
+            ->where('status', '!=', BulkMessageStatusEnum::Completed->value)
             ->delete();
     }
 
