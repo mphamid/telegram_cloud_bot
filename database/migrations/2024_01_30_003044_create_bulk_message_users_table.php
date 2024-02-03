@@ -21,6 +21,8 @@ return new class () extends Migration {
             $table->timestamps();
         });
         Schema::table('bulk_message_users', function (Blueprint $table) {
+            $table->foreign('bulk_message_id')->references('id')->on('bulk_messages')
+                ->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreign('bot_id')->references('id')->on('bots');
             $table->foreign('user_id')->references('id')->on('users');
         });
