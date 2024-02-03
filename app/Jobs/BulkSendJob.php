@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Telegram\Bot\Laravel\Facades\Telegram;
 use Throwable;
 
 class BulkSendJob implements ShouldQueue
@@ -19,7 +20,7 @@ class BulkSendJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private BulkMessageUser $bulkMessageUser;
+    private ?BulkMessageUser $bulkMessageUser;
 
     /**
      * Create a new job instance.
@@ -37,12 +38,15 @@ class BulkSendJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (empty($this->bulkMessageUser)) {
+            return;
+        }
         try {
-            $message = '123';/*Telegram::bot($this->bulkMessageUser->bot->username)->sendMessage([
+            $message = Telegram::bot($this->bulkMessageUser->bot->username)->sendMessage([
                 'chat_id' => $this->bulkMessageUser->user->account_id,
                 'parse_mode' => 'HTML',
                 'text' => $this->bulkMessageUser->bulkMessage->text
-            ]);*/
+            ]);
             $this->bulkMessageUser->status = BulkMessageUserStatusEnum::Success;
             $this->bulkMessageUser->message_id = $message->get('message_id');
         } catch (Throwable $exception) {
