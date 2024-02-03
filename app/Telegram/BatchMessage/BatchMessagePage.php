@@ -228,8 +228,7 @@ class BatchMessagePage extends TelegramPage
                 $bt->setTitle($server->name)->render()
             );
         }
-        $page = (new PageDto())->setPage(self::class);
-        $paginationKey = $this->getPaginateKey($Servers, $page);
+        $paginationKey = $this->getPaginateKey($Servers, $this->pageDto);
         if (!empty($paginationKey)) {
             $buttonArray[] = $paginationKey;
         }
@@ -260,8 +259,7 @@ class BatchMessagePage extends TelegramPage
                 $bt->setTitle($title)->render()
             );
         }
-        $page = (new PageDto())->setPage(self::class);
-        $paginationKey = $this->getPaginateKey($allBots, $page);
+        $paginationKey = $this->getPaginateKey($allBots, $this->pageDto);
         if (!empty($paginationKey)) {
             $buttonArray[] = $paginationKey;
         }
