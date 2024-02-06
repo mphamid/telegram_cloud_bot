@@ -23,6 +23,7 @@ class Account extends Model
         'payment_cycle',
         'paid_bandwidth',
         'unpaid_bandwidth',
+        'last_alert_time',
     ];
 
     public function server()

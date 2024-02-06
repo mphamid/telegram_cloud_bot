@@ -6,12 +6,10 @@ use App\Enums\OrderStatusEnum;
 use App\Models\Account;
 use App\Models\Order;
 use App\Models\Server;
-use App\Services\Server\ServerException;
 use App\Services\Server\SupportedPanel\Sanaei;
 use App\Services\Wallet\WalletRepository;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -79,7 +77,7 @@ class AccountService implements AccountRepository
      */
     public function getBandwidth(string $accountId): bool
     {
-        $account = Account::with('server')->find($accountId);
+        $account = Account::with(['bot', 'user', 'server'])->find($accountId);
         $sanaei = (new Sanaei())->setServer($account->server);
         $accountUsageLog = $sanaei->getBandwidth($account);
         if (is_null($accountUsageLog)) {
@@ -87,26 +85,43 @@ class AccountService implements AccountRepository
         }
         $usedBandwidth = $accountUsageLog->upload_bandwidth + $accountUsageLog->download_bandwidth;
         $bandwidthLimitSize = (config('telegram.account_bandwidth') * (config('telegram.account_reset_percentage') / 100));
-        $account = $accountUsageLog->account;
-        try {
-            DB::beginTransaction();
-            if ($bandwidthLimitSize <= $usedBandwidth) {
-                $walletService = resolve(WalletRepository::class);
+        $walletService = resolve(WalletRepository::class);
+        $userWallet = $walletService->getUserWallet($account->bot, $account->user);
+        if ($bandwidthLimitSize <= $usedBandwidth) {
+            try {
+                DB::beginTransaction();
+                $blockAccount = false;
+                $decreaseAmount = (($usedBandwidth / $account->payment_cycle) * $account->server->payment_price);
+                if ($decreaseAmount > $userWallet->balance) {
+                    $decreaseAmount = $userWallet->balance;
+                    $blockAccount = true;
+                }
                 $walletService->chargeAccount(
                     bot: $account->bot,
                     user: $account->user,
                     serverId: $account->server_id,
                     account: $account,
-                    amount: (($usedBandwidth / $account->payment_cycle) * $account->server->payment_price)
+                    amount: $decreaseAmount
                 );
-                if ($this->restartBandwidth($account)) {
+                if ($blockAccount) {
+                    $this->blockAccount($account);
+                    alert($account->bot->username, $account->user->account_id, __('telegram.bandwidth_alert'), 0);
                     $usedBandwidth = 0;
+                } else {
+                    if ($this->restartBandwidth($account)) {
+                        $usedBandwidth = 0;
+                    }
                 }
+                DB::commit();
+            } catch (Throwable $exception) {
+                DB::rollBack();
+                throw $exception;
             }
-            DB::commit();
-        } catch (Throwable $exception) {
-            DB::rollBack();
-            throw $exception;
+        } elseif (empty($account->last_alert_time) || $account->last_alert_time + 300 > time()) {
+            if ($account->server->payment_price > $userWallet->balance) {
+                alert($account->bot->username, $account->user->account_id, __('telegram.bandwidth_alert'), 0);
+                $account->last_alert_time = time();
+            }
         }
         $account->unpaid_bandwidth = $usedBandwidth;
         return $account->save();
@@ -126,6 +141,24 @@ class AccountService implements AccountRepository
             $account->paid_bandwidth = $account->unpaid_bandwidth;
             $account->unpaid_bandwidth = 0;
 
+            return $account->save();
+        }
+
+        return false;
+    }
+
+    /**
+     * @param string|Account $account
+     * @return bool
+     */
+    public function blockAccount(string|Account $account): bool
+    {
+        if (is_string($account)) {
+            $account = Account::with('server')->find($account);
+        }
+        $sanaei = (new Sanaei())->setServer($account->server);
+        if ($sanaei->disable($account)) {
+            $account->is_active = 0;
             return $account->save();
         }
 

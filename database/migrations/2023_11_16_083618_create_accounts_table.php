@@ -24,6 +24,7 @@ return new class () extends Migration {
             $table->unsignedBigInteger('payment_cycle');
             $table->unsignedBigInteger('paid_bandwidth')->default(0);
             $table->unsignedBigInteger('unpaid_bandwidth')->default(0);
+            $table->integer('last_alert_time')->index();
             $table->timestamps();
         });
         Schema::table('accounts', function (Blueprint $table) {

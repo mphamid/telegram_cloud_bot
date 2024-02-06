@@ -21,8 +21,24 @@ use Throwable;
 
 class Sanaei extends PanelAbstract
 {
-    public function disable()
+    public function disable(string|Account $account): bool
     {
+        if (is_string($account)) {
+            $account = Account::query()->where('id', $account)->first();
+        }
+        $clientArray = [
+            'id' => $account->key,
+            'enable' => false,
+        ];
+        $requestArray = [
+            'id' => $this->serverInfo->getInboundId(),
+            'settings' => json_encode(['clients' => [$clientArray]]),
+        ];
+        $blockAccount = $this->post('/panel/inbound/updateClient/' . $account->key, $requestArray);
+        if (!is_null($blockAccount) && $blockAccount->json('success')) {
+            return true;
+        }
+        return false;
         //        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
         /*id: 1
         settings: {"clients": [{
@@ -111,7 +127,7 @@ class Sanaei extends PanelAbstract
             return null;
         }
         $lastUsage = AccountUsageLog::query()->where('account_id', $account->id)->latest('checked_timestamp')->first();
-        if ($lastUsage->upload_bandwidth == $upload && $lastUsage->download_bandwidth == $download) {
+        if (!is_null($lastUsage) && $lastUsage->upload_bandwidth == $upload && $lastUsage->download_bandwidth == $download) {
             return null;
         } else {
             return AccountUsageLog::query()->create([
