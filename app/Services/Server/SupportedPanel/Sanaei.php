@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use mphamid\ServiceRepository\ServiceException;
 use Throwable;
@@ -42,10 +43,11 @@ class Sanaei extends PanelAbstract
             'id' => $this->serverInfo->getInboundId(),
             'settings' => json_encode(['clients' => [$clientArray]]),
         ];
-        $blockAccount = $this->post('/panel/inbound/updateClient/' . $account->key, $requestArray);
+        $blockAccount = $this->post('/panel/inbound/updateClient/' . $account->client_id, $requestArray);
         if (!is_null($blockAccount) && $blockAccount->json('success')) {
             return true;
         }
+        Log::critical('Error in disable account server id :' . $this->serverInfo->getId(), [$requestArray, $blockAccount]);
         return false;
         //        http://143.110.216.68:1443/panel/inbound/updateClient/3f620cf6-0f73-4b17-b7c0-1fef6c6a2b9b
         /*id: 1
