@@ -117,7 +117,7 @@ class AccountService implements AccountRepository
                 DB::rollBack();
                 throw $exception;
             }
-        } elseif (empty($account->last_alert_time) || $account->last_alert_time + 300 > time()) {
+        } elseif (empty($account->last_alert_time) || $account->last_alert_time + 300 < time()) {
             if ($account->server->payment_price > $userWallet->balance) {
                 alert($account->bot->username, $account->user->account_id, __('telegram.bandwidth_alert'), 0);
                 $account->last_alert_time = time();
