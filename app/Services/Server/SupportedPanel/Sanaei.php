@@ -110,12 +110,17 @@ class Sanaei extends PanelAbstract
         if (empty($upload) && empty($download)) {
             return null;
         }
-        return AccountUsageLog::query()->create([
-            'account_id' => $account->id,
-            'upload_bandwidth' => $upload,
-            'download_bandwidth' => $download,
-            'checked_timestamp' => time(),
-        ]);
+        $lastUsage = AccountUsageLog::query()->where('account_id', $account->id)->latest('checked_timestamp')->first();
+        if ($lastUsage->upload_bandwidth == $upload && $lastUsage->download_bandwidth == $download) {
+            return null;
+        } else {
+            return AccountUsageLog::query()->create([
+                'account_id' => $account->id,
+                'upload_bandwidth' => $upload,
+                'download_bandwidth' => $download,
+                'checked_timestamp' => time(),
+            ]);
+        }
     }
 
     /**

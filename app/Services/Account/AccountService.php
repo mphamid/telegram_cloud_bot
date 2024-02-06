@@ -115,8 +115,6 @@ class AccountService implements AccountRepository
     /**
      * @param string|Account $account
      * @return bool
-     * @throws ServerException
-     * @throws RequestException
      */
     public function restartBandwidth(string|Account $account): bool
     {
@@ -137,7 +135,7 @@ class AccountService implements AccountRepository
     /**
      * @param string $serverId
      * @return Model|null
-     * @throws ServerException
+     * @throws Exception
      */
     public function getInbound(string $serverId): ?Model
     {
