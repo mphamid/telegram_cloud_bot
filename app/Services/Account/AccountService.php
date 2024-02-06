@@ -157,7 +157,7 @@ class AccountService implements AccountRepository
             $account = Account::with('server')->find($account);
         }
         $sanaei = (new Sanaei())->setServer($account->server);
-        if ($sanaei->disable($account)) {
+        if ($sanaei->changeStatus($account, false)) {
             $account->is_active = 0;
             return $account->save();
         }

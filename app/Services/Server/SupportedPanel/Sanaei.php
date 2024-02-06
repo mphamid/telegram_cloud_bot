@@ -21,14 +21,22 @@ use Throwable;
 
 class Sanaei extends PanelAbstract
 {
-    public function disable(string|Account $account): bool
+    public function changeStatus(string|Account $account, bool $status = false): bool
     {
         if (is_string($account)) {
             $account = Account::query()->where('id', $account)->first();
         }
         $clientArray = [
-            'id' => $account->key,
-            'enable' => false,
+            'id' => $account->client_id,
+            'flow' => '',
+            'email' => $account->key,
+            'limitIp' => 0,
+            'totalGB' => $this->serverInfo->getAccountBandwidth(),
+            'expiryTime' => 0,
+            'enable' => $status,
+            'tgId' => '',
+            'subId' => $this->getNewSubId(),
+            'reset' => 0,
         ];
         $requestArray = [
             'id' => $this->serverInfo->getInboundId(),
