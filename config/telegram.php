@@ -209,7 +209,10 @@ return [
     'default_fee' => env('DEFAULT_FEE', 5),
     'bot_credit_currency' => env('BOT_CREDIT_CURRENCY', 'IRT'),
     'create_price' => env('CREATE_PRICE', '50000'),
-    'charge_tolerance_percentage' => env('CHARGE_TOLERANCE_PERCENTAGE', '10'),
+
+    'account_bandwidth' => env('ACCOUNT_BANDWIDTH', 3221225472),
+    'account_reset_percentage' => env('ACCOUNT_RESET_PERCENTAGE', 20),
+    'payment_cycle' => env('PAYMENT_CYCLE_SIZE', 1073741824),
     'admin' => [
         'user_ids' => explode(',', env('ADMIN_USER_IDS')),
         'bot_username' => env('ADMIN_BOT_USERNAME'),
