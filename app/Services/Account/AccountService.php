@@ -104,9 +104,10 @@ class AccountService implements AccountRepository
                     amount: $decreaseAmount
                 );
                 if ($blockAccount) {
-                    $this->blockAccount($account);
-                    alert($account->bot->username, $account->user->account_id, __('telegram.bandwidth_alert'), 0);
-                    $usedBandwidth = 0;
+                    if($this->blockAccount($account)) {
+                        alert($account->bot->username, $account->user->account_id, __('telegram.block_alert'), 0);
+                        $usedBandwidth = 0;
+                    }
                 } else {
                     if ($this->restartBandwidth($account)) {
                         $usedBandwidth = 0;
