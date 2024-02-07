@@ -8,9 +8,11 @@ use App\Enums\PaymentStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Enums\Telegram\CallbackTypeEnum;
 use App\Jobs\TelegramDeleteMessageJob;
+use App\Models\Account;
 use App\Models\Bot;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Account\AccountRepository;
 use App\Services\Wallet\WalletRepository;
 use App\Telegram\Wallet\UserWalletPage;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +70,15 @@ class PaymentShowPage extends TelegramPage
                     morph: $user
                 );
                 DB::commit();
+                $accountService = resolve(AccountRepository::class);
+                $accounts = Account::with(['bot', 'user', 'server'])
+                    ->where('bot_id', $payment->bot_id)
+                    ->where('user_id', $payment->user_id)
+                    ->where('is_active', false)
+                    ->get();
+                foreach ($accounts as $account) {
+                    $accountService->changeAccountStatus($account, true);
+                }
             } catch (\Throwable $exception) {
                 Log::critical('accept payment :', [$exception]);
                 DB::rollBack();

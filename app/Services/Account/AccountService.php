@@ -104,7 +104,7 @@ class AccountService implements AccountRepository
                     amount: $decreaseAmount
                 );
                 if ($blockAccount) {
-                    if($this->blockAccount($account)) {
+                    if ($this->changeAccountStatus($account, false)) {
                         alert($account->bot->username, $account->user->account_id, __('telegram.block_alert'), 0);
                         $usedBandwidth = 0;
                     }
@@ -118,7 +118,7 @@ class AccountService implements AccountRepository
                 DB::rollBack();
                 throw $exception;
             }
-        } elseif (empty($account->last_alert_time) || $account->last_alert_time + 300 < time()) {
+        } elseif (empty($account->last_alert_time) || $account->last_alert_time + 86400 < time()) {
             if ($account->server->payment_price > $userWallet->balance) {
                 alert($account->bot->username, $account->user->account_id, __('telegram.bandwidth_alert'), 0);
                 $account->last_alert_time = time();
@@ -150,15 +150,16 @@ class AccountService implements AccountRepository
 
     /**
      * @param string|Account $account
+     * @param bool $status
      * @return bool
      */
-    public function blockAccount(string|Account $account): bool
+    public function changeAccountStatus(string|Account $account, bool $status = false): bool
     {
         if (is_string($account)) {
             $account = Account::with('server')->find($account);
         }
         $sanaei = (new Sanaei())->setServer($account->server);
-        if ($sanaei->changeStatus($account, false)) {
+        if ($sanaei->changeStatus($account, $status)) {
             $account->is_active = 0;
             return $account->save();
         }

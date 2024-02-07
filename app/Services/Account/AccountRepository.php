@@ -28,4 +28,11 @@ interface AccountRepository
      * @return bool
      */
     public function getBandwidth(string $accountId): bool;
+
+    /**
+     * @param string|Account $account
+     * @param bool $status
+     * @return bool
+     */
+    public function changeAccountStatus(string|Account $account, bool $status = false): bool;
 }
