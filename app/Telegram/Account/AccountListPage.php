@@ -25,15 +25,15 @@ class AccountListPage extends TelegramPage
     {
         $walletService = resolve(WalletRepository::class);
         $userWallet = $walletService->getUserWallet($this->receiverBot, $this->user);
-        $accountServers = Account::query()
+        $accountServers = Account::query()->select(['server_id'])
             ->where('user_id', $this->user->id)
             ->where('bot_id', $this->receiverBot->id)
             ->with('server')
             ->groupBy('server_id')
             ->get();
-        $message = __('client_pages.account_show.remaining_bandwidth_estimate') . "<br>";
+        $message = __('client_pages.account_show.remaining_bandwidth_estimate') . "\n";
         foreach ($accountServers as $accountServer) {
-            $message .= $accountServer->server->show_title . ' = ' . formatBytes((($accountServer->server->payment_price / $userWallet->balance) * 100) * config('telegram.payment_cycle'));
+            $message .= $accountServer->server->show_title . ' = <code>'. formatBytes((($userWallet->balance / $accountServer->server->payment_price)) * config('telegram.payment_cycle'))."</code>\n";
         }
         $message .= __('client_pages.account_show.main');
         return $message;
