@@ -9,6 +9,7 @@ use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
 use App\Models\Bot;
+use App\Services\Wallet\WalletRepository;
 use App\Telegram\ClientMainMenuPage;
 
 class AccountListPage extends TelegramPage
@@ -22,7 +23,20 @@ class AccountListPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return __('client_pages.account_show.main');
+        $walletService = resolve(WalletRepository::class);
+        $userWallet = $walletService->getUserWallet($this->receiverBot, $this->user);
+        $accountServers = Account::query()
+            ->where('user_id', $this->user->id)
+            ->where('bot_id', $this->receiverBot->id)
+            ->with('server')
+            ->groupBy('server_id')
+            ->get();
+        $message = __('client_pages.account_show.remaining_bandwidth_estimate') . "<br>";
+        foreach ($accountServers as $accountServer) {
+            $message .= $accountServer->server->show_title . ' = ' . formatBytes((($accountServer->server->payment_price / $userWallet->balance) * 100) * config('telegram.payment_cycle'));
+        }
+        $message .= __('client_pages.account_show.main');
+        return $message;
     }
 
     /**
@@ -36,10 +50,10 @@ class AccountListPage extends TelegramPage
             ->where('user_id', $this->user->id)
             ->orderBy('id', 'DESC')
             ->paginate(5, ['*'], 'page', $this->pageDto->getPageNumber());
-        $numberOfButtonInRow = 2;
         $arrayIndex = 0;
         $buttonArray[$arrayIndex++] = [
-            (new TitleButton())->setTitle('حجم باقی مانده')->render(),
+//            (new TitleButton())->setTitle('حجم باقی مانده')->render(),
+            (new TitleButton())->setTitle('سرور')->render(),
             (new TitleButton())->setTitle('وضعیت')->render(),
             (new TitleButton())->setTitle('عنوان')->render(),
         ];
@@ -51,7 +65,8 @@ class AccountListPage extends TelegramPage
             $title = $rowNumber . ' . ' . $account->title;
             $bt = (new ChangePageButton())->setPage($page);
             $buttonArray[$arrayIndex++] = [
-                $bt->setTitle(formatBytes($account->server->payment_cycle - $account->unpaid_bandwidth))->render(),
+//                $bt->setTitle(formatBytes($account->server->payment_cycle - $account->unpaid_bandwidth))->render(),
+                $bt->setTitle($account->server->show_title)->render(),
                 $bt->setTitle($account->is_active ? "✅" : "❌")->render(),
                 $bt->setTitle($title)->render(),
             ];
