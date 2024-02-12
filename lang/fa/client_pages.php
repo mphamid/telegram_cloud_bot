@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'buy_account' => 'خرید اکانت جدید',
-    'manage_my_account' => 'مدیریت اکانت ها',
-    'manage_wallet' => 'مدیریت کیف پول',
+    'buy_account' => '⚡️ خرید اکانت جدید ⚡️',
+    'manage_my_account' => '🔑 مدیریت اکانت ها',
+    'manage_wallet' => '💰 مدیریت کیف پول',
     'select_server' => [
         'no_server' => 'متاسفانه در حال حاضر سرور فعالی برای دریافت اکانت وجود ندارد ، در صورتی که میخواهید اطلاعات بیشتری دریافت کنید با پشتیبانی تماس بگیرد',
         'please_select_server' => 'لطفا یکی از سرور های زیر را انتخاب کنید',
@@ -19,8 +19,8 @@ return [
         'connected_account' => 'اکانت های متصل',
         'last_used' => 'آخرین استفاده',
         'last_charge' => 'آخرین شارژ',
-        'charge_wallet' => 'افزایش موجودی',
-        'wallet_transactions' => 'تراکنش های انجام شده',
+        'charge_wallet' => '➕ افزایش موجودی',
+        'wallet_transactions' => '🧾 تراکنش های انجام شده',
         'please_select_payment_method' => 'لطفا یکی از روش های پرداخت زیر را انتخاب کنید و مراحل را تا انتها دنبال کنید',
         'dont_have_active_server' => 'متاسفانه هیچ سرور فعالی برای دریافت سرویس وجود ندارد لطفا مدتی بعد مجدد مراجعه کنید',
         'increase' => '➕ افزایش موجودی',
@@ -52,6 +52,7 @@ return [
         'main' => 'لیست اکانت ها در زیر آورده شده',
         'buy_date' => 'تاریخ خرید',
         'used_bandwidth' => 'حجم مصرفی',
+        'available_bandwidth' => 'حچم قابل استفاده',
         'connected_server' => 'سرور متصل',
         'status' => 'وضعیت اکانت',
         'remaining_credit' => 'شارژ باقی مانده',

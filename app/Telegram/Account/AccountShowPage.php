@@ -101,10 +101,12 @@ class AccountShowPage extends TelegramPage
             ->where('bot_id', $this->receiverBot->id)
             ->first();
         $remainingCredit = is_null($wallet) ? 0 : $wallet->balance;
+        $availableBandwidth = ($remainingCredit / $account->server->payment_price) * config('telegram.payment_cycle');
         $message = '<b>' . __('validation.attributes.title') . "</b> : <code>" . $account->title . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.buy_date') . "</b> :\n <code>" . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . "</b> :\n <code>" . formatBytes($account->unpaid_bandwidth) . "</code>\n";
-        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . intval($remainingCredit) . ' ' . __('currency.IRT') . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.available_bandwidth') . "</b> :\n <code>" . formatBytes($availableBandwidth) . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . number_format(intval($remainingCredit)) . ' ' . __('currency.IRT') . "</code>\n";
         //        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . "</b> :\n <code>" . formatBytes($remainingBandwidth) . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.connected_server') . "</b> : <code>" . $account->server->show_title . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.status') . "</b> : <code>" . ($account->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>";
