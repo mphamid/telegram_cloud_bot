@@ -44,4 +44,16 @@ abstract class PanelAbstract
     {
         return Str::random(16);
     }
+
+    protected function alertToServerOwners(Server $server, string $message, int $timeout = 0): void
+    {
+        $bots = $server->bots()->where('is_active', true)->get();
+        foreach ($bots as $bot) {
+            $admins = $bot->admins()->get();
+            foreach ($admins as $admin) {
+                alert($bot->username, $admin->account_id, $message, $timeout);
+            }
+        }
+        return;
+    }
 }

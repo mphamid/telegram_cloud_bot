@@ -339,5 +339,14 @@ class Sanaei extends PanelAbstract
         if (!is_null($server)) {
             $server->update(['status' => $serverStatus->value]);
         }
+        if ($serverStatus == ServerStatusEnum::TimeOut) {
+            $message = __('telegram.timeout_alert') . "\n";
+            $message .= __('telegram.timeout_retry_alert') . "\n";
+            $message .= __('telegram.timeout_disable_alert') . "\n";
+            $message .= "Name : " . $server->name . "\n";
+            $message .= "Address : " . $server->address . "\n";
+            $message .= "Domain : " . $server->domain;
+            $this->alertToServerOwners($server, $message);
+        }
     }
 }

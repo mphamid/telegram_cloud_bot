@@ -4,6 +4,7 @@ namespace App\Telegram\Account;
 
 use App\Base\TelegramPage;
 use App\DTO\Telegram\Buttons\ChangePageButton;
+use App\DTO\Telegram\Buttons\TitleButton;
 use App\DTO\Telegram\PageDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Account;
@@ -22,7 +23,7 @@ class AccountTransactionListPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        $message = 'لیست تراکنش های انجام شده اکانت';
+        $message = '5 تراکنش آخر اکانت در زیر آورده شده';
 
         return $message;
     }
@@ -38,31 +39,25 @@ class AccountTransactionListPage extends TelegramPage
             ->where('user_id', $this->user->id)
             ->where('id', $this->pageDto->getId())
             ->first();
-        $transactions = $account->transactions()->orderBy('id', 'DESC')
-            ->simplePaginate(8, ['*'], 'page', $this->pageDto->getPageNumber());
-        $numberOfButtonInRow = 2;
+        $transactions = $account->transactions()->orderBy('id', 'DESC')->limit(5)->get();
         $arrayIndex = 0;
         $buttonArray = [];
         $page = (new PageDto())->setPage(AccountShowPage::class);
         $page->setId($account->id);
-
+        $buttonArray[$arrayIndex++] = [
+            (new TitleButton())->setTitle(__('pages.transaction.amount'))->render(),
+            (new TitleButton())->setTitle(__('pages.transaction.date'))->render(),
+            (new TitleButton())->setTitle(__('pages.transaction.type'))->render(),
+        ];
         /** @var WalletTransaction $transaction */
-        foreach ($transactions as $index => $transaction) {
+        foreach ($transactions as $transaction) {
             $jalaliDate = Jalalian::fromCarbon($transaction->created_at)->format('m-d H:i');
-            $title = $transaction->type->value . ' - ' . $jalaliDate . ' - ' . $transaction->balance;
-            $buttonArray[$arrayIndex][] = (new ChangePageButton())
-                ->setTitle($title)
-                ->setPage($page)
-                ->render();
-            if (fmod($index + 1, $numberOfButtonInRow) == 0) {
-                $arrayIndex++;
-            }
-        }
-        $arrayIndex++;
-        $page = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
-        $paginationKey = $this->getPaginateKey($transactions, $page);
-        if (!empty($paginationKey)) {
-            $buttonArray[$arrayIndex] = $paginationKey;
+            $bt = (new ChangePageButton())->setPage($this->pageDto);
+            $buttonArray[$arrayIndex++] = [
+                $bt->setTitle(number_format($transaction->balance))->render(),
+                $bt->setTitle($jalaliDate)->render(),
+                $bt->setTitle($transaction->type->title())->render(),
+            ];
         }
         $buttonArray[++$arrayIndex] = $this->navigationButton();
 

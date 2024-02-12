@@ -6,7 +6,7 @@ use App\Models\Bot;
 use Illuminate\Console\Command;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
-class registerCommand extends Command
+class RegisterCommand extends Command
 {
     /**
      * The name and signature of the console command.

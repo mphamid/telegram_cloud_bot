@@ -104,10 +104,10 @@ class AccountShowPage extends TelegramPage
         $message = '<b>' . __('validation.attributes.title') . "</b> : <code>" . $account->title . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.buy_date') . "</b> :\n <code>" . Jalalian::fromCarbon($account->created_at)->format('Y-m-d H:i:s') . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.used_bandwidth') . "</b> :\n <code>" . formatBytes($account->unpaid_bandwidth) . "</code>\n";
-        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . $remainingCredit . ' ' . __('currency.IRT') . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.remaining_credit') . '</b> : <code>' . intval($remainingCredit) . ' ' . __('currency.IRT') . "</code>\n";
         //        $message .= '<b>' . __('client_pages.account_show.remaining_bandwidth') . "</b> :\n <code>" . formatBytes($remainingBandwidth) . "</code>\n";
         $message .= '<b>' . __('client_pages.account_show.connected_server') . "</b> : <code>" . $account->server->show_title . "</code>\n";
-        $message .= '<b>' . __('client_pages.account_show.status') . "</b> : <code>" . ($account->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>\n";
+        $message .= '<b>' . __('client_pages.account_show.status') . "</b> : <code>" . ($account->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>";
 
         return $message;
     }
@@ -170,6 +170,7 @@ class AccountShowPage extends TelegramPage
         $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('validation.attributes.title'))->setVariableName('t')->render();
         $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render()];
+        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.refresh'))->setPage($this->pageDto)->render()];
         $buttonArray[] = $this->navigationButton();
 
         return $this->inlineKeyboard(array_values($buttonArray));

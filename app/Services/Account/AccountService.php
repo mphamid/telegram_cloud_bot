@@ -3,6 +3,7 @@
 namespace App\Services\Account;
 
 use App\Enums\OrderStatusEnum;
+use App\Enums\ServerStatusEnum;
 use App\Models\Account;
 use App\Models\Order;
 use App\Models\Server;
@@ -78,6 +79,9 @@ class AccountService implements AccountRepository
     public function getBandwidth(string $accountId): bool
     {
         $account = Account::with(['bot', 'user', 'server'])->find($accountId);
+        if ($account->server->status != ServerStatusEnum::Active) {
+            return false;
+        }
         $sanaei = (new Sanaei())->setServer($account->server);
         $accountUsageLog = $sanaei->getBandwidth($account);
         if (is_null($accountUsageLog)) {
