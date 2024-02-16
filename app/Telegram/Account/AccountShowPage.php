@@ -164,14 +164,20 @@ class AccountShowPage extends TelegramPage
      */
     protected function keyboard()
     {
+        $account = Account::query()->where('id', $this->pageDto->getId())->first();
+
         $botShowPage = (new PageDto())->setPage(self::class)->setId($this->pageDto->getId());
         $accountTransactionListPage = (new PageDto())->setPage(AccountTransactionListPage::class)->setId($this->pageDto->getId());
         $promptButton = (new PromptButton())->setPage($botShowPage);
         $actionButton = (new ActionButton())->setPage($this->pageDto);
 
-        $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('validation.attributes.title'))->setVariableName('t')->render();
-        $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
-        $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render()];
+        if ($account->is_active) {
+            $buttonArray[] = $promptButton->setTitle(__('pages.edit') . __('validation.attributes.title'))->setVariableName('t')->render();
+            $buttonArray[] = $actionButton->setTitle(__('pages.account.get_qr_code'))->setActionName('q')->render();
+        }
+        if ($account->transactions()->count() > 0) {
+            $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.account.transaction_list'))->setPage($accountTransactionListPage)->render()];
+        }
         $buttonArray[] = [(new ChangePageButton())->setTitle(__('pages.refresh'))->setPage($this->pageDto)->render()];
         $buttonArray[] = $this->navigationButton();
 
