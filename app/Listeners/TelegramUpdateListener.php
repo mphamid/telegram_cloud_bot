@@ -145,7 +145,7 @@ class TelegramUpdateListener
                 $result = $pageClass->receivePhoto($request);
                 if ($result) {
                     $pageDto = (new ChangePageDto())->setPageKey($dto->getPageKey())->setId($dto->getId());
-                    $this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
+                    //$this->deleteMessage($botUsername, $chatId, $message->get('message_id'));
                     TelegramPageManager::processCallBackQuery($this->user, $this->receiverBot, $pageDto->toCallbackData(), $this->receiverBot->pivot->menu_message_id);
                 }
             }

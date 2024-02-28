@@ -37,7 +37,7 @@ class CartToCartSettingPage extends TelegramPage
     {
         $variableMapper = [
             'b' => Cart2CartEnum::BuyMessage,
-            'r' => Cart2CartEnum::RevievedPhotoMessage,
+            'r' => Cart2CartEnum::ReceivedPhotoMessage,
         ];
         $selectedBot = Bot::query()->with('servers')->where('username', $id)->first();
         if (is_null($selectedBot)) {
@@ -61,16 +61,16 @@ class CartToCartSettingPage extends TelegramPage
         $buyMessage = empty($buyMessageRow) ? '---' : $buyMessageRow->value;
         $message = Cart2CartEnum::BuyMessage->title() . ": \n <code>" . $buyMessage . "</code>\n\n";
 
-        $revievedPhotoMessageRow = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
+        $revievedPhotoMessageRow = $selectedBot->paymentMethodSettings()->where('name', Cart2CartEnum::ReceivedPhotoMessage->value)->first();
         $revievedPhotoMessage = empty($revievedPhotoMessageRow) ? '---' : $revievedPhotoMessageRow->value;
-        $message .= Cart2CartEnum::RevievedPhotoMessage->title() . ": \n <code>" . $revievedPhotoMessage . "</code>";
+        $message .= Cart2CartEnum::ReceivedPhotoMessage->title() . ": \n <code>" . $revievedPhotoMessage . "</code>";
         return $message;
     }
 
     protected function keyboard()
     {
         $promptButton = (new PromptButton())->setPage($this->pageDto);
-        $variables = [Cart2CartEnum::BuyMessage, Cart2CartEnum::RevievedPhotoMessage];
+        $variables = [Cart2CartEnum::BuyMessage, Cart2CartEnum::ReceivedPhotoMessage];
         foreach ($variables as $variable) {
             $buttonArray[] = $promptButton->setTitle(__('pages.edit') . $variable->title())->setVariableName($variable->minimal_variable_name())->render();
         }

@@ -54,12 +54,13 @@ class CartToCartPage extends TelegramPage
             foreach ($resellers as $reseller) {
                 ReceivedCartToCartPhotoEvent::dispatch($requestDto->getReceiverBot()->username, $payment->id, $reseller->id, $requestDto->getUser()->id);
             }
-            $receivedPhotoMessageRow = $requestDto->getReceiverBot()->paymentMethodSettings()->where('name', Cart2CartEnum::RevievedPhotoMessage->value)->first();
-            $receivedPhotoMessage = empty($receivedPhotoMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::RevievedPhotoMessage->value . '_default') : $receivedPhotoMessageRow->value;
+            $receivedPhotoMessageRow = $requestDto->getReceiverBot()->paymentMethodSettings()->where('name', Cart2CartEnum::ReceivedPhotoMessage->value)->first();
+            $receivedPhotoMessage = empty($receivedPhotoMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::ReceivedPhotoMessage->value . '_default') : $receivedPhotoMessageRow->value;
             alert(
                 botUsername: $requestDto->getReceiverBot()->username,
                 accountId: $requestDto->getUser()->account_id,
-                message: $receivedPhotoMessage
+                message: $receivedPhotoMessage,
+                timeout: 0
             );
             return true;
         }
@@ -77,7 +78,7 @@ class CartToCartPage extends TelegramPage
             ->first();
         $botMessage .= "\n";
         $botMessage .= __('pages.cart_to_cart.create_account_price') . ' : <code>' . number_format($this->receiverBot->create_price) . ' ' . $creditCurrency . '</code>' . "\n";
-        if (is_null($firstServer)) {
+        if (!is_null($firstServer)) {
             $every = __('pages.cart_to_cart.every_bandwidth_price', ['bandwidth' => formatBytes($firstServer->payment_cycle), 'price' => number_format($firstServer->payment_price) . ' ' . $creditCurrency]);
             $botMessage .= __('pages.cart_to_cart.charge_account_price') . ' : <code>' . $every . '</code>';
         }
