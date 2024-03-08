@@ -3,8 +3,10 @@
 namespace App\Telegram\Wallet\PaymentMethod;
 
 use App\Base\TelegramPage;
+use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
+use App\DTO\Telegram\Callback\ChangePageDto;
 use App\DTO\Telegram\PageDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\PaymentMethodEnum;
@@ -14,7 +16,9 @@ use App\Enums\ServerSaleStatusEnum;
 use App\Enums\ServerStatusEnum;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\ReceivedCartToCartPhotoEvent;
+use App\Models\Bot;
 use App\Models\Payment;
+use App\Models\User;
 use App\Telegram\ClientMainMenuPage;
 use App\Telegram\Wallet\UserWalletPage;
 
@@ -32,6 +36,30 @@ class CartToCartPage extends TelegramPage
     public function allowAccessLevel(): array
     {
         return [AccessLevelEnum::Client, AccessLevelEnum::Reseller];
+    }
+
+    public function process(User $user, Bot $receiverBot, PageDto $pageDto, ?string $messageId = null): void
+    {
+        if ($receiverBot->credit <= 0) {
+            alert(
+                botUsername: $receiverBot->username,
+                accountId: $user->account_id,
+                message: __('client_pages.payment_method.bot_not_enough_credit')
+            );
+            TelegramPageManager::getPageClass((new ClientMainMenuPage())->callBackKey)
+                ->process(
+                    user: $user,
+                    receiverBot: $receiverBot,
+                    pageDto: (new ChangePageDto())->setPage(ClientMainMenuPage::class)->setId($pageDto->getId()),
+                    messageId: $messageId
+                );
+            return;
+        }
+        $this->user = $user;
+        $this->pageDto = $pageDto;
+        $this->receiverBot = $receiverBot;
+        $this->getWebhookUpdate($receiverBot->username);
+        $this->reply($messageId);
     }
 
     public function receivePhoto(SendPhotoRequestDto $requestDto): bool
@@ -87,10 +115,13 @@ class CartToCartPage extends TelegramPage
 
     protected function keyboard()
     {
-        $botButton[] = (new PromptButton())->setTitle(__('client_pages.payment_method.send_photo'))
-            ->setPage($this->pageDto)
-            ->setVariableName('sf')
-            ->render();
+        if ($this->receiverBot->credit > 0) {
+            $botButton[] = (new PromptButton())->setTitle(__('client_pages.payment_method.send_photo'))
+                ->setPage($this->pageDto)
+                ->setVariableName('sf')
+                ->render();
+        }
+
         $changePageButton = new ChangePageButton();
 
         $userWalletPage = (new PageDto())->setPage(UserWalletPage::class);

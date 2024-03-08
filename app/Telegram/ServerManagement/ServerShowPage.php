@@ -115,6 +115,16 @@ class ServerShowPage extends TelegramPage
                 }
             }
             if ($variableName == 'ss') {
+                if ($this->selectedServer->sale_status->value == ServerSaleStatusEnum::Deactivate->value) {
+                    if($receiverBot->credit <= 0) {
+                        alert(
+                            botUsername: $receiverBot->username,
+                            accountId: $user->account_id,
+                            message: __('pages.server_show.credit_not_enough')
+                        );
+                        return false;
+                    }
+                }
                 $value = ($this->selectedServer->sale_status->value == ServerSaleStatusEnum::Active->value)
                     ? ServerSaleStatusEnum::Deactivate->value
                     : ServerSaleStatusEnum::Active->value;

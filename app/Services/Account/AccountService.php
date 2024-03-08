@@ -110,7 +110,6 @@ class AccountService implements AccountRepository
                 if ($blockAccount) {
                     if ($this->changeAccountStatus($account, false)) {
                         alert($account->bot->username, $account->user->account_id, __('telegram.block_alert'), 0);
-                        $usedBandwidth = 0;
                     }
                 } else {
                     if ($this->restartBandwidth($account)) {
@@ -164,7 +163,7 @@ class AccountService implements AccountRepository
         }
         $sanaei = (new Sanaei())->setServer($account->server);
         if ($sanaei->changeStatus($account, $status)) {
-            $account->is_active = 0;
+            $account->is_active = $status;
             return $account->save();
         }
 
