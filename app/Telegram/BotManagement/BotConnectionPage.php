@@ -15,6 +15,7 @@ use App\Models\Bot;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\BotsManager;
@@ -84,13 +85,13 @@ class BotConnectionPage extends TelegramPage
             return false;
         }
         $selectedBot->admins()->syncWithoutDetaching($searchUser);
-        try{
+        try {
             Telegram::bot($selectedBot->username)->sendMessage([
                 'chat_id' => $searchUser->account_id,
                 'parse_mode' => 'HTML',
                 'text' => __('pages.bot_show.connect_admin_message'),
             ]);
-        }catch (Exception $exception){
+        } catch (Exception $exception) {
 
         }
 
@@ -176,7 +177,7 @@ class BotConnectionPage extends TelegramPage
         loadBotConfiguration();
         App::forgetInstance(BotsManager::class);
         App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
-
+        Artisan::call('queue:restart');
 
         $selectedBot = Bot::query()->where('username', $request->getId())->first();
         if ($selectedBot->id == $request->getReceiverBot()->id) {

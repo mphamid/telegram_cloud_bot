@@ -18,6 +18,7 @@ return [
     'active' => '✅ فعال',
     'inactive' => '❌ غیر فعال',
     'doing' => 'کردن',
+    'photo_not_valid' => 'امکان ثبت تصویر در این وضعیت وجود ندارد',
     'change_parameter_success_alert' => '✅ پارامتر مورد نظر با موفقیت تغییر کرد',
     'change_parameter_error_alert' => '❌ خطایی در زمان اعمال تغییرات رخ داد',
     'please_register_page' => '❌ خطایی در ثبت صفحه اتفاق افتاده است ، لطفا با پشتیبانی تماس بگیرید',

@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Base\TelegramPageManager;
 use App\DTO\Telegram\Callback\ChangePageDto;
+use App\DTO\Telegram\Callback\PromptQuestionDto;
 use App\DTO\Telegram\SendPhotoRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Events\TelegramUpdateEvent;
@@ -135,6 +136,10 @@ class TelegramUpdateListener
         if (!is_null($photos)) {
             if (!empty($this->receiverBot->pivot->last_state)) {
                 [$dto, $pageClass, $callbackTypeEnum] = TelegramPageManager::parseCallbackData($this->receiverBot->pivot->last_state);
+                if (!$dto instanceof PromptQuestionDto) {
+                    alert($this->receiverBot->username, $this->user->account_id, __('telegram.photo_not_valid'), 0);
+                    return;
+                }
                 $request = (new SendPhotoRequestDto())
                     ->setUser($this->user)
                     ->setReceiverBot($this->receiverBot)
@@ -165,7 +170,7 @@ class TelegramUpdateListener
         if (count($botManager->getBots()) != $botCount) {
             loadBotConfiguration();
             App::forgetInstance(BotsManager::class);
-            App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+            App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
         }
         $chat = $telegramUpdateEvent->update?->getChat();
         if ($chat->isEmpty()) {

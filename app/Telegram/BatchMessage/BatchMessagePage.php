@@ -63,7 +63,7 @@ class BatchMessagePage extends TelegramPage
     protected function replyMessage(): string
     {
         $message = __('pages.batch_message.message_preview') . "\n";
-        $message .= "<blockquote>" . $this->bulkMessage->text . "</blockquote>\n";
+        $message .= "<code>" . $this->bulkMessage->text . "</code>\n";
         $message .= __('pages.batch_message.sent_type') . " :<code>" . $this->bulkMessage->type->title() . "</code>\n";
         if (!is_null($this->bulkMessage->sendTo)) {
             if ($this->bulkMessage->type == BulkMessageTypeEnum::BotUsers) {

@@ -22,7 +22,7 @@ class CartToCartSettingPage extends TelegramPage
     public function __construct()
     {
         $this->variableMessage['b'] = __('pages.cart_to_cart.c2c_buy_message_description');
-        $this->variableMessage['r'] = __('pages.cart_to_cart.c2c_revieved_photo_message_description');
+        $this->variableMessage['r'] = __('pages.cart_to_cart.c2c_recieved_photo_message_description');
     }
 
     public function allowAccessLevel(): array
