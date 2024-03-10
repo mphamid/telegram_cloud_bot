@@ -9,6 +9,7 @@ use App\Events\ReceivedCartToCartPhotoEvent;
 use App\Models\Payment;
 use App\Models\User;
 use App\Telegram\PaymentManagement\PaymentShowPage;
+use App\Telegram\UserManagement\UserShowPage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
@@ -38,7 +39,15 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
         }
         $receiverUser = User::query()->where('id', $event->receiverUserId)->first();
         $senderUser = User::query()->where('id', $event->senderUserId)->first();
-        $message = __('pages.payment_management.new_pending_payment', ['account_id' => $senderUser->account_id, 'username' => $senderUser->username, 'description' => $payment->description]);
+        $message = __('pages.payment_management.new_pending_payment');
+        if (!empty($payment->description)) {
+            $message .= __('pages.payment_management.user_description') . $payment->description;
+        }
+        $userDetailPage = new UserShowPage();
+        $userDetailPage->user = $receiverUser;
+        $userDetailPage->receiverBot = $receiverUser->bot()->where('username', $event->botUserName)->first();
+        $message .= "\n" . $userDetailPage->userDetail($senderUser);
+
         $page = (new PageDto())->setPage(PaymentShowPage::class)->setId($event->paymentId);
         $promptButton = (new PromptButton())->setPage($page);
         $botButton[] = $promptButton->setTitle(__('pages.payment_management.accept_payment'))
@@ -52,6 +61,7 @@ class ReceivedCartToCartPhotoListener implements ShouldQueue
             'chat_id' => $receiverUser->account_id,
             'photo' => $payment->file_id,
             'caption' => $message,
+            'parse_mode' => 'HTML',
             'reply_markup' => json_encode(['inline_keyboard' => array_values($botButton)])
         ]);
         $payment->paymentSentMessages()

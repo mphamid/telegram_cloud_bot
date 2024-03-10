@@ -69,10 +69,14 @@ abstract class TelegramPage
      */
     public function reply(?int $editMessage = null): void
     {
+        $replyMessage = $this->replyMessage();
+        if (empty($replyMessage)) {
+            return;
+        }
         $chatId = $this->replyToSender ? ($this->update->getChat()->id ?? null) : $this->user->account_id;
         $params = [
             'chat_id' => $chatId,
-            'text' => $this->replyMessage() . "\n‌",
+            'text' => $replyMessage . "\n‌",
             'parse_mode' => 'HTML',
         ];
         $keyboard = $this->keyboard();

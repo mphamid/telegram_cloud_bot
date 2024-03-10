@@ -117,7 +117,7 @@ class PaymentShowPage extends TelegramPage
 
     protected function replyMessage(): string
     {
-        return 'payment show';
+        return '';
     }
 
     protected function keyboard()

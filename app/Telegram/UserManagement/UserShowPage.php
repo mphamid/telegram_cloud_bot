@@ -87,13 +87,13 @@ class UserShowPage extends TelegramPage
         }
         $wallet = resolve(WalletRepository::class)->getUserWallet($this->receiverBot, $userQuery);
         $message =
-            '<b>' . __('pages.user_management.field.account_id') . '</b> : ' . (empty($userQuery->account_id) ? '⛔️' : $userQuery->account_id) . "\n" .
-            '<b>' . __('pages.user_management.field.username') . '</b> : ' . (empty($userQuery->username) ? '⛔️' : $userQuery->username) . "\n" .
+            '<b>' . __('pages.user_management.field.account_id') . '</b> : <code>' . (empty($userQuery->account_id) ? '⛔️' : $userQuery->account_id) . "</code>\n" .
+            '<b>' . __('pages.user_management.field.username') . '</b> : <code>' . (empty($userQuery->username) ? '⛔️' : $userQuery->username) . "</code>\n" .
             '<b>' . __('pages.user_management.field.firstname') . '</b> : ' . (empty($userQuery->first_name) ? '⛔️' : $userQuery->first_name) . "\n" .
             '<b>' . __('pages.user_management.field.lastname') . '</b> : ' . (empty($userQuery->last_name) ? '⛔️' : $userQuery->last_name) . "\n" .
             '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
             '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
-            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (empty($userQuery->accounts_count) ? '⛔️' : $userQuery->accounts_count) . "\n" ;
+            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (intval($userQuery->accounts_count)) . "\n" ;
         $message .= '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . number_format($wallet->balance) . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . number_format($wallet->blocked_balance) . "</code>\n";
 
