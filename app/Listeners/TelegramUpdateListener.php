@@ -18,6 +18,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -170,7 +171,8 @@ class TelegramUpdateListener
         if (count($botManager->getBots()) != $botCount) {
             loadBotConfiguration();
             App::forgetInstance(BotsManager::class);
-            App::singleton(BotsManager::class, static fn($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+            App::singleton(BotsManager::class, static fn ($app): BotsManager => (new BotsManager(config('telegram')))->setContainer($app));
+            Artisan::call('queue:restart');
         }
         $chat = $telegramUpdateEvent->update?->getChat();
         if ($chat->isEmpty()) {
