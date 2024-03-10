@@ -56,13 +56,20 @@ class ConfirmBuyAccountPage extends TelegramPage
 
             return false;
         }
-        TelegramPageManager::getPageClass((new AccountShowPage())->callBackKey)
-            ->process(
+        $pageClass = new AccountShowPage();
+        $request = (new RunActionRequestDto())
+            ->setUser($user)
+            ->setReceiverBot($bot)
+            ->setId($this->pageDto->getId());
+        $result = $pageClass->getQrCode($request);
+        if ($result) {
+            $pageClass->process(
                 user: $user,
                 receiverBot: $bot,
                 pageDto: (new ChangePageDto())->setPage(AccountShowPage::class)->setId($account->id),
                 messageId: $bot->pivot->menu_message_id
             );
+        }
         return false;
     }
 
