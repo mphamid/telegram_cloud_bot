@@ -161,10 +161,12 @@ class UserWalletPage extends TelegramPage
 
             $page = (new PageDto())->setPage(UserShowPage::class)->setId($this->pageDto->getId());
             $botButton[] = [$changePageButton->setTitle(__('pages.user_settings'))->setPage($page)->render()];
-            $botButton[] = array_merge(
-                $promptButton->setTitle(__('client_pages.user_wallet.increase'))->setVariableName('i')->render(),
-                $promptButton->setTitle(__('client_pages.user_wallet.decrease'))->setVariableName('d')->render()
-            );
+            if ($this->receiverBot->credit > 0) {
+                $botButton[] = array_merge(
+                    $promptButton->setTitle(__('client_pages.user_wallet.increase'))->setVariableName('i')->render(),
+                    $promptButton->setTitle(__('client_pages.user_wallet.decrease'))->setVariableName('d')->render()
+                );
+            }
             $page = (new PageDto())->setPage(ResellerMainMenuPage::class);
             $botButton[] = [$changePageButton->setTitle(__('pages.back_to_main_menu'))->setPage($page)->render()];
         }
