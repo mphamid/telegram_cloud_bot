@@ -3,12 +3,15 @@
 namespace App\Telegram\UserManagement;
 
 use App\Base\TelegramPage;
+use App\DTO\Telegram\Buttons\ActionButton;
 use App\DTO\Telegram\Buttons\ChangePageButton;
 use App\DTO\Telegram\Buttons\PromptButton;
 use App\DTO\Telegram\PageDto;
+use App\DTO\Telegram\RunActionRequestDto;
 use App\Enums\Telegram\AccessLevelEnum;
 use App\Models\Bot;
 use App\Models\User;
+use App\Services\Account\AccountRepository;
 use App\Services\Wallet\WalletRepository;
 use App\Telegram\AdminMainMenuPage;
 use App\Telegram\ClientMainMenuPage;
@@ -93,15 +96,58 @@ class UserShowPage extends TelegramPage
             '<b>' . __('pages.user_management.field.lastname') . '</b> : ' . (empty($userQuery->last_name) ? '⛔️' : $userQuery->last_name) . "\n" .
             '<b>' . __('pages.user_management.field.mobile') . '</b> : ' . (empty($userQuery->mobile) ? '⛔️' : $userQuery->mobile) . "\n" .
             '<b>' . __('pages.user_management.field.email') . '</b> : ' . (empty($userQuery->email) ? '⛔️' : $userQuery->email) . "\n" .
-            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (intval($userQuery->accounts_count)) . "\n" ;
+            '<b>' . __('pages.user_management.field.account_number') . '</b> : ' . (intval($userQuery->accounts_count)) . "\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_balance') . "</b> : <code>" . number_format($wallet->balance) . "</code>\n";
         $message .= '<b>' . __('client_pages.user_wallet.wallet_block_balance') . "</b> : <code>" . number_format($wallet->blocked_balance) . "</code>\n";
+
+        if (!empty($this->receiverBot)) {
+            $userBot = $userQuery->bot()->where('username', $this->receiverBot->username)->first();
+            $message .= '<b>' . __('pages.user_management.field.status') . "</b> : <code>" . ($userBot->pivot->is_active ? __('telegram.active') : __('telegram.inactive')) . "</code>\n";
+        }
 
         if ($this->user->accessLevel == AccessLevelEnum::Admin) {
             $message .= '<b>' . __('pages.user_management.connected_bots') . "</b> : \n" . (empty($userQuery->bot) ? '⛔️' : '@' . implode("\n@", $userQuery->bot->pluck('username')->toArray())) . "\n";
         }
 
         return $message;
+    }
+
+    public function getActionMethodName(string $getActionName): string
+    {
+        return match ($getActionName) {
+            'bu' => 'blockUserAndAccounts',
+            'ubu' => 'unblockUserAndAccounts'
+        };
+    }
+
+    public function blockUserAndAccounts(RunActionRequestDto $requestDto): bool
+    {
+        return $this->changeStatus($requestDto, false);
+    }
+
+    public function unblockUserAndAccounts(RunActionRequestDto $requestDto): bool
+    {
+        return $this->changeStatus($requestDto, true);
+    }
+
+    public function changeStatus(RunActionRequestDto $requestDto, $status): bool
+    {
+        $user = User::query()->where('id', $requestDto->getValue())->first();
+        $pivotUpdateArray = [
+            'is_active' => $status,
+        ];
+        $receiverBot = $requestDto->getReceiverBot();
+        $user->bot()->updateExistingPivot($receiverBot, $pivotUpdateArray);
+        $accountService = resolve(AccountRepository::class);
+        $accounts = $user->accounts()->with(['bot', 'user', 'server'])
+            ->where('bot_id', $receiverBot->bot_id)
+            ->where('is_active', !$status)
+            ->get();
+        foreach ($accounts as $account) {
+            $accountService->changeAccountStatus($account, $status);
+        }
+
+        return true;
     }
 
     protected function keyboard()
@@ -125,6 +171,16 @@ class UserShowPage extends TelegramPage
                 $actionButtons[] = [
                     (new ChangePageButton())->setPage($page)->setTitle(__('client_pages.manage_wallet'))->render()
                 ];
+                $userQuery = User::query()->where('id', $this->id)->first();
+                $userBot = $userQuery->bot()->where('username', $this->receiverBot->username)->first();
+                $actionBut = (new ActionButton())->setPage($userShowPage)->setValue($userQuery->id);
+                if ($userBot->pivot->is_active) {
+                    $actionButtons[] = $actionBut->setActionName('bu')
+                        ->setTitle(__('client_pages.block_account'))->render();
+                } else {
+                    $actionButtons[] = $actionBut->setActionName('ubu')
+                        ->setTitle(__('client_pages.unblock_account'))->render();
+                }
             }
         }
 

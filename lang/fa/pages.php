@@ -201,6 +201,7 @@ return [
             'email' => 'ایمیل',
             'account_number' => 'تعداد اکانت ها',
             'wallet_amount' => 'موجودی کیف پول',
+            'status' => 'وضعیت حساب',
         ],
         'prompt' => [
             'firstname' => 'لطفا نام کاربر را وارد کنید',

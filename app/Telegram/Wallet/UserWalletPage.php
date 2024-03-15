@@ -139,7 +139,8 @@ class UserWalletPage extends TelegramPage
     public function getActionMethodName(string $getActionName): string
     {
         return match ($getActionName) {
-            'cw' => 'chargeWallet'
+            'cw' => 'chargeWallet',
+            default => $getActionName
         };
     }
 
