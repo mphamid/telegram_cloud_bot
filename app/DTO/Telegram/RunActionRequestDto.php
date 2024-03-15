@@ -21,12 +21,8 @@ use mphamid\ServiceRepository\BaseDto;
 class RunActionRequestDto extends BaseDto
 {
     protected User $user;
-
     protected Bot $receiverBot;
-
     protected ?string $id = null;
-
     protected ?string $value = null;
-
     protected ?string $callbackQueryId = null;
 }

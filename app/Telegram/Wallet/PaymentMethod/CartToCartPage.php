@@ -98,6 +98,8 @@ class CartToCartPage extends TelegramPage
     protected function replyMessage(): string
     {
         $buyMessageRow = $this->receiverBot->paymentMethodSettings()->where('name', Cart2CartEnum::BuyMessage->value)->first();
+        $cardRow = $this->receiverBot->paymentMethodSettings()->where('name', Cart2CartEnum::CardNumber->value)->inRandomOrder()->first();
+
         /*$creditCurrency = __('currency.' . strtoupper(config('telegram.bot_credit_currency')));
         $firstServer = $this->receiverBot->servers()
             ->where('status', ServerStatusEnum::Active->value)
@@ -109,7 +111,9 @@ class CartToCartPage extends TelegramPage
             $every = __('pages.cart_to_cart.every_bandwidth_price', ['bandwidth' => formatBytes($firstServer->payment_cycle), 'price' => number_format($firstServer->payment_price) . ' ' . $creditCurrency]);
             $botMessage .= __('pages.cart_to_cart.charge_account_price') . ' : <code>' . $every . '</code>';
         }*/
-        return empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
+        $message = empty($buyMessageRow) ? __('pages.cart_to_cart.' . Cart2CartEnum::BuyMessage->value . '_default') : $buyMessageRow->value;
+        $message .= "\n" . $cardRow?->value;
+        return $message;
     }
 
     protected function keyboard()
